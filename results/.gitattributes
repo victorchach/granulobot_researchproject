@@ -1,0 +1,6 @@
+# Preserve the original bytes of Hugo's archived simulator outputs.
+2026-11-27-ring12-alternating/*.csv -text -diff
+2026-11-27-ring12-alternating/*.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+2026-11-27-ring6-rectangle/*.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+2026-11-30-ring6-pulse/*.csv -text -diff
+2026-11-30-ring6-pulse/*.json -text whitespace=trailing-space,space-before-tab,cr-at-eol

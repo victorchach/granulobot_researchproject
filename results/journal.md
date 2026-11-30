@@ -120,3 +120,75 @@ Folder: [`2026-11-24-ring6-dt-convergence/`](2026-11-24-ring6-dt-convergence/)
   state. It stays small (under 1 mm and 2° in 5 min at dt = 1e-4 s, for
   units 70 mm across; faster at dt = 1e-5 s) and leaves every step 1 criterion intact, so we propose to the supervisor
   to neglect it and move on to step 2.
+
+Entry 6 is Victor's frustration-test entry, already published on
+[`origin/main` at 6da7185](https://github.com/victorchach/granulobot_researchproject/blob/6da7185/results/journal.md).
+The entries below document Hugo's parallel experiments and start at 7 to
+avoid reusing that number. This feature branch has not merged `main`.
+
+## 7. 2026-11-27: regular ring of twelve units, 2 s
+
+Folder: [`2026-11-27-ring12-alternating/`](2026-11-27-ring12-alternating/)
+
+- **Why**: explore the N-unit layout beyond six, using the same alternating
+  biases as the reference runs.
+- **What we saw**: no sampled separation in twelve original pairs; largest
+  final centre displacement 0.245 mm, final RMS shape error 0.128 mm.
+- **Limits**: ideal start, only 2 s, dt = 1e-4 s, sampled separation monitor.
+  The exact historical uncommitted source snapshot was not recorded.
+- **Next**: distinguish preservation of a regular initial shape from return
+  after a shape perturbation.
+
+## 8. 2026-11-27: six-unit rectangular start, 10 s
+
+Folder: [`2026-11-27-ring6-rectangle/`](2026-11-27-ring6-rectangle/)
+
+- **Why**: after regular starts such as entry 7, test whether a strongly
+  deformed closed ring returns towards a hexagon.
+- **What we saw**: the rectangle persists. Its RMS hexagon error changes
+  from 21.625 to 21.581 mm; no sampled pair separation is detected.
+- **Limits**: additional B-E steric contact, uniform friction, only one
+  initial shape and dt. The original 7.58 MB CSV stays local; its README
+  gives the regeneration command and derived angle measurements.
+- **Next**: disturb an initially regular hexagon during motion instead of
+  starting from a different contact configuration.
+
+## 9. 2026-11-30: 1 N external hit on A at 1.5 s
+
+Folder: [`2026-11-30-ring6-pulse/`](2026-11-30-ring6-pulse/), `coup_1N.*`
+
+- **Why**: following entry 8, apply a 20 ms inward half-sine force to only
+  A, without adding a controller or an ideal link.
+- **What we saw**: the 4 s run at dt = 1e-4 s has maximum hexagon error
+  0.0580 mm and final centroid displacement 0.0258 mm. No step-level
+  separation-threshold crossing occurs.
+- **Limits**: no no-hit baseline, no dt convergence test; this weak response
+  does not establish recovery or stability.
+- **Next**: Hugo tried stronger forces to obtain a visible deformation.
+
+## 10. 2026-11-30: 50 N external hit
+
+Folder: [`2026-11-30-ring6-pulse/`](2026-11-30-ring6-pulse/), `coup_50N_dt3e4.*`
+
+- **Why**: after the barely visible response in entry 9, increase the peak
+  force to 50 N. Hugo also selected dt = 3e-4 s.
+- **What we saw**: maximum hexagon error 21.750 mm, final centroid drift
+  500.496 mm; all six original pairs cross the separation threshold.
+- **Limits**: overlap reaches 106 micrometres, and dt differs from entry 9.
+  Apparent rebound is not established as a realistic contact response.
+- **Next**: reduce the force to 10 N at the same dt.
+
+## 11. 2026-11-30: 10 N external hit
+
+Folder: [`2026-11-30-ring6-pulse/`](2026-11-30-ring6-pulse/), `coup_10N_dt3e4.*`
+
+- **Why**: entry 10 produces strong separation; seek a smaller disturbance
+  that preserves proximity of the original magnetic pairs.
+- **What we saw**: no step-level threshold crossing, maximum shape error
+  2.369 mm, final shape error 0.229 mm and centroid drift 19.753 mm.
+  Translation dominates the GIF, but deformation is measurable.
+- **Limits**: one 4 s run, dt = 3e-4 s, no matched baseline or convergence
+  check. Shape already differs by 0.326 mm before the hit. Staying below
+  the threshold is not evidence of continuous solid magnet contact.
+- **Next**: Hugo will compare time steps, then motor voltages at fixed hit
+  and dt. Each invocation remains one scenario, with no automatic sweep.
