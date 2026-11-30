@@ -11,7 +11,51 @@ import json
 import math
 from pathlib import Path
 from granulobot.parameters import Parameters
-from granulobot.simulation.layout import coupled_pairs
+from granulobot.simulation.layout import coupled_pairs, ring_positions
+
+
+def shape_measurements(points, reference):
+    """Best-fit proper rotation and translation, with no scale adjustment."""
+    n = len(points)
+    cx, cy = (sum(v[k] for v in points)/n for k in (0, 1))
+    rx, ry = (sum(v[k] for v in reference)/n for k in (0, 1))
+    centred = [(x-cx, y-cy) for x, y in points]
+    target = [(x-rx, y-ry) for x, y in reference]
+    dot = sum(x*u+y*v for (x, y), (u, v) in zip(target, centred))
+    cross = sum(x*v-y*u for (x, y), (u, v) in zip(target, centred))
+    phi = math.atan2(cross, dot)
+    c, s = math.cos(phi), math.sin(phi)
+    rms = math.sqrt(sum((c*x-s*y-u)**2 + (s*x+c*y-v)**2
+                        for (x, y), (u, v) in zip(target, centred))/n)
+    result = {'centroid_x_m': cx, 'centroid_y_m': cy, 'shape_rms_error_m': rms}
+    for i, (x, y) in enumerate(points):
+        a, b = points[(i-1) % n], points[(i+1) % n]
+        ax, ay, bx, by = a[0]-x, a[1]-y, b[0]-x, b[1]-y
+        # Oriented CCW interior angle, retaining reflex angles after a strong hit.
+        angle = math.atan2(bx*ay-by*ax, ax*bx+ay*by) % (2*math.pi)
+        result[f'{chr(65+i)}_interior_angle_rad'] = angle
+    return result
+
+
+class PairSeparationMonitor:
+    """Track original magnet pairs at every integration boundary, including t=0."""
+
+    def __init__(self, margin, diameter):
+        self.margin, self.diameter = margin, diameter
+        self.pairs = {}
+
+    def update(self, t, distances):
+        for pair, d in distances.items():
+            if not math.isfinite(d):
+                raise RuntimeError('Non-finite magnet separation')
+            state = self.pairs.setdefault(pair, {
+                'initial_distance_m': d, 'max_distance_m': d,
+                'separation_threshold_m': d+self.margin, 'first_separation_s': None})
+            state['max_distance_m'] = max(state['max_distance_m'], d)
+            state['max_surface_gap_m'] = max(0, state['max_distance_m']-self.diameter)
+            if d > state['separation_threshold_m'] and state['first_separation_s'] is None:
+                state['first_separation_s'] = t
+            state['stays_close'] = state['first_separation_s'] is None
 
 
 def unwrap(angles):
@@ -68,6 +112,23 @@ def analyze(rows, p):
             'separation_threshold_m': threshold, 'first_separation_s': detachment,
             'stays_close': detachment is None,
         }
+    if p.n_units >= 3:
+        reference = ring_positions(p.n_units, 2*p.R+p.initial_gap)
+        shapes = [shape_measurements([(r[f'{n}_x_m'], r[f'{n}_y_m']) for n in names], reference)
+                  for r in rows]
+        before = max((i for i, r in enumerate(rows) if r['t_s'] <= p.pulse_start), default=0)
+        result['shape'] = {
+            'reference': 'regular polygon, initial neighbour spacing; no scaling or reflection',
+            'initial_rms_m': shapes[0]['shape_rms_error_m'],
+            'before_pulse_sample_s': rows[before]['t_s'],
+            'before_pulse_rms_m': shapes[before]['shape_rms_error_m'],
+            'max_rms_m': max(s['shape_rms_error_m'] for s in shapes),
+            'final_rms_m': shapes[-1]['shape_rms_error_m'],
+            'final_interior_angles_rad': {n: shapes[-1][f'{n}_interior_angle_rad'] for n in names},
+            'centroid_displacement_m': math.hypot(
+                shapes[-1]['centroid_x_m']-shapes[0]['centroid_x_m'],
+                shapes[-1]['centroid_y_m']-shapes[0]['centroid_y_m']),
+        }
     return result
 
 
@@ -79,4 +140,10 @@ if __name__ == '__main__':
     p = Parameters(**meta['parameters'])
     with args.csv.open(encoding='utf-8') as f:
         rows = [{k: float(v) for k, v in r.items()} for r in csv.DictReader(f)]
-    print(json.dumps(analyze(rows, p), ensure_ascii=False, indent=2))
+    result = analyze(rows, p)
+    # CSV samples cannot recover a threshold crossing between two samples.
+    # Preserve the finer diagnostics recorded by the original time loop.
+    for name in ('external_pulse', 'integration_step_attachment'):
+        if name in meta.get('summary', {}):
+            result[name] = meta['summary'][name]
+    print(json.dumps(result, ensure_ascii=False, indent=2))

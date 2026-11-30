@@ -30,3 +30,9 @@ def ring_positions(n, side):
 def coupled_pairs(n):
     """(active unit, free unit) index pairs whose magnets face each other."""
     return ((0, 1),) if n == 2 else tuple((i, (i + 1) % n) for i in range(n))
+
+
+def rectangle_positions(side):
+    """Six-unit perimeter, counterclockwise, with an additional close B-E pair."""
+    return ((-side, -side / 2), (0, -side / 2), (side, -side / 2),
+            (side, side / 2), (0, side / 2), (-side, side / 2))

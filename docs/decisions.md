@@ -2,6 +2,31 @@
 
 Newest first. Each entry gives the decision and the reason for it.
 
+## 2026-11-30: one external-hit scenario per invocation (spec 009)
+
+Hugo approved an optional half-sine force on A at 1.5 s, lasting 20 ms in
+a 4 s run. Force acts at the shell COM, with an exact prescribed impulse
+over the integration steps. Magnetic separation is monitored at every step;
+shape error removes rigid translation and rotation. No permanent links or
+shape-restoring forces are added.
+
+Hugo will choose amplitudes and run the experiments himself. The 1 N example
+is uncalibrated and does not guarantee that all attachments hold. One CLI
+invocation runs one scenario: no automatic sweep, baseline or full experiment
+is launched by the implementation checks. Voltage comparisons are recorded
+in the backlog. Existing output files must not be overwritten by later tests,
+including runs in which the pulse is disabled.
+
+## 2026-11-27: rectangular initial ring (spec 008)
+
+Hugo approved a six-unit rectangular perimeter with alternating +/-3.25 V
+for a 10 s exploratory run at dt = 1e-4 s. All six perimeter separations
+match the regular ring; magnet directions follow the neighbours and all
+initial velocities are zero. Existing force laws and uniform mu_shells = 0.6
+are retained. B and E can form an additional steric contact across the middle.
+This strong perturbation tests what the model does, without assuming it must
+return to an hexagon. Differentiated rim friction remains a separate change.
+
 ## 2026-11-25: slides tell a coherent story, wrong slides are fixed in place
 
 - The "added, never replaced" rule (2026-11-24, below) left contradictions

@@ -145,3 +145,43 @@ force and does not validate the magnetism.
 - Rotational resistance on the table, and sliding friction between shells.
 
 Don't adopt a setting just because its animation looks right.
+
+## Rectangular-start experiment (spec 008)
+
+`configs/ring6_rectangle_alternating.json` starts six centres on a rectangle
+with three units on each long side. Every perimeter edge is 2R + initial_gap.
+The magnets initially face their perimeter neighbours; there are no permanent
+links or forces targeting a hexagon. B and E across the middle are also one
+edge length apart and can form an extra steric contact. Existing uniform
+shell friction (mu_shells = 0.6 by default) applies to this contact too;
+the differentiated rim friction model remains on hold.
+This large shape perturbation explores the model's evolution, not local
+asymptotic stability. Detachments and numerical sensitivity must be reported.
+
+## External hit (spec 009)
+
+The hit is a prescribed force on the selected shell COM in world XY:
+F(t) = F_peak sin(pi (t-t_start)/T) for t_start < t < t_start+T, zero elsewhere.
+Its impulse is 2 F_peak T/pi. Each step integrates the waveform analytically
+and applies the equivalent constant average force through the shell accumulator.
+There is no direct yaw torque or imposed position/velocity jump. Rotors and
+wheel receive the impact through their links. This idealizes an impactor;
+the force is not calculated from an impactor's mass or contact stiffness.
+
+`configs/ring6_pulse.json` uses a regular six-unit ring, alternating +/-3.25 V,
+4 s duration and dt = 1e-4 s. A receives a 20 ms hit at 1.5 s, pointing towards
+the initial centroid, with a 1 N peak. The direction stays fixed in the world.
+The amplitude is an exploratory input; large deformation without separation
+is not established. Use `--pulse-force 0 0` for a separate no-hit run.
+
+At every integration boundary the loop checks 3D centre separations of the
+original magnet pairs. A crossing of initial separation + detachment_margin
+is reported even if it falls between CSV samples. It is a diagnostic threshold,
+not a magnetic breaking law or evidence of continuous physical contact.
+This monitoring cannot resolve an excursion that occurs wholly within one
+integration step. Shape definitions and output keys are in `results/README.md`.
+
+Changing the motor voltage may change the deformation as well as the speed:
+the DC law changes torque and electrical braking, the contact loads can change,
+and contacts may slip. Current and torque limits can also saturate, so speed
+and shape need not change in proportion to voltage.

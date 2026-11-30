@@ -11,9 +11,15 @@ from granulobot.simulation.layout import MAX_UNITS, ring_radius
 @dataclass
 class Parameters:
     n_units: int = 3                       # 2: test bench; N >= 3: ring (3: triangle), max 26
+    initial_layout: str = 'regular'        # rectangle: six-unit exploratory initial shape
     ideal_link: bool = False                 # kinematic reference, NOT a real model
     rotor_perturbation_rad: float = 0.0          # active rotor of A, passive restoring test
     detachment_margin: float = 0.003     # diagnostic criterion, not a physical law
+    # Optional external hit; scenario inputs, not measured impact properties.
+    pulse_unit: int = 0                  # A=0, B=1, ...; shell COM, world frame
+    pulse_start: float = 1.5             # s
+    pulse_duration: float = 0.02         # s, half-sine support
+    pulse_force: tuple = (0.0, 0.0)      # peak Fx, Fy in N; zero disables the hit
     # Measurements provided by Hugo; M is still to be weighed on the current prototype.
     R: float = 0.035                 # outer radius (m)
     H: float = 0.050                 # height (m)
@@ -127,6 +133,21 @@ class Parameters:
     def check(self):
         if not isinstance(self.n_units, int) or not 2 <= self.n_units <= MAX_UNITS:
             raise ValueError(f"n_units must be an integer from 2 to {MAX_UNITS}")
+        if self.initial_layout not in ('regular', 'rectangle'):
+            raise ValueError('initial_layout: regular or rectangle')
+        if self.initial_layout == 'rectangle' and self.n_units != 6:
+            raise ValueError('The rectangular layout needs exactly six units')
+        if (not isinstance(self.pulse_unit, int) or isinstance(self.pulse_unit, bool)
+                or not 0 <= self.pulse_unit < self.n_units):
+            raise ValueError('pulse_unit must index an existing unit (A=0)')
+        if not math.isfinite(self.pulse_start) or self.pulse_start < 0:
+            raise ValueError('pulse_start must be finite and nonnegative')
+        if not math.isfinite(self.pulse_duration) or self.pulse_duration <= 0:
+            raise ValueError('pulse_duration must be positive and finite')
+        if len(self.pulse_force) != 2 or not all(math.isfinite(f) for f in self.pulse_force):
+            raise ValueError('pulse_force needs two finite world-frame components (N)')
+        if any(self.pulse_force) and self.pulse_start + self.pulse_duration > self.duration:
+            raise ValueError('The complete pulse must fit inside the simulated duration')
         if self.solver not in ('PSOR', 'APGD'):
             raise ValueError('solver: PSOR or APGD')
         if self.ground_model not in ('equivalent_disc', 'bullet'):
@@ -147,8 +168,13 @@ class Parameters:
                      "max_voltage", "max_current", "max_torque", "ground_width"):
             if not math.isfinite(getattr(self, name)) or getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive and finite")
+        actual_end = round(self.duration/self.dt)*self.dt
+        if any(self.pulse_force) and self.pulse_start+self.pulse_duration > actual_end + 1e-12:
+            raise ValueError('The complete pulse must fit inside the actual integration steps')
+        extent = ((2 * self.R + self.initial_gap) if self.initial_layout == 'rectangle'
+                  else ring_radius(self.n_units, 2 * self.R + self.initial_gap))
         if self.ground_enabled and self.n_units >= 3 and (
-                ring_radius(self.n_units, 2 * self.R + self.initial_gap) + self.R
+                extent + self.R
                 > self.ground_width / 2):
             raise ValueError("The ring does not fit on the ground: increase ground_width")
         if self.body_mass <= 0 or self.magnet_radius <= 0:

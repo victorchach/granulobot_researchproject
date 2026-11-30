@@ -98,11 +98,20 @@ Scenario campaigns: `PYTHONPATH=src python scripts/campaign.py --duration 0.6`
 (outputs in `runs/campaign/`).
 
 Useful simulator flags: `--units N` (2 to 26), `--duration`, `--dt`,
+`--layout {regular,rectangle}` (rectangle requires six units),
 `--mode {voltage,speed,torque}`, `--voltages V ...`, `--speeds W ...` (one
 value per unit, in order A, B, ...),
 `--no-motors`, `--no-magnetism`, `--no-ground`, `--no-gif`,
 `--ideal-link`, `--params file.json`. Run a short probe first
 (`--duration 0.2 --no-gif`): the default `dt = 1e-5 s` makes long runs slow.
+
+External hit (spec 009): `--pulse-force FX FY` sets the half-sine peak in N,
+`--pulse-unit A`, `--pulse-start 1.5`, `--pulse-duration 0.02` set the target
+and timing. Zero force disables it. `configs/ring6_pulse.json` is a single
+4 s hexagon scenario with a 1 N example hit at 1.5 s. Its amplitude is
+uncalibrated; Hugo runs each amplitude and voltage experiment himself.
+No automatic sweep or baseline is launched. Existing output files are
+protected: choose a new `--output` for each run.
 
 Without `--output`, the simulator writes to `runs/sim` at the repo root.
 Nothing writes into `src/`, `scripts/` or `tests/`.
@@ -136,6 +145,8 @@ units: a facing pair for 2, a closed ring on a regular polygon for 3 or more
   (`from granulobot.chrono_env import chrono`). Also `vect`, `xyz`, `angle`,
   `omega`.
 - `model/`, what a Granulobot is:
+  - `perturbation.py`: optional half-sine external hit at a shell's centre;
+    step-average force preserves its prescribed impulse.
   - `unit.py`: `Unit` and `create_unit`, which builds one unit's four bodies
     (shell, active rotor, free rotor, outer free wheel) and their links;
     `unit_names` and `unit_pairs`.
@@ -167,6 +178,9 @@ Outside the package:
   what is still to measure.
 - `configs/ring6_alternating.json`: the 6-unit ring with alternating biases
   ±3.25 V (roadmap step 1).
+- `configs/ring6_rectangle_alternating.json`: six-unit rectangular start,
+  alternating voltages, 10 s at dt = 1e-4 s (spec 008). B and E can also
+  touch; shell friction remains uniform, including this steric contact.
 
 Outputs of a run: `<name>.csv` (200 Hz measurements, including contact
 forces), `<name>.json` (parameters, assumptions, summary) and `<name>.gif`

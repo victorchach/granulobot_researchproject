@@ -1,0 +1,11 @@
+{
+  "parameters": {
+    "n_units": 6,
+    "initial_layout": "rectangle",
+    "target_voltages": [3.25, -3.25, 3.25, -3.25, 3.25, -3.25],
+    "rotor_perturbation_rad": 0.0,
+    "duration": 10.0,
+    "dt": 0.0001
+  },
+  "origin": "Hugo's rectangular-start experiment (spec 008). Six equal perimeter edges, zero initial velocities and magnets facing neighbours. B and E can also make a steric contact. Uses unchanged physical defaults, including uniform shell friction 0.6; differentiated rim friction remains on hold. No imposed return to a hexagon."
+}

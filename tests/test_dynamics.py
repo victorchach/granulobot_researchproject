@@ -12,12 +12,78 @@ import unittest
 from granulobot import REPO_ROOT
 from granulobot.chrono_env import omega
 from granulobot.model.motor import apply_motor
+from granulobot.model.perturbation import apply_pulse
 from granulobot.parameters import Parameters
 from granulobot.simulation.loop import simulate
 from granulobot.simulation.world import create_system
 
 
 class Dynamics(unittest.TestCase):
+    def test_external_pulse_transfers_its_impulse_only_to_selected_unit(self):
+        p = Parameters(n_units=2, ground_enabled=False, gravity=0, motors_enabled=False,
+                       magnetism_enabled=False, internal_friction_enabled=False,
+                       initial_gap=0.05, pulse_unit=1, pulse_start=0.00123,
+                       pulse_duration=0.00234, pulse_force=(1, 0.5), dt=1e-4, duration=0.005)
+        p.check()
+        sys, units, refs = create_system(p)
+        for k in range(50):
+            for u in units:
+                u.clear_forces()
+            apply_pulse(units, sys.GetChTime(), p)
+            sys.DoStepDynamics(p.dt)
+        for i, u in enumerate(units):
+            for axis in ('x', 'y'):
+                momentum = sum(b.GetMass()*getattr(b.GetPosDt(), axis) for b in u.dynamic_bodies())
+                force = p.pulse_force[0 if axis == 'x' else 1] if i == 1 else 0
+                self.assertAlmostEqual(momentum, 2*force*p.pulse_duration/math.pi, delta=1e-9)
+
+    def test_pulse_loop_outputs_and_overwrite_guard(self):
+        p = Parameters(n_units=6, target_voltages=(3.25, -3.25)*3, dt=1e-4,
+                       duration=0.005, pulse_start=0.001, pulse_duration=0.002,
+                       pulse_force=(0.01, 0.02))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'pulse'
+            rows, summary = simulate(p, path, gif=True, verbose=False)
+            self.assertTrue(path.with_suffix('.gif').exists())
+            with self.assertRaises(FileExistsError):
+                simulate(p, path, gif=False, verbose=False)
+            # A baseline must not overwrite the disturbed run either.
+            p.pulse_force = (0, 0)
+            with self.assertRaises(FileExistsError):
+                simulate(p, path, gif=False, verbose=False)
+            p.pulse_force = (0.01, 0.02)
+        expected = 2*p.pulse_duration/math.pi
+        for value, force in zip(summary['external_pulse']['applied_impulse_Ns'], p.pulse_force):
+            self.assertAlmostEqual(value, expected*force, delta=1e-12)
+        self.assertEqual(len(summary['integration_step_attachment']['pairs']), 6)
+        self.assertEqual(summary['integration_step_attachment']['time_resolution_s'], p.dt)
+        self.assertIn('shape_rms_error_m', rows[0])
+        self.assertEqual(rows[0]['pulse_Fx_N'], 0)
+        self.assertEqual(rows[-1]['pulse_Fx_N'], 0)
+
+    def test_rectangular_start_magnets_and_short_run(self):
+        p = Parameters(n_units=6, initial_layout='rectangle',
+                       target_voltages=(3.25, -3.25)*3, duration=0.003, dt=1e-4)
+        p.check()
+        sys, units, refs = create_system(p)
+        for i, u in enumerate(units):
+            for active, neighbour in ((True, (i+1) % 6), (False, (i-1) % 6)):
+                point = u.magnet(active, p)[2]
+                centre = u.body.GetPos()
+                other = units[neighbour].body.GetPos()
+                dx, dy = other.x-centre.x, other.y-centre.y
+                mx, my = point[0]-centre.x, point[1]-centre.y
+                self.assertAlmostEqual(dx*my-dy*mx, 0, delta=1e-12)
+                self.assertGreater(dx*mx+dy*my, 0)
+            a = u.magnet(True, p)[2]
+            b = units[(i+1) % 6].magnet(False, p)[2]
+            self.assertAlmostEqual(math.dist(a, b), p.magnet_outer_diameter+p.initial_gap)
+            self.assertAlmostEqual(u.body.GetPosDt().Length(), 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, summary = simulate(p, Path(tmp)/'rectangle', gif=False, verbose=False)
+        self.assertEqual(len(summary['attachment']['pairs']), 6)
+        self.assertLess(max(summary['max_overlap_m'].values()), 0.001*p.R)
+
     def test_two_mobile_units_and_ideal_reference(self):
         p = Parameters(n_units=2, ideal_link=True, duration=0.01,
                        target_voltages=(0.3, 0, 0))

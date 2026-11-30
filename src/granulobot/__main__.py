@@ -45,6 +45,8 @@ def main():
     parser.add_argument("--units", type=int, metavar="N",
                         help="number of units, 2 to 26 (2: facing pair; N >= 3: ring, 3: triangle)")
     parser.add_argument("--ideal-link", action="store_true", help="rigid reference link between coupled magnets")
+    parser.add_argument("--layout", choices=("regular", "rectangle"),
+                        help="initial layout (rectangle needs six units)")
     parser.add_argument("--params", type=Path, help="JSON file of measured/estimated parameters")
     parser.add_argument("--duration", type=float, help="simulated time (s)")
     parser.add_argument("--dt", type=float, help="time step (s)")
@@ -57,6 +59,12 @@ def main():
     parser.add_argument("--no-magnetism", action="store_true")
     parser.add_argument("--no-ground", action="store_true")
     parser.add_argument("--no-gif", action="store_true")
+    parser.add_argument("--pulse-force", type=float, nargs=2, metavar=("FX", "FY"),
+                        help="half-sine peak world-frame force (N); 0 0 disables the hit")
+    parser.add_argument("--pulse-unit", choices=tuple(chr(65+i) for i in range(26)),
+                        help="unit receiving the force, A to Z")
+    parser.add_argument("--pulse-start", type=float, help="pulse start time (s)")
+    parser.add_argument("--pulse-duration", type=float, help="pulse duration (s)")
     parser.add_argument("--replay", type=Path, help="rebuild the GIF of a CSV without rerunning the dynamics")
     parser.add_argument("--output", type=Path, help="output path without extension (default: runs/sim)")
     args = parser.parse_args()
@@ -77,9 +85,15 @@ def main():
             setattr(p, key, value)
     if args.units is not None:
         p.n_units = args.units
+    if args.layout is not None:
+        p.initial_layout = args.layout
+    if args.pulse_unit is not None:
+        p.pulse_unit = ord(args.pulse_unit) - ord('A')
     p.ideal_link = p.ideal_link or args.ideal_link
     for option, attribute in ((args.duration, "duration"), (args.dt, "dt"), (args.mode, "motor_mode"),
-                              (args.voltages, "target_voltages"), (args.speeds, "target_speeds")):
+                              (args.voltages, "target_voltages"), (args.speeds, "target_speeds"),
+                              (args.pulse_force, "pulse_force"), (args.pulse_start, "pulse_start"),
+                              (args.pulse_duration, "pulse_duration")):
         if option is not None:
             setattr(p, attribute, tuple(option) if isinstance(option, list) else option)
     p.motors_enabled = not args.no_motors and p.motors_enabled

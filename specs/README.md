@@ -20,3 +20,5 @@ Status values: `draft` (waiting for approval), `approved` (being implemented),
 | 004 | translate-internals | merged | Translate identifiers, comments and messages to English; outputs unchanged |
 | 005 | translate-interface | merged | Translate parameters, CLI flags, CSV/JSON, GIF, campaign to English; old run files no longer readable |
 | 006 | n-unit-ring | merged | Any number of units on a regular ring (N = 2..26); 6-unit alternating-bias config (eq. 8) |
+| 008 | rectangular-ring | review | Six-unit rectangular initial ring, alternating voltages, exploratory 10 s run (007 reserved for rim friction) |
+| 009 | external-pulse | review | One external hit at 1.5 s on a six-unit hexagon, 4 s scenario; amplitudes and experiment runs chosen by Hugo |

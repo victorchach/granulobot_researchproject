@@ -117,6 +117,20 @@ compute ourselves, PyChrono does the heavy work inside `DoStepDynamics`, and
 
 ## Other entry points
 
+Spec 009 adds an optional external hit in `model/perturbation.py`.
+`simulation/loop.py` applies its step-average force after clearing accumulators
+and before `DoStepDynamics`, and monitors the original magnet pairs at every
+integration boundary. `simulation/recording.py` records the instantaneous force
+and shape quantities. `output/analysis.py` fits the regular polygon to the
+measured centres and reports shape statistics. The CLI runs only one scenario;
+it never searches amplitudes or launches a baseline automatically.
+
+Spec 008 adds `--layout rectangle` for six units. `rectangle_positions` in
+`simulation/layout.py` supplies a six-point rectangular perimeter;
+`simulation/world.py` selects it using `Parameters.initial_layout`.
+The existing rotor construction points the magnets towards the ring neighbours.
+The regular layout remains the default.
+
 - `make diag CSV=...`: `python -m granulobot.output.analysis`, reads a CSV and
   its JSON, prints the analysis. No PyChrono.
 - `make replay CSV=...`: `python -m granulobot --replay`, redraws the GIF

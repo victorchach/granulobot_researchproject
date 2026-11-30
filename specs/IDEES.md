@@ -7,6 +7,12 @@ is not lost when the idea leaves this list.
 
 ## Roadmap step 1 (synchronized liquid state)
 
+- Hugo's next experiment (2026-11-30): vary the alternating voltage amplitude
+  while keeping the same external pulse, layout and numerical settings.
+  Run each chosen case separately. Compare shape error, attachment gaps and
+  rotor speeds: voltage changes motor torque and contact loads as well as
+  rotation speed. Separate amplitude effects from time-step sensitivity.
+
 - Long-run metrics for step 1: ring shape, alternation of rotor directions,
   sum of rotor speeds.
 - Differentiated rim friction from Hugo's branch `origin/granulobot-research`

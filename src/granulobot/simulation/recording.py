@@ -5,11 +5,20 @@ import math
 
 from granulobot.chrono_env import angle, omega, xyz
 from granulobot.model.unit import unit_names, unit_pairs
+from granulobot.model.perturbation import pulse_force
+from granulobot.output.analysis import shape_measurements
+from granulobot.simulation.layout import ring_positions
 
 
 def measure(t, sys, units, p):
     sys.GetContactContainer().ComputeContactForces()
     row = {"t_s": t, "n_contacts_incl_ground": sys.GetNumContacts()}
+    if any(p.pulse_force):
+        fx, fy = pulse_force(t, p)
+        row.update({'pulse_Fx_N': fx, 'pulse_Fy_N': fy})
+    if p.n_units >= 3:
+        row.update(shape_measurements([(u.body.GetPos().x, u.body.GetPos().y) for u in units],
+                                     ring_positions(p.n_units, 2*p.R+p.initial_gap)))
     for name, u in zip(unit_names(units), units):
         pos, vel = u.body.GetPos(), u.body.GetPosDt()
         row.update({f"{name}_x_m": pos.x, f"{name}_y_m": pos.y, f"{name}_z_m": pos.z,
@@ -56,6 +65,7 @@ def assumptions(p):
         "contact": "Side NSC contact with a small estimated plastic/metal compliance to regularise flush contacts; zero = rigid reference. Equivalent disc support (normal, Coulomb translation, torsion mu*N*2R/3) or Bullet; translation/torsion limits separate, to calibrate in combined motion",
         "magnets": "Diameter 8 mm, height 10 mm, flush edge and axial poles estimated/confirmed by Hugo; remanence and hole to confirm; uniformly magnetised cylinders by face quadrature, or dipoles for comparison; coplanar magnetic centres in the finite model",
         "friction": "Smoothed internal friction; no exact static threshold; real support to be specified",
+        "external_pulse": "Optional world-frame half-sine force at shell COM, no direct yaw torque. Step-average force preserves prescribed impulse; CSV pulse_Fx/Fy_N are instantaneous sample values, not step averages. Amplitude is uncalibrated; coupling is not guaranteed.",
         "ideal_link": p.ideal_link,
         "validation": "Compare several dt and calibrate the forces before any quantitative comparison",
         "sources": ["references/scirobotics.adh4130.txt, prototype and fig. 8",

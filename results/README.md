@@ -22,6 +22,36 @@ Never edit outputs by hand. To change a result, rerun it.
 
 ## Measures
 
+External-pulse runs (spec 009) also record:
+
+- `shape_rms_error_m`: RMS distance between the labelled unit centres and
+  the regular N-gon with side 2R + initial_gap, after best-fit translation
+  and proper rotation. No scaling or reflection is allowed. The reference
+  uses the initial gap, so closing that gap alone gives a small nonzero error.
+  A rigid translation or rotation does not change this measure. For six units,
+  zero means the reference hexagon, not necessarily a static mechanical state.
+- `<X>_interior_angle_rad`: oriented interior angle of the CCW ring, 2pi/3
+  for a hexagon. Reflex angles remain larger than pi. Degenerate or crossing
+  configurations require inspection rather than a polygon interpretation.
+- `pulse_Fx_N`, `pulse_Fy_N`: instantaneous prescribed force at a CSV sample.
+  The integration uses the step-average force, whose impulse is stored in
+  `summary.external_pulse`. A short pulse can fall between GIF frames.
+- `summary.integration_step_attachment`: original magnet pair separations
+  in 3D, checked at every integration boundary (including the last one).
+  `first_separation_s` uses initial distance + detachment_margin, a diagnostic
+  threshold, not a breaking law. `max_surface_gap_m` is the centre distance
+  minus the nominal magnet diameter, clamped at zero (a lateral-gap proxy
+  in this planar model, not a general cylinder-to-cylinder clearance).
+  Ordinary attachment analysis still uses the sampled XY distances.
+- `min_shell_centre_distances_during_pulse_m`: minima at integration
+  boundaries within the pulse window, empty if no boundary falls inside it.
+  Compare with 2R for shell overlap; this does not establish magnetic coupling.
+
+The CSV shape measures are also available for runs without a pulse. In the
+JSON, shape statistics are under `summary.attachment.shape`. A no-pulse
+run is a separate invocation with `--pulse-force 0 0`; no comparison run is
+started automatically.
+
 The numbers and figures in these READMEs and in the journal use the
 definitions below. Some come from the simulator's JSON summary
 (`output/analysis.py`): net rotations, rotor abs/rel speed ratio, contact
