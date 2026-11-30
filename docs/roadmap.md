@@ -21,6 +21,10 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
   dt = 1e-5 s, but the hexagon slowly flattens at both time steps, at a
   speed and along an axis that depend on dt (entry 5). Open: whether the
   shape is expected (compare with the real robots), and robustness.
+- Robustness, first look (2026-11-30, entry 6): with motor voltages that
+  differ by up to ±15 %, the directions still alternate, but after 12.9 s
+  one active rotor leaves its magnetic notch and one contact slips. Wrong
+  signs break the ring; an odd ring rubs at one contact. 20 s runs only.
 
 ## Step 2: from a transient regime to the synchronized state
 

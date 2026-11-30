@@ -118,5 +118,33 @@ Folder: [`2026-11-24-ring6-dt-convergence/`](2026-11-24-ring6-dt-convergence/)
   the ring should keep its shape as far as possible. The flattening is
   therefore a departure from what we expect, not a property of the liquid
   state. It stays small (under 1 mm and 2° in 5 min at dt = 1e-4 s, for
-  units 70 mm across; faster at dt = 1e-5 s) and leaves every step 1 criterion intact, so we propose to the supervisor
-  to neglect it and move on to step 2.
+  units 70 mm across; faster at dt = 1e-5 s) and leaves every step 1
+  criterion intact, so we propose to the supervisor to neglect it and move
+  on to step 2.
+
+## 6. 2026-11-30: frustration tests, wrong signs, unequal motors, odd ring
+
+Folder: [`2026-11-30-frustration-tests/`](2026-11-30-frustration-tests/)
+
+- **Why**: after entry 5, every run looked perfect, and so did Hugo's local
+  runs with 12 units and with a 2 × 3 rectangle (not in the repo yet). Does
+  the simulator ever produce disorder? Three 20 s runs at dt = 1e-4 s break
+  one condition of the reference ring each: two wrong signs (+ + − + − −),
+  unequal motor voltages (up to ±15 %), and an odd ring of 5.
+- **What we saw**: the simulator does fail when it should. With wrong signs,
+  a magnet pair separates at 0.69 s, the ring opens into a chain, folds
+  into a compact cluster and nearly stops (0.03 to 0.12 rad/s against
+  2.97). With unequal motors the directions still alternate, but the rotor
+  sum is 0.44 rad/s, and at 12.9 s D's active rotor leaves its magnetic
+  notch: the contact D-E then slips (about 20 mm/s at the end) and the
+  centroid drifts 1.9 mm in 20 s, twenty times the reference. The odd ring
+  settles at once into a frustrated state: four contacts roll and one (E-A)
+  rubs at 193 mm/s.
+- **Limits**: 20 s at dt = 1e-4 s, where the magnet contact is not
+  converged, so the moments the pairs give way are not reliable. One case of
+  each, no statistics. The unequal-motor run had not settled. No run shows
+  the slow "breathing" of real robots out of sync.
+- **Next**: the clean liquid state comes from alternating biases on even
+  loops, not from a simulator that smooths everything out. To go further:
+  a longer run with unequal motors, and step 2 (random starts with the
+  eq. 7 controller), which needs a spec.

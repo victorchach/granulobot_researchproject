@@ -43,9 +43,12 @@ when stated.
 | Change of distance to the centroid | r_i(t) − r_i(0.6 s). The reference is taken just after the start ramp, during which the initial 50 µm gap between the shells closes. |
 | Shape spread | max_i − min_i of the change of distance to the centroid, at one instant. 0 for a ring that keeps its shape. |
 | Neighbour distance | \|P_{i+1}(t) − P_i(t)\|, the last unit paired with the first. |
+| Neighbour gap | Neighbour distance minus 2R (R = 35 mm): 0 when the two shells touch, 0.05 mm at t = 0 (the initial gap). |
 | Interior angle at unit i | Angle between P_{i−1} − P_i and P_{i+1} − P_i. 120° for every unit of a regular hexagon. |
 | Exaggerated shape (`shape_exaggerated.png`) | Positions at 0.6 s and at the end, each taken relative to its own centroid. The rigid rotation is removed by the best-fit rotation (least squares, SVD) that maps the late shape onto the early one. The remaining displacement is multiplied by a stated factor (30). |
 | Alternation of the rotor directions | Share of samples, after the start ramp, where the signs of `<X>_active_rel_omega_rad_s` alternate around the ring. |
+| Opposite directions at a pair | For two neighbours, the share of samples after the start ramp where their `<X>_active_rel_omega_rad_s` have opposite signs. 1 at every pair when the directions alternate. |
+| Mean body speed | Mean over time of `<X>_body_omega_rad_s` after the start ramp, or of its absolute value over a stated window. |
 | Sum of the rotor speeds | Σ_i `<X>_active_rel_omega_rad_s` at each sample, given as its mean over time and its largest absolute value. |
 | Oscillation of the body speeds | Standard deviation over time of `<X>_body_omega_rad_s`, after the start ramp, averaged over the units. |
-| Slip at a neighbour contact | The contact point is taken at the midpoint of the two centres. The velocity of each centre comes from finite differences of the positions (`numpy.gradient` on the 200 Hz samples); the spin is `<X>_body_omega_rad_s`. The slip is the tangential component of the difference between the velocities of the two material points at the contact. Only its mean over time means something: the sampling adds fluctuations of about 0.1 mm/s. |
+| Slip at a neighbour contact | The contact point is taken at the midpoint of the two centres. The velocity of each centre comes from finite differences of the positions (`numpy.gradient` on the 200 Hz samples); the spin is `<X>_body_omega_rad_s`. The slip is the tangential component of the difference between the velocities of the two material points at the contact. Only its mean over time means something: the sampling adds fluctuations of about 0.1 mm/s. In curves it is smoothed by a 0.2 s moving average. It only means something while the two shells touch. |
