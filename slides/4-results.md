@@ -136,14 +136,14 @@ The roadmap asks for 2 to 5 min, and the centroid moves slowly (0.25 mm in 60 s)
 
 ---
 
-<!-- _footer: "Added 2026-11-25 · journal entry 5 · results/2026-11-24-ring6-dt-convergence/" -->
+<!-- _footer: "Added 2026-11-25, revised 2026-12-01 · journal entry 5 · results/2026-11-24-ring6-dt-convergence/" -->
 
-## 5. Is it numerical? Same ring, 20 s at dt = 10⁻⁵ s
+## 5. Is it numerical? Not the liquid state, nor the drift
 
 <div class="cols-wide-left">
 <div>
 
-![w:600](img/ring6_dt_comparison.png)
+![w:460](img/ring6_dt_comparison.png)
 
 </div>
 <div>
@@ -159,8 +159,11 @@ The roadmap asks for 2 to 5 min, and the centroid moves slowly (0.25 mm in 60 s)
 </div>
 </div>
 
-- **Rotation and drift do not change with dt**: not a time-step artefact (solver tolerance untested).
-- Flattening at both steps, 6× faster along B–E at 10⁻⁵ s: real, **not converged**. Magnets hover within 0.15 mm.
+- **The liquid state is not a numerical artefact**: same rotation and alternation at both steps.
+- **Neither is the drift**: same speed at both steps; cause still open (solver tolerance untested).
+- **The flattening is real in the model, but its size is not reliable**: 6× faster at 10⁻⁵ s.
+
+<div class="note">Likely reason: at 10⁻⁵ s the magnets of each pair hover within 0.15 mm instead of resting in contact; that jitter pushes the free shape modes.</div>
 
 ---
 
