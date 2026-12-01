@@ -72,6 +72,17 @@ The physics behind each run: bodies, forces, contacts, time step
 
 ---
 
+<!-- _footer: "Added 2026-11-25, revised 2026-12-01 · docs/decisions.md, \"Hugo's rim friction model on hold\"" -->
+
+## Friction at the rims: one μ, or one per type of contact?
+
+- **What we use**: one Coulomb coefficient for every shell contact, μ = 0.6 (estimate).
+- **Hugo's alternative**: friction that depends on the contact. **Steric** contacts (shells touching, no magnets facing) slide, μ = 0.05; **magnetic** contacts grip, μ = 1.0. Values exploratory, no source yet.
+- **Why it is on hold**: it only matters where rims slip. In the ring of 6 they roll without slipping, and every contact is magnetic: both models give the same rotation (−0.848 against −0.847 turn at 2 s).
+- **When it will matter**: steric contacts and slipping, as in random starts, collisions and other shapes (a 2 × 3 rectangle has one steric contact).
+
+---
+
 <!-- _footer: "Added 2026-11-24, revised 2026-11-25 · docs/decisions.md · src/granulobot/model/contacts.py" -->
 
 ## Contacts: rigid constraints, not springs

@@ -17,6 +17,20 @@ Our reasoning from one run to the next, as in `results/journal.md`
 
 ---
 
+<!-- _footer: "Added 2026-11-25, revised 2026-12-01 · results/README.md, section Measures" -->
+
+## What we measure
+
+- **Rotation**: each unit's body speed; **alternation**, the share of samples where neighbouring rotors turn in opposite directions; **rotor sum**, Σ of the rotor speeds, near 0 in the liquid state.
+- **Centre displacement**: how far each unit's centre gets from where it started, the largest over the run.
+- **Centroid** C(t): the mean of the unit centres at each sample (200 per second); no unit sits there. **Drift**: \|C(t) − C(0)\|, the ring moving as a block.
+- **Shape**: each unit's distance to the centroid at the same instant, minus its value at 0.6 s; a rigid drift or rotation leaves it unchanged. **Interior angles**: 120° in a regular hexagon.
+- **Slip at a contact**: tangential speed of one rim against the other at the contact; only its time average is meaningful.
+
+<div class="note">Full definitions in results/README.md (Measures).</div>
+
+---
+
 <!-- _footer: "Added 2026-11-24 · journal entry 1 · results/2026-10-14-triangle-3-units/" -->
 
 ## 1. Triangle of 3 units, 3.25 V on every motor
@@ -29,7 +43,7 @@ Our reasoning from one run to the next, as in `results/journal.md`
 
 ---
 
-<!-- _footer: "Added 2026-11-24, revised 2026-11-25 · journal entry 2 · results/2026-11-24-ring6-alternating/" -->
+<!-- _footer: "Added 2026-11-24, revised 2026-12-01 · journal entry 2 · results/2026-11-24-ring6-alternating/" -->
 
 ## 2. Ring of 6, alternating ±3.25 V, 2 s
 
@@ -37,7 +51,7 @@ Our reasoning from one run to the next, as in `results/journal.md`
 
 - The liquid state's signature appears at once: bodies turn in alternation, **±0.847 turn**, and the sum of the rotor speeds stays near zero.
 - Each active rotor stays **locked** on its neighbour's free magnet (0.0013 turn in the lab frame). The six magnet pairs stay coupled.
-- The centres move **less than 0.1 mm**. Why so little?
+- Each centre moves **less than 0.1 mm**. Why so little?
 
 ---
 
@@ -70,17 +84,6 @@ Our reasoning from one run to the next, as in `results/journal.md`
 
 ---
 
-<!-- _footer: "Added 2026-11-25 · docs/decisions.md, \"Hugo's rim friction model on hold\"" -->
-
-## A side question: Hugo's rim friction, set aside for now
-
-- Hugo's model: friction that depends on the contact. **Steric** contacts (shells touching, no magnets facing) slide, μ = 0.05; **magnetic** contacts grip, μ = 1.0. Values are exploratory, with no source yet.
-- In this ring it changes nothing: same rotation with his model and with a uniform μ = 0.6 (**−0.848** against **−0.847** turn at 2 s).
-- Why: the rims **roll without slipping**, so μ is never reached, and the only contacts are the six magnetic pairs: **no steric contact** at all.
-- **Decision**: keep the uniform friction and set his model aside (planned spec 007). It will matter once contacts slip: random starts, collisions, locomotion.
-
----
-
 <!-- _footer: "Added 2026-11-24, revised 2026-11-25 · journal entry 3 · results/2026-11-24-ring6-alternating/" -->
 
 ## 3. Does it last? Ring of 6, 60 s
@@ -94,20 +97,6 @@ Our reasoning from one run to the next, as in `results/journal.md`
 | Ring stays connected | neighbour distances within 0.1 µm, no detachment |
 
 The roadmap asks for 2 to 5 min, and the centroid moves slowly (0.25 mm in 60 s). **Does that drift grow?**
-
----
-
-<!-- _footer: "Added 2026-11-25 · results/README.md, section Measures" -->
-
-## How we measure the drift and the shape
-
-- **Centroid** C(t): the mean of the six unit centres, recomputed at every sample (200 per second). No unit sits there.
-- **Drift**: \|C(t) − C(0)\|, how far the ring moves as a block.
-- **Shape**: each unit's distance to the centroid *at the same instant*, minus its value at 0.6 s (after the start ramp). A rigid drift or rotation leaves it unchanged.
-- **Interior angles**: the angle at each unit between its two neighbours, 120° in a regular hexagon.
-- **Slip at a contact**: tangential speed of one rim against the other at the contact point; only its time average is meaningful.
-
-<div class="note">Full definitions in results/README.md (Measures). Computed for now by plotting scripts outside the repo.</div>
 
 ---
 

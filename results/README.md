@@ -36,6 +36,7 @@ when stated.
 
 | Measure | Definition |
 | --- | --- |
+| Max centre displacement | For each unit, the largest \|P_i(t) − P_i(0)\| over the run (`max_centre_displacement_m` in the JSON summary): how far its centre gets from where it started. |
 | Centroid C(t) | Mean of the unit centres, recomputed at every sample: C(t) = (1/N) Σ P_i(t). It is a geometric point: no unit sits there. All units have the same mass, so it is also, very nearly, the centre of mass of the ring. |
 | Drift (centroid displacement) | \|C(t) − C(0)\|: how far the ring has moved as a block. |
 | Drift speed | Slope of straight-line fits of the centroid's x and y against t, after the start ramp, combined: sqrt(a_x² + a_y²). |
