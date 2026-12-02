@@ -25,6 +25,9 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
   differ by up to ±15 %, the directions still alternate, but after 12.9 s
   one active rotor leaves its magnetic notch and one contact slips. Wrong
   signs break the ring; an odd ring rubs at one contact. 20 s runs only.
+  Rerun with the motor armature inertia (2026-12-02, entry 7): same for
+  unequal motors and wrong signs, but the odd ring falls apart instead of
+  rubbing; the liquid ring drifts and flattens three to four times less.
 - **1a, liquid state: validated** at the 2026-12-01 meeting. The supervisor
   agreed to neglect the drift and the flattening (`decisions.md`).
 
@@ -41,6 +44,12 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
 - Needs the eq. 2 controller: spec 007. The voltage stays at 3.25 V; the
   paper's values (G = 1.0 N·m/rad, |u| = 1 or 2 V) are needed at least once
   to compare with Fig. 6.
+- Status (2026-12-02, journal entry 8): with spec 007, rings of 6, 10 and
+  12 units hold the self-oscillating state for 20 s from a synchronised
+  start (antiphase on 99.9 to 100 % of the samples, magnets in contact,
+  contour still). At 2 V the frequency and rotor speed match fig. 6, the
+  amplitude is about 15 % lower. The cycle is partly bounded by the
+  estimated electrical limits.
 
 ## Step 2: from a transient regime to the synchronized state
 
