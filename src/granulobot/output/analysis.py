@@ -13,12 +13,55 @@ from pathlib import Path
 from granulobot.parameters import Parameters
 from granulobot.simulation.layout import coupled_pairs
 
+import numpy as np
+
 
 def unwrap(angles):
     total = [angles[0]]
     for a, b in zip(angles, angles[1:]):
         total.append(total[-1] + (b - a + math.pi) % (2 * math.pi) - math.pi)
     return total
+
+
+def amplitude_spectrum(values, sample_step):
+    """Single-sided FFT amplitude spectrum of a signal, mean removed: (frequencies Hz, amplitudes)."""
+    x = np.asarray(values, dtype=float)
+    x = x - x.mean()
+    amplitudes = 2 * np.abs(np.fft.rfft(x)) / len(x)
+    return np.fft.rfftfreq(len(x), sample_step), amplitudes
+
+
+def oscillation(rows, p):
+    """Oscillator mode (spec 007), after the start ramp: frequency, amplitude and
+    S_max of each theta_i, <S_max> (paper eq. 19) and the antiphase share of each
+    coupled pair (opposite bias signs)."""
+    names = tuple(chr(65 + i) for i in range(p.n_units))
+    steady = [r for r in rows if r['t_s'] >= p.startup_ramp]
+    if len(steady) < 4:
+        return None
+    step = (steady[-1]['t_s'] - steady[0]['t_s']) / (len(steady) - 1)
+    result = {'window_s': [steady[0]['t_s'], steady[-1]['t_s']], 'units': {}, 'pairs': {}}
+    for n in names:
+        theta = [r[f'{n}_active_rel_angle_rad'] for r in steady]
+        freqs, amps = amplitude_spectrum(theta, step)
+        peak = int(np.argmax(amps[1:])) + 1
+        result['units'][n] = {
+            'frequency_hz': float(freqs[peak]),
+            'amplitude_rad': (max(theta) - min(theta)) / 2,
+            'mean_angle_rad': sum(theta) / len(theta),
+            # Linear trend of theta over the window (slope x duration). Large against
+            # the amplitude: theta drifts (a rotor left its notch), and frequency,
+            # amplitude and S_max no longer describe an oscillation.
+            'angle_trend_rad': float(np.polyfit(np.arange(len(theta)) * step, theta, 1)[0]
+                                     * step * (len(theta) - 1)),
+            's_max_rad': float(amps[peak]),
+        }
+    result['mean_s_max_rad'] = sum(u['s_max_rad'] for u in result['units'].values()) / len(names)
+    for i, j in coupled_pairs(p.n_units):
+        a, b = names[i], names[j]
+        result['pairs'][a + b] = {'antiphase_fraction': sum(
+            r[f'{a}_bias_sign'] * r[f'{b}_bias_sign'] < 0 for r in steady) / len(steady)}
+    return result
 
 
 def analyze(rows, p):
@@ -68,6 +111,8 @@ def analyze(rows, p):
             'separation_threshold_m': threshold, 'first_separation_s': detachment,
             'stays_close': detachment is None,
         }
+    if p.motor_mode == 'oscillator':
+        result['oscillation'] = oscillation(rows, p)
     return result
 
 

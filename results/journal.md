@@ -148,3 +148,57 @@ Folder: [`2026-11-30-frustration-tests/`](2026-11-30-frustration-tests/)
   loops, not from a simulator that smooths everything out. To go further:
   a longer run with unequal motors, and step 2 (random starts with the
   eq. 7 controller), which needs a spec.
+
+## 7. 2026-12-02: the kept runs, rerun with the motor armature inertia
+
+Folder: [`2026-12-02-armature-reruns/`](2026-12-02-armature-reruns/)
+
+- **Why**: spec 007 added the motor armature inertia, seen through the
+  gearbox (β² J_m ≈ 0.0145 kg·m²), and showed that without it the motor
+  law is stiff at dt = 10⁻⁴ s: the motor torque flipped sign at every step
+  in entries 2 to 4 and 6. Same four scenarios as before (the liquid ring
+  of 6 and the three frustration tests of entry 6), 20 s each, with the
+  armature.
+- **What we saw**: the liquid ring holds, at 3.10 rad/s instead of 2.97
+  (the motor balance), with 100 % alternation and three to four times less
+  drift and flattening in 20 s (drift 1.5 against 4.2 µm/s, shape spread
+  0.04 against 0.15 mm). Unequal motors give the same result (D's rotor
+  leaves its notch at 13.1 s instead of 12.9 s, D-E slips at 14 mm/s). Two
+  wrong signs still break the ring, further: five pairs open, the pieces
+  come to rest. The ring of 5 no longer settles into rubbing at E-A: four
+  pairs open within 5.3 s and it falls apart.
+- **Limits**: 20 s at dt = 10⁻⁴ s, where the magnet contact is not
+  converged. The 300 s run and the dt = 10⁻⁵ s check were not rerun. The
+  armature value is derived from the paper, to confirm with the
+  supervisor.
+- **Next**: entries 2 to 5 stand qualitatively; part of the drift and
+  flattening they left open came from the chattering motor. Entry 6's
+  conclusion on the odd ring is replaced: an odd ring breaks. The
+  armature stays in every mode (`docs/decisions.md`, 2026-12-02).
+
+## 8. 2026-12-02: self-oscillating rings of 6, 10 and 12 units
+
+Folder: [`2026-12-02-self-oscillating-rings/`](2026-12-02-self-oscillating-rings/)
+
+- **Why**: roadmap step 1b, decided at the meeting of 2026-12-01: the same
+  synchronisation as the liquid state, but in the paper's self-oscillating
+  solid (fig. 6). Spec 007 added the eq. 2 controller (G = 1 N·m/rad,
+  α = −0.9) and the armature inertia it needs. Four 20 s runs from a
+  synchronised start: 6 units at 3.25 V (the project's voltage), and 6, 10
+  and 12 units at 2 V (the paper's).
+- **What we saw**: every rotor settles on the same limit cycle, neighbours
+  oscillate in antiphase on 99.9 to 100 % of the samples, the magnet pairs
+  stay in contact and the shells swing with the rotors (±1.0 rad at 2 V,
+  ±1.3 rad at 3.25 V). At 2 V the frequency (1.03 Hz) and the largest rotor
+  speed (5.8 rad/s) match the paper's fig. 6; the amplitude is about 15 %
+  below the ≈ 1.2 rad read on the figure. N changes neither the amplitude
+  nor the frequency; the shape spread grows with N (0.03, 0.16, 0.33 mm in
+  20 s).
+- **Limits**: the voltage sits at its 6 V limit on 58 to 66 % of the
+  samples and the torque at the current cap, both estimates, so the cycle
+  depends on them. Ideal start, identical units, 20 s, dt = 10⁻⁴ s. A run
+  without the sign hold during the start ramp (local only) lost the
+  synchronised start and the rotors left their notches.
+- **Next**: step 1b holds for 20 s. Before step 2 (random starts and the
+  hysteresis of fig. 6D): confirm the armature inertia and the electrical
+  limits with the supervisor, and decide whether longer runs are needed.

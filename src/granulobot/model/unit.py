@@ -2,13 +2,15 @@
 
 Body (shell), active rotor (active magnet, driven by the motor), free rotor
 (free magnet, on a pivot) and outer free wheel (on a pivot). The motor acts
-between the active rotor and the body; a guide only blocks tipping.
+between the active rotor and the body; a guide only blocks tipping. The motor
+armature is a 1D shaft geared to the active rotor and the body (spec 007).
 """
 from dataclasses import dataclass
 from itertools import combinations
 import math
 
 from granulobot.chrono_env import chrono, xyz
+from granulobot.parameters import SHAFT_INERTIA
 
 
 def unit_names(units):
@@ -39,6 +41,14 @@ class Unit:
     current: float = 0.0
     motor_torque: float = 0.0
     transmitted_torque: float = 0.0
+    bias_sign: int = 0          # oscillator mode: remembered sgn(theta_dot)
+    armature: object = None     # 1D shaft of the motor armature, if any
+    armature_links: tuple = ()  # its shafts and constraints, kept alive
+
+    @property
+    def theta(self):
+        """Active rotor angle relative to the body, unwrapped, 0 at t = 0."""
+        return self.motor.GetMotorAngle()
 
     def magnet(self, active, p):
         b = self.active if active else self.free
@@ -63,6 +73,35 @@ class Unit:
         return (self.body, self.active, self.free) + ((self.wheel,) if self.wheel is not None else ())
 
 
+def add_armature(sys, unit, p):
+    """Motor armature: a shaft of inertia J_m turning at w_body + beta * (w_rotor - w_body).
+
+    Its kinetic energy adds beta² * J_m on the rotor-body angle. Two binding
+    shafts follow the body and the active rotor about z; a planetary
+    constraint enforces w_arm - beta * w_rotor + (beta - 1) * w_body = 0.
+    """
+    z = chrono.ChVector3d(0, 0, 1)
+    armature = chrono.ChShaft()
+    armature.SetInertia(p.armature_inertia)
+    sys.Add(armature)
+    links = [armature]
+    bound = []
+    for b in (unit.active, unit.body):
+        shaft = chrono.ChShaft()
+        shaft.SetInertia(SHAFT_INERTIA)
+        sys.Add(shaft)
+        binding = chrono.ChShaftBodyRotation()
+        binding.Initialize(shaft, b, z)
+        sys.Add(binding)
+        links += [shaft, binding]
+        bound.append(shaft)
+    planetary = chrono.ChShaftsPlanetary()
+    planetary.Initialize(armature, *bound)
+    planetary.SetTransmissionRatios(1, -p.gear_ratio, p.gear_ratio - 1)
+    sys.Add(planetary)
+    unit.armature, unit.armature_links = armature, tuple(links + [planetary])
+
+
 def create_unit(sys, p, mat, frame, i, positions):
     """Create unit i at positions[i] and add it to the system; body order unchanged."""
     x, y = positions[i]
@@ -81,10 +120,12 @@ def create_unit(sys, p, mat, frame, i, positions):
     # Contacts between robots are added analytically by the callback.
     body.GetCollisionModel().SetFamily(1)
     body.GetCollisionModel().DisallowCollisionsWith(1)
+    # With an armature, its binding shaft carries SHAFT_INERTIA of the body's z inertia.
+    shaft_share = SHAFT_INERTIA if p.armature_inertia > 0 else 0.0
     body.SetInertiaXX(chrono.ChVector3d(
         p.body_mass * (3 * p.R**2 + p.H**2) / 12,
         p.body_mass * (3 * p.R**2 + p.H**2) / 12,
-        p.body_inertia_factor * p.body_mass * p.R**2))
+        p.body_inertia_factor * p.body_mass * p.R**2 - shaft_share))
     sys.AddBody(body)
     guide = chrono.ChLinkMateGeneric()
     # With a ground: Z free, so the ground carries the weight, not the guide.
@@ -109,7 +150,7 @@ def create_unit(sys, p, mat, frame, i, positions):
         rotor = chrono.ChBody()
         rotor.SetMass(mass)
         # Parallel axis theorem: the eccentricity is not counted twice.
-        icom = inertia - mass * e**2
+        icom = inertia - mass * e**2 - (shaft_share if active else 0.0)
         rotor.SetInertiaXX(chrono.ChVector3d(icom / 2, icom / 2, icom))
         rotor.SetPos(chrono.ChVector3d(x + e * math.cos(phi), y + e * math.sin(phi), pivot.z))
         rotor.SetRot(chrono.QuatFromAngleZ(phi))
@@ -134,6 +175,10 @@ def create_unit(sys, p, mat, frame, i, positions):
     unit = Unit(body, *rotors, body.AddAccumulator(),
                 rotors[0].AddAccumulator(), rotors[1].AddAccumulator(),
                 motor, torque_function, free_pivot, guide)
+    if p.motor_mode == "oscillator":
+        unit.bias_sign = 1 if p.target_voltages[i] >= 0 else -1
+    if p.armature_inertia > 0:
+        add_armature(sys, unit, p)
     if p.outer_free_wheel:
         rho_wheel = p.wheel_mass / (math.pi * p.R**2 * p.wheel_thickness)
         wheel = chrono.ChBodyEasyCylinder(chrono.ChAxis_Z, p.R, p.wheel_thickness,

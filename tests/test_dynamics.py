@@ -1,4 +1,4 @@
-"""PyChrono dynamics checks: motor reaction and no drift.
+"""PyChrono dynamics checks: motor reaction, no drift, armature and oscillator (spec 007).
 
 Run in conda chrono, from the repo root:
     PYTHONPATH=src python tests/test_dynamics.py   (or make validate)
@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 from granulobot import REPO_ROOT
-from granulobot.chrono_env import omega
+from granulobot.chrono_env import chrono, omega
 from granulobot.model.motor import apply_motor
 from granulobot.parameters import Parameters
 from granulobot.simulation.loop import simulate
@@ -58,7 +58,9 @@ class Dynamics(unittest.TestCase):
                 apply_motor(u, i, sys.GetChTime(), p)
             sys.DoStepDynamics(p.dt)
         u = units[0]
-        self.assertGreater(omega(u.active), 0)
+        # With the armature (spec 007) it takes angular momentum too, so only the
+        # relative rotation keeps the sign of the torque in the lab frame.
+        self.assertGreater(omega(u.active) - omega(u.body), 0)
         self.assertLess(omega(u.body), 0)
         px = py = lz = 0.0
         for u in units:
@@ -67,6 +69,8 @@ class Dynamics(unittest.TestCase):
                 px += m * vel.x
                 py += m * vel.y
                 lz += b.GetInertiaXX().z * omega(b) + m * (pos.x * vel.y - pos.y * vel.x)
+            lz += sum(x.GetInertia() * x.GetPosDt() for x in u.armature_links
+                      if isinstance(x, chrono.ChShaft))
         self.assertAlmostEqual(px, 0, delta=1e-8)
         self.assertAlmostEqual(py, 0, delta=1e-8)
         self.assertAlmostEqual(lz, 0, delta=2e-8)
@@ -90,7 +94,6 @@ class Dynamics(unittest.TestCase):
                        initial_gap=0.01)
         sys, units, refs = create_system(p)
         u = units[0]
-        from granulobot.chrono_env import chrono
         self.assertFalse(u.wheel.IsFixed())
         u.wheel.SetAngVelParent(chrono.ChVector3d(0, 0, 1))
         for _ in range(100):
@@ -137,11 +140,108 @@ class Dynamics(unittest.TestCase):
         self.assertLess(max(summary['max_overlap_m'].values()), 0.001 * p.R)
 
 
+class Armature(unittest.TestCase):
+    """Spec 007: motor armature inertia and the eq. 2 oscillator."""
+
+    @staticmethod
+    def bench(**changes):
+        # Two units, magnetism and ground off, shells fixed: each rotor is isolated.
+        p = Parameters(n_units=2, magnetism_enabled=False, ground_enabled=False, gravity=0,
+                       dt=1e-4, **changes)
+        p.check()
+        sys, units, refs = create_system(p)
+        for u in units:
+            u.body.SetFixed(True)
+        # refs holds the contact callback: dropping it crashes Chrono (SWIG director).
+        return p, sys, units, refs
+
+    @staticmethod
+    def step(p, sys, units):
+        t = sys.GetChTime()
+        for i, u in enumerate(units):
+            u.clear_forces()
+            apply_motor(u, i, t, p)
+        sys.DoStepDynamics(p.dt)
+
+    def test_reflected_inertia(self):
+        # Constant torque, no friction: theta_ddot = tau / (I_rotor + beta² J_m).
+        tau = 0.01
+        p, sys, units, refs = self.bench(motor_mode="torque", target_torques=(tau, 0),
+                                   startup_ramp=0, internal_friction_enabled=False)
+        for _ in range(1000):
+            self.step(p, sys, units)
+        inertia = p.active_rotor_inertia + p.gear_ratio**2 * p.armature_inertia
+        expected = tau / inertia * sys.GetChTime()
+        self.assertAlmostEqual(omega(units[0].active) / expected, 1, delta=0.01)
+        self.assertAlmostEqual(units[0].armature.GetPosDt() / (p.gear_ratio * omega(units[0].active)),
+                               1, delta=1e-4)
+
+    def test_isolated_rotor_matches_paper_fig8f(self):
+        # Paper fig. 8F: |u| = 1 V, G = 1 N.m/rad, alpha = -0.5, switched on at t = 0:
+        # predicted limit cycle omega = 7.29 rad/s, amplitude 0.30 rad.
+        p, sys, units, refs = self.bench(motor_mode="oscillator", target_voltages=(1, 1),
+                                   feedback_gain=1.0, damping_parameter=-0.5,
+                                   startup_ramp=0, max_torque=1.0)
+        ts, theta = [], []
+        while sys.GetChTime() < 6:
+            self.step(p, sys, units)
+            if sys.GetChTime() > 3:
+                ts.append(sys.GetChTime())
+                theta.append(units[0].theta)
+        mean = sum(theta) / len(theta)
+        ups = [t for t, a, b in zip(ts[1:], theta, theta[1:]) if a < mean <= b]
+        frequency = 2 * math.pi * (len(ups) - 1) / (ups[-1] - ups[0])
+        amplitude = (max(theta) - min(theta)) / 2
+        self.assertAlmostEqual(frequency / 7.29, 1, delta=0.15)
+        self.assertAlmostEqual(amplitude / 0.30, 1, delta=0.15)
+
+    def test_oscillator_pair_stays_coupled(self):
+        p = Parameters(n_units=2, motor_mode="oscillator", target_voltages=(3.25, -3.25),
+                       max_torque=1.0, dt=1e-4, duration=1.0)
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, summary = simulate(p, Path(tmp) / 'osc_pair', gif=False, verbose=False)
+        self.assertTrue(summary['attachment']['pairs']['A_active/B_free']['stays_close'])
+        self.assertIsNotNone(summary['attachment']['oscillation'])
+        self.assertTrue(all(math.isfinite(v) for v in rows[-1].values()))
+        self.assertIn('A_active_rel_angle_rad', rows[-1])
+
+    def test_bias_sign_holds_during_the_ramp(self):
+        # Spec 007: the alternating initial signs survive the magnets snapping shut.
+        p = Parameters(n_units=6, motor_mode="oscillator", target_voltages=(3.25, -3.25) * 3,
+                       max_torque=1.0, dt=1e-4, duration=0.3)
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, summary = simulate(p, Path(tmp) / 'osc_ramp', gif=False, verbose=False)
+        for r in rows:
+            self.assertEqual([r[f'{n}_bias_sign'] for n in 'ABCDEF'], [1, -1] * 3)
+
+    def test_initial_bias_sign_and_no_armature(self):
+        # Oscillator: initial sign from target_voltages; other modes: 0.
+        p = Parameters(n_units=2, motor_mode="oscillator", target_voltages=(3.25, -3.25))
+        sys, units, refs = create_system(p)
+        self.assertEqual([u.bias_sign for u in units], [1, -1])
+        self.assertTrue(units[0].armature_links)
+        # armature_inertia = 0: no shafts, untouched inertias (the model before spec 007).
+        p = Parameters(n_units=2, target_voltages=(3.25, -3.25), armature_inertia=0)
+        sys, units, refs = create_system(p)
+        self.assertEqual([u.bias_sign for u in units], [0, 0])
+        self.assertEqual(units[0].armature_links, ())
+        self.assertIsNone(units[0].armature)
+        self.assertAlmostEqual(units[0].body.GetInertiaXX().z,
+                               p.body_inertia_factor * p.body_mass * p.R**2, places=15)
+        icom = p.active_rotor_inertia - p.active_rotor_mass * p.active_rotor_eccentricity**2
+        self.assertAlmostEqual(units[0].active.GetInertiaXX().z, icom, places=15)
+        p.duration, p.dt = 0.01, 1e-4
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, summary = simulate(p, Path(tmp) / 'no_armature', gif=False, verbose=False)
+        self.assertTrue(all(r['A_bias_sign'] == 0 for r in rows))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--animation", action="store_true", help="make the final animation after the tests")
     args = parser.parse_args()
-    suite = unittest.defaultTestLoader.loadTestsFromTestCase(Dynamics)
+    suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(case)
+                               for case in (Dynamics, Armature))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():
         raise SystemExit(1)

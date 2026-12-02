@@ -30,22 +30,57 @@ def dc_motor(voltage, relative_speed, p):
     return torque, torque / gain, u
 
 
+def open_loop_voltage(i, ramp, p):
+    """Voltage mode: constant set point (continuous rotation in a ring)."""
+    return p.target_voltages[i] * ramp
+
+
+def speed_voltage(u, i, w, ramp, p):
+    """Speed mode: feed-forward of the electrical braking and losses + PI with anti-windup."""
+    target = p.target_speeds[i] * ramp
+    error = target - w
+    gain = p.gear_efficiency * p.gear_ratio * p.kt / p.motor_resistance
+    dry = p.active_friction_torque if p.internal_friction_enabled else 0
+    ff = p.ke * p.gear_ratio * target + dry * math.tanh(target / p.regularisation_speed) / gain
+    raw = ff + p.speed_gain_p * error + p.speed_gain_i * u.integral
+    if abs(raw) < p.max_voltage or raw * error < 0:
+        u.integral += error * p.dt
+    return raw
+
+
+def update_sign(sign, theta_dot, eps):
+    """sgn(theta_dot) with memory: keeps the last direction while |theta_dot| <= eps."""
+    if theta_dot > eps:
+        return 1
+    if theta_dot < -eps:
+        return -1
+    return sign
+
+
+def oscillator_voltage(theta, theta_dot, sign, bias, p):
+    """Paper eq. 2 with u_i = |u| sgn(theta_dot): U = s|u| - (alpha*eta0*theta_dot + G*theta)/k.
+
+    theta, theta_dot: active rotor relative to the shell; bias: |u_i| after the ramp.
+    G = alpha = 0 gives eq. 7, u_i = |u| sgn(theta_dot).
+    """
+    return sign * bias - (p.damping_parameter * p.eta0 * theta_dot
+                          + p.feedback_gain * theta) / p.k
+
+
 def apply_motor(u, i, t, p):
     w = omega(u.active) - omega(u.body)
     ramp = min(1, t / p.startup_ramp) if p.startup_ramp else 1
     if p.motor_mode == "speed":
-        target = p.target_speeds[i] * ramp
-        error = target - w
-        # Feed-forward of the electrical braking and losses + PI with anti-windup.
-        gain = p.gear_efficiency * p.gear_ratio * p.kt / p.motor_resistance
-        dry = p.active_friction_torque if p.internal_friction_enabled else 0
-        ff = p.ke * p.gear_ratio * target + dry * math.tanh(target / p.regularisation_speed) / gain
-        raw = ff + p.speed_gain_p * error + p.speed_gain_i * u.integral
-        if abs(raw) < p.max_voltage or raw * error < 0:
-            u.integral += error * p.dt
-        voltage = raw
+        voltage = speed_voltage(u, i, w, ramp, p)
     elif p.motor_mode == "voltage":
-        voltage = p.target_voltages[i] * ramp
+        voltage = open_loop_voltage(i, ramp, p)
+    elif p.motor_mode == "oscillator":
+        # The initial signs hold during the start ramp (a synchronised start): the
+        # magnets snapping shut would otherwise set them all alike (spec 007).
+        if t >= p.startup_ramp:
+            u.bias_sign = update_sign(u.bias_sign, w, p.sign_threshold)
+        voltage = oscillator_voltage(u.motor.GetMotorAngle(), w, u.bias_sign,
+                                     abs(p.target_voltages[i]) * ramp, p)
     else:
         voltage = 0.0  # Torque mode: no electrical model, target_voltages unused.
     if p.motors_enabled:

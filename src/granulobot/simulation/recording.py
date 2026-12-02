@@ -17,6 +17,8 @@ def measure(t, sys, units, p):
                     f"{name}_active_angle_rad": angle(u.active), f"{name}_free_angle_rad": angle(u.free),
                     f"{name}_body_omega_rad_s": omega(u.body),
                     f"{name}_active_rel_omega_rad_s": omega(u.active) - omega(u.body),
+                    f"{name}_active_rel_angle_rad": u.theta,
+                    f"{name}_bias_sign": u.bias_sign,
                     f"{name}_free_rel_omega_rad_s": omega(u.free) - omega(u.body),
                     f"{name}_speed_m_s": math.hypot(vel.x, vel.y),
                     f"{name}_voltage_V": u.voltage, f"{name}_current_A": u.current,
@@ -52,10 +54,16 @@ def assumptions(p):
         },
         "prototype": "The total mass and the motor parameters from the paper are not yet measured on this prototype",
         "projection_plane": "Centres of mass and side contacts in a common plane; XY forces and Z torques kept, tipping moments dropped; shape heights kept for the Bullet ground",
-        "motor": "Quasi-static electrics, motor inductance and reflected inertia omitted",
+        "motor": ("Quasi-static electrics, motor inductance omitted; "
+                  + (f"armature inertia J_m = {p.armature_inertia:g} kg.m² geared by beta "
+                     f"(beta² J_m = {p.gear_ratio**2 * p.armature_inertia:.4g} kg.m² on the rotor-body angle)"
+                     if p.armature_inertia > 0 else "armature (reflected) inertia omitted")),
         "contact": "Side NSC contact with a small estimated plastic/metal compliance to regularise flush contacts; zero = rigid reference. Equivalent disc support (normal, Coulomb translation, torsion mu*N*2R/3) or Bullet; translation/torsion limits separate, to calibrate in combined motion",
         "magnets": "Diameter 8 mm, height 10 mm, flush edge and axial poles estimated/confirmed by Hugo; remanence and hole to confirm; uniformly magnetised cylinders by face quadrature, or dipoles for comparison; coplanar magnetic centres in the finite model",
         "friction": "Smoothed internal friction; no exact static threshold; real support to be specified",
+        **({"controller": f"Paper eq. 2, G = {p.feedback_gain:g} N.m/rad, alpha = {p.damping_parameter:g}, "
+                          f"sgn(theta_dot) with memory (sign_threshold = {p.sign_threshold:g} rad/s)"}
+           if p.motor_mode == "oscillator" else {}),
         "ideal_link": p.ideal_link,
         "validation": "Compare several dt and calibrate the forces before any quantitative comparison",
         "sources": ["references/scirobotics.adh4130.txt, prototype and fig. 8",

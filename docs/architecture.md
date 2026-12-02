@@ -15,8 +15,8 @@ src/granulobot/               the simulator package
 ├── chrono_env.py             PyChrono import without graphics + vect, xyz, angle, omega
 │
 ├── model/                    WHAT a Granulobot is
-│   ├── unit.py               Unit and create_unit: the 4 bodies and their links
-│   ├── motor.py              DC motor law, internal friction, apply_motor
+│   ├── unit.py               Unit and create_unit: the 4 bodies, their links, the armature
+│   ├── motor.py              DC motor law, friction, one voltage function per mode, apply_motor
 │   ├── magnets.py            cylinder and dipole fields, apply_magnetism
 │   └── contacts.py           CircularContacts: analytic shell/magnet/ground contacts
 │
@@ -38,9 +38,10 @@ configs/                      parameter files for --params
 ```
 
 Where future work goes: a new layout in `simulation/layout.py` (the N-unit
-ring is there since spec 006); a new controller (eq. 7, eq. 2) in a new
-`model/controller.py`, called from `model/motor.py`; a new measured quantity
-in `simulation/recording.py`.
+ring is there since spec 006); a new controller as a command-voltage function
+in `model/motor.py`, next to `open_loop_voltage`, `speed_voltage` and
+`oscillator_voltage` (spec 007), picked by `apply_motor`; a new measured
+quantity in `simulation/recording.py`.
 
 ## What `make sim` does
 
@@ -87,6 +88,8 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
    │   │    + magnet positions, from u.magnet(...)        [model/unit.py]
    │   ├─ u.clear_forces()  clear last step's forces      [model/unit.py]
    │   ├─ apply_motor(u, i, t, p)  per unit         [model/motor.py]
+   │   │    ├─ command voltage of the mode: open_loop_voltage, speed_voltage,
+   │   │    │  or update_sign + oscillator_voltage (theta from the motor link)
    │   │    ├─ dc_motor(...)  voltage -> current -> torque
    │   │    └─ friction(...)  internal friction of rotors and wheel
    │   ├─ apply_magnetism(units, p)  all magnet pairs [model/magnets.py]

@@ -84,7 +84,7 @@ with `PYTHONPATH=src` (the Makefile sets it).
 | `make setup` | `conda create -n chrono -c projectchrono -c conda-forge python=3.11 pychrono matplotlib pillow` |
 | `make check-env` | `PYTHONPATH=src python -m granulobot.chrono_env` |
 | `make test` | `PYTHONPATH=src python -m unittest discover -s tests -p test_physics.py` (fast, under 1 s) |
-| `make validate` | `PYTHONPATH=src python tests/test_dynamics.py` (PyChrono dynamics, about 15 s) |
+| `make validate` | `PYTHONPATH=src python tests/test_dynamics.py` (PyChrono dynamics, about 45 s) |
 | `make sim NAME=x ARGS="..."` | `PYTHONPATH=src python -m granulobot --output runs/x ...` |
 | `make diag CSV=runs/x.csv` | `PYTHONPATH=src python -m granulobot.output.analysis runs/x.csv` |
 | `make replay CSV=runs/x.csv` | `PYTHONPATH=src python -m granulobot --replay runs/x.csv` |
@@ -98,8 +98,9 @@ Scenario campaigns: `PYTHONPATH=src python scripts/campaign.py --duration 0.6`
 (outputs in `runs/campaign/`).
 
 Useful simulator flags: `--units N` (2 to 26), `--duration`, `--dt`,
-`--mode {voltage,speed,torque}`, `--voltages V ...`, `--speeds W ...` (one
-value per unit, in order A, B, ...),
+`--mode {voltage,speed,torque,oscillator}`, `--voltages V ...`, `--speeds W ...` (one
+value per unit, in order A, B, ...; in `oscillator` mode the sign of each
+voltage sets the initial direction), `--gain G`, `--alpha A` (eq. 2),
 `--no-motors`, `--no-magnetism`, `--no-ground`, `--no-gif`,
 `--ideal-link`, `--params file.json`. Run a short probe first
 (`--duration 0.2 --no-gif`): the default `dt = 1e-5 s` makes long runs slow.
@@ -108,14 +109,19 @@ Without `--output`, the simulator writes to `runs/sim` at the repo root.
 Nothing writes into `src/`, `scripts/` or `tests/`.
 
 `make test` only covers `tests/test_physics.py`. The dynamics tests in
-`tests/test_dynamics.py` take about 15 s and run with `make validate`.
+`tests/test_dynamics.py` take about 45 s and run with `make validate`.
 
 The 2-unit bench (one facing pair, active A to free B):
 `make sim NAME=bench_2 ARGS="--units 2 --voltages 0.3 0 0"`.
 
 The 6-unit ring with alternating biases (roadmap step 1, paper eq. 8):
 `make sim NAME=ring6 ARGS="--params configs/ring6_alternating.json"`. It costs
-about 4 min of computing per simulated second at `dt = 1e-5 s`.
+about 4 min of computing per simulated second at `dt = 1e-5 s`, about 30 s
+at `dt = 1e-4 s`.
+
+The 6-unit ring in the self-oscillating state (roadmap step 1b, paper eq. 2,
+spec 007):
+`make sim NAME=ring6_osc ARGS="--params configs/ring6_oscillating.json --dt 1e-4"`.
 
 ## Architecture (src/granulobot/)
 
@@ -137,10 +143,14 @@ units: a facing pair for 2, a closed ring on a regular polygon for 3 or more
   `omega`.
 - `model/`, what a Granulobot is:
   - `unit.py`: `Unit` and `create_unit`, which builds one unit's four bodies
-    (shell, active rotor, free rotor, outer free wheel) and their links;
+    (shell, active rotor, free rotor, outer free wheel) and their links, and
+    `add_armature`, the motor armature as a 1D shaft (spec 007);
     `unit_names` and `unit_pairs`.
   - `motor.py`: the DC motor law (`dc_motor`), the smoothed dry friction
-    (`friction`) and `apply_motor`, which applies them at each step.
+    (`friction`), one command-voltage function per mode
+    (`open_loop_voltage`, `speed_voltage`, `oscillator_voltage` with
+    `update_sign`, paper eq. 2) and `apply_motor`, which applies them at
+    each step.
   - `magnets.py`: the field of axially magnetised finite cylinders, computed
     by surface-charge quadrature (the energy is Hermite-interpolated so that
     F = -dU/dd holds exactly), point dipoles (`dipoles`), and
@@ -157,7 +167,8 @@ units: a facing pair for 2, a closed ring on a regular polygon for 3 or more
   - `recording.py`: `measure` (one CSV row) and the CSV/JSON writing.
 - `output/`, what we get out of a run (no PyChrono needed):
   - `analysis.py`: `analyze`, post-analysis of a CSV (rotations, distances,
-    detachment events).
+    detachment events; in `oscillator` mode, `oscillation`: frequency,
+    amplitude, S_max, antiphase).
   - `animation.py`: `animate`, the GIF.
 
 Outside the package:
@@ -167,6 +178,8 @@ Outside the package:
   what is still to measure.
 - `configs/ring6_alternating.json`: the 6-unit ring with alternating biases
   ±3.25 V (roadmap step 1).
+- `configs/ring6_oscillating.json`: the 6-unit ring in the self-oscillating
+  state, eq. 2 with G = 1 N·m/rad, α = −0.9 (roadmap step 1b).
 
 Outputs of a run: `<name>.csv` (200 Hz measurements, including contact
 forces), `<name>.json` (parameters, assumptions, summary) and `<name>.gif`
