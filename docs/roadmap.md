@@ -25,14 +25,30 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
   differ by up to ±15 %, the directions still alternate, but after 12.9 s
   one active rotor leaves its magnetic notch and one contact slips. Wrong
   signs break the ring; an odd ring rubs at one contact. 20 s runs only.
+- **1a, liquid state: validated** at the 2026-12-01 meeting. The supervisor
+  agreed to neglect the drift and the flattening (`decisions.md`).
+
+### 1b: the self-oscillating solid state (next)
+
+- Same idea, other regime (paper Fig. 6): with the feedback law of eq. 2
+  (G > 0, α ≈ -0.9, |u| > u*), each rotor oscillates around its rest angle
+  instead of turning continuously. On an even ring of identical units,
+  neighbours oscillate in antiphase, the sum of the rotor speeds stays near
+  zero and the contour stays still.
+- Start from a synchronised state (rotors launched with alternating signs:
+  a rotor at rest at its rest angle does not start on its own) and keep it,
+  for several N (6, then 10 as in the paper, 12).
+- Needs the eq. 2 controller: spec 007. The voltage stays at 3.25 V; the
+  paper's values (G = 1.0 N·m/rad, |u| = 1 or 2 V) are needed at least once
+  to compare with Fig. 6.
 
 ## Step 2: from a transient regime to the synchronized state
 
 - Start from random initial states. The ring must converge from any of them,
-  however long it takes.
-- Needs the paper's self-organizing control, u_i = |u| sgn(dθ_i/dt)
-  (eq. 7). The full feedback law of eq. 2 (gains G and α) comes later, for the
-  self-oscillating solid state (Fig. 6).
+  however long it takes. Applies to both regimes of step 1.
+- Liquid state: the paper's self-organizing control, u_i = |u| sgn(dθ_i/dt)
+  (eq. 7). Self-oscillating state: eq. 2, all units switched on at t = 0
+  (paper Fig. 6B).
 - The synchronization metric is still to be chosen (candidate: <S_max> from
   the FFT of θ_i(t), as in the paper).
 

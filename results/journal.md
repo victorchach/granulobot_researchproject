@@ -40,7 +40,7 @@ Folder: [`2026-11-24-ring6-alternating/`](2026-11-24-ring6-alternating/)
   rotation within about 6 %, but the magnets are in contact only about 25 % of
   the time instead of 100 %.
 - **Next**: run longer to check that the state lasts. Hugo's rim friction
-  (spec 007) needs a scenario where rims slip to make a difference.
+  (spec 010) needs a scenario where rims slip to make a difference.
 
 ## 3. 2026-11-24: ring of 6 units, alternating ±3.25 V, 60 s
 
@@ -84,7 +84,7 @@ Folder: [`2026-11-24-ring6-alternating-300s/`](2026-11-24-ring6-alternating-300s
   flattening are numerical: with exact Coulomb friction at the ground and
   balanced forces, the centres should not move, and the rims do not slip at
   the contacts (mean slip under 10 µm/s against a rim speed of 0.104 m/s), so
-  Hugo's rim friction (spec 007) should not change them. To test it, a 20 s
+  Hugo's rim friction (spec 010) should not change them. To test it, a 20 s
   run at dt = 1e-5 s was started on 2026-11-24
   (`runs/ring6/uniform_dt1e5_20s`, local only, analysis pending), to compare
   with the first 20 s of this run.

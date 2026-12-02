@@ -3,7 +3,7 @@
 The first runs of the 6-unit ring after spec 006: a regular hexagon with
 alternating open-loop biases u_i = (-1)^i × 3.25 V, A positive (paper eq. 8),
 and uniform shell friction (`mu_shells = 0.6`). They are the first check of
-roadmap step 1 (active liquid state) and the baseline for spec 007 (Hugo's rim
+roadmap step 1 (active liquid state) and the baseline for spec 010 (Hugo's rim
 friction model).
 
 ## How they were made

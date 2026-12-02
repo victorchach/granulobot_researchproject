@@ -2,6 +2,33 @@
 
 Newest first. Each entry gives the decision and the reason for it.
 
+## 2026-12-01: supervisor meeting, step 1 moves on to the self-oscillating state
+
+- **Step 1 holds for the liquid state.** The supervisor agreed to neglect
+  the slow drift and flattening of the ring (`results/journal.md`, entries
+  4 and 5: under 1 mm and 2° in 5 min), since every step 1 criterion holds.
+- **Next: the same synchronisation in the self-oscillating solid state**
+  (paper eq. 2 with G > 0, α ≈ -0.9 and |u| > u*, Fig. 6). Each rotor
+  oscillates around its rest angle instead of turning continuously. On an
+  even ring of identical units, neighbours lock in antiphase and the
+  contour stays still. This stays in step 1 (start synchronised and keep
+  it, for N units). Convergence from any start remains step 2, for both
+  regimes. It needs the eq. 2 controller, which is spec 007.
+- **Spec numbers.** 007 goes to that controller (Victor's choice). Hugo's
+  rim friction, first planned as 007, becomes 010, because 008 and 009 are
+  taken by Hugo's branch `feature/009-external-pulse`. That branch's index
+  still says "007 reserved for rim friction"; to reconcile when it is
+  merged.
+- **The voltage stays at 3.25 V.** Realism is not needed there, and a
+  higher voltage shows more dynamics per simulated second. Two points to
+  check in spec 007: the amplitude and frequency of a self-oscillation
+  depend on |u| (with G and α), so a comparison with Fig. 6 needs the
+  paper's values (1 or 2 V) at least once; and near each reversal the
+  motor asks for about k|u| ≈ 0.75 N·m at 3.25 V, above the estimated
+  0.1 N·m torque cap.
+- **Calibration measures on the real robots** will be discussed when we
+  need them.
+
 ## 2026-11-25: slides tell a coherent story, wrong slides are fixed in place
 
 - The "added, never replaced" rule (2026-11-24, below) left contradictions
@@ -36,7 +63,7 @@ Newest first. Each entry gives the decision and the reason for it.
   Science Robotics paper and of the active magnets in our GIFs, the blue of
   the free magnets.
 
-## 2026-11-24: Hugo's rim friction model on hold (planned spec 007)
+## 2026-11-24: Hugo's rim friction model on hold (planned spec 010)
 
 - **What it is.** On his branch `granulobot-research`, Hugo replaced the
   uniform shell friction with a rim friction that depends on the contact
@@ -98,7 +125,7 @@ Newest first. Each entry gives the decision and the reason for it.
   `configs/ring6_alternating.json` sets u_i = (-1)^i * 3.25 V, A positive
   (paper eq. 8; 3.25 V is the default target voltage, as in Hugo's
   `reference_alternee.json`). Friction stays uniform; Hugo's rim friction
-  model is planned as spec 007.
+  model is planned as spec 010.
 
 ## 2026-11-24: English interface (spec 005)
 

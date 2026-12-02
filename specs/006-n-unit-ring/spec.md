@@ -14,7 +14,7 @@ Hugo built a 6-unit version on his branch `origin/granulobot-research`
 (`simulate_granulobots.py`, `granulobot_physics.py`). That branch starts from
 the old layout (2026-10-14) and is not merged. This spec ports the ring part of
 his work into `src/granulobot/` and generalizes it to any N, not only 6. His
-rim friction model is left for spec 007.
+rim friction model is left for spec 010.
 
 ## Expected behaviour
 
@@ -141,7 +141,7 @@ rim friction model is left for spec 007.
   - **6-unit probe** (`--params configs/ring6_alternating.json --duration 0.2
     --no-gif`) to measure the cost per simulated second.
   - **Longer run.** Then a 2 s run with uniform friction, at dt = 1e-4 like
-    Hugo's reference, kept as the baseline for spec 007. No expected numbers
+    Hugo's reference, kept as the baseline for spec 010. No expected numbers
     are set in advance: report the body rotation, the rotor hold ratio and
     the pair contact fraction. A long 2 to 5 min validation is out of scope.
 
@@ -151,7 +151,7 @@ rim friction model is left for spec 007.
   two-letter names and a separator in the pair keys; the idea is in
   `specs/IDEES.md`.
 - Hugo's differentiated rim friction (`mu_sterique` / `mu_magnetique`):
-  spec 007.
+  spec 010.
 - Long-run step 1 metrics (sum of rotor speeds, alternation check, ring
   shape) and 2 to 5 min runs.
 - Hugo's perturbation config (`rotor_perturbation_rad` already exists and can

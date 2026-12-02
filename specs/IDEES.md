@@ -12,7 +12,7 @@ is not lost when the idea leaves this list.
 - Differentiated rim friction from Hugo's branch `origin/granulobot-research`
   (`frottement_jantes` in `granulobot_physics.py`): low steric friction
   (0.05), high friction (1.0) when facing magnets are engaged, blended by an
-  engagement weight. Exploratory values, no source yet. Planned as spec 007,
+  engagement weight. Exploratory values, no source yet. Planned as spec 010,
   after 006; compare against his `reference_alternee` run. On hold since
   2026-11-24: why, when to bring it back and how to test it are in
   `docs/decisions.md` ("Hugo's rim friction model on hold").

@@ -145,5 +145,5 @@ No NaN in any CSV.
 - The start is the ideal ring, and the parameters are prototype estimates
   (`docs/model.md`).
 - The rim friction is uniform (μ = 0.6). Hugo's contact-dependent friction
-  (spec 007, on hold) could change the rubbing contacts, which is where it
+  (spec 010, on hold) could change the rubbing contacts, which is where it
   matters.
