@@ -1,6 +1,6 @@
 # 007: Self-oscillating controller and motor armature inertia
 
-Status: review
+Status: merged
 Branch: `feature/007-self-oscillation`
 
 ## Need

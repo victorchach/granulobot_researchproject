@@ -20,4 +20,4 @@ Status values: `draft` (waiting for approval), `approved` (being implemented),
 | 004 | translate-internals | merged | Translate identifiers, comments and messages to English; outputs unchanged |
 | 005 | translate-interface | merged | Translate parameters, CLI flags, CSV/JSON, GIF, campaign to English; old run files no longer readable |
 | 006 | n-unit-ring | merged | Any number of units on a regular ring (N = 2..26); 6-unit alternating-bias config (eq. 8) |
-| 007 | self-oscillation | review | Eq. 2 controller (`--mode oscillator`), one voltage function per motor mode, motor armature inertia in every mode (roadmap step 1b) |
+| 007 | self-oscillation | merged | Eq. 2 controller (`--mode oscillator`), one voltage function per motor mode, motor armature inertia in every mode (roadmap step 1b) |
