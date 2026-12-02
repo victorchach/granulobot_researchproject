@@ -8,6 +8,12 @@ import math
 from granulobot.simulation.layout import MAX_UNITS, ring_radius
 
 
+# Inertia of the two 1D shafts that bind the armature to the shell and the
+# active rotor (spec 007). Numerical: the PSOR solver needs about 1e-6 kg.m²
+# to converge on the planetary constraint; it is taken off the bodies' z inertia.
+SHAFT_INERTIA = 1e-6  # kg.m²
+
+
 @dataclass
 class Parameters:
     n_units: int = 3                       # 2: test bench; N >= 3: ring (3: triangle), max 26
@@ -56,7 +62,7 @@ class Parameters:
     rotation_damping: float = 0.0             # N.m.s/rad
     # Motor from the paper, fig. 8D; to recalibrate for the motor actually used.
     motors_enabled: bool = True
-    motor_mode: str = "voltage"                 # voltage, speed, torque
+    motor_mode: str = "voltage"                 # voltage, speed, torque, oscillator
     gear_ratio: float = 379.0
     kt: float = 5.8e-3                           # N.m/A, BEFORE the gearbox
     ke: float = 2.65e-3                          # V.s/rad, BEFORE the gearbox
@@ -70,6 +76,16 @@ class Parameters:
     target_torques: tuple = (5e-5, 5e-5, 5e-5)  # N.m, torque mode only
     speed_gain_p: float = 1.0                  # V / (rad/s), estimate
     speed_gain_i: float = 0.5                  # V / rad, estimate
+    # Oscillator mode, paper eq. 2: U = s|u| - (alpha*eta0*dtheta + G*theta)/k.
+    feedback_gain: float = 1.0                 # G, N.m/rad, paper fig. 6
+    damping_parameter: float = -0.9            # alpha, paper fig. 6B-D (alpha >= -1)
+    sign_threshold: float = 1e-3               # rad/s, numerical: sgn(dtheta) keeps its last
+    # value while |dtheta| <= this. Far below regularisation_speed, else the
+    # smoothed dry friction and the drive both hold the rotor (spec 007).
+    # Motor armature seen through the gearbox: beta² * J_m = 0.0145 kg.m² on the
+    # rotor-shell angle. Derived from the paper's omega0 and zeta (fig. 8E, F);
+    # to confirm with the supervisor (spec 007). 0 removes the armature.
+    armature_inertia: float = 1.0e-7           # J_m, kg.m², before the gearbox
     startup_ramp: float = 0.5                 # s
     # Regularised dry friction: opposes the speed, no real static locking.
     internal_friction_enabled: bool = True
@@ -113,6 +129,21 @@ class Parameters:
     def body_mass(self):
         return self.M - self.active_rotor_mass - self.free_rotor_mass - (
             self.wheel_mass if self.outer_free_wheel else 0)
+
+    @property
+    def k(self):
+        """Motor torque per volt at stall, k = eta_g * beta * Kt / R.
+
+        Paper eq. 25 with the gearbox efficiency eta_g of dc_motor (1 in the paper)."""
+        return self.gear_efficiency * self.gear_ratio * self.kt / self.motor_resistance
+
+    @property
+    def eta0(self):
+        """Motor internal damping, eta0 = eta_g * beta² * Kt * Ke / R.
+
+        Paper eq. 24 with eta_g (1 in the paper): the back-EMF damping that
+        dc_motor actually applies, so eq. 2 gives (1 + alpha) * eta0 for any eta_g."""
+        return self.gear_efficiency * self.gear_ratio**2 * self.kt * self.ke / self.motor_resistance
 
     @property
     def magnet_radius(self):
@@ -161,15 +192,25 @@ class Parameters:
                 (self.free_rotor_mass, self.free_rotor_inertia, self.free_rotor_eccentricity)):
             if eccentricity < 0 or inertia <= mass * eccentricity**2:
                 raise ValueError("The inertia about the pivot must exceed mass * eccentricity²")
-        if self.motor_mode not in ("speed", "voltage", "torque"):
-            raise ValueError("motor_mode: speed, voltage or torque")
+        if self.motor_mode not in ("speed", "voltage", "torque", "oscillator"):
+            raise ValueError("motor_mode: speed, voltage, torque or oscillator")
+        for name in ("feedback_gain", "armature_inertia", "sign_threshold"):
+            if not math.isfinite(getattr(self, name)) or getattr(self, name) < 0:
+                raise ValueError(f"{name} must be positive or zero")
+        if not math.isfinite(self.damping_parameter) or self.damping_parameter < -1:
+            raise ValueError("damping_parameter must be finite and >= -1 (paper)")
+        if self.armature_inertia > 0 and (
+                self.active_rotor_inertia - self.active_rotor_mass * self.active_rotor_eccentricity**2
+                <= SHAFT_INERTIA
+                or self.body_inertia_factor * self.body_mass * self.R**2 <= SHAFT_INERTIA):
+            raise ValueError("The armature shafts need more z inertia in the shell and the rotor")
         for targets in (self.target_speeds, self.target_voltages, self.target_torques):
             if not all(math.isfinite(v) for v in targets):
                 raise ValueError("Set points must be finite")
         # Only the tuple read by the current mode needs one value per unit;
         # extra values are ignored (2-unit inputs keep an unused C value).
         name = {"speed": "target_speeds", "voltage": "target_voltages",
-                "torque": "target_torques"}[self.motor_mode]
+                "torque": "target_torques", "oscillator": "target_voltages"}[self.motor_mode]
         if len(getattr(self, name)) < self.n_units:
             raise ValueError(f"{self.motor_mode} mode needs at least {self.n_units} "
                              f"{name}, got {len(getattr(self, name))}")

@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 from granulobot.parameters import Parameters
 from granulobot.model.magnets import cross, dipoles, for_parameters, AxialCylinders
-from granulobot.model.motor import friction, dc_motor
-from granulobot.output.analysis import analyze
+from granulobot.model.motor import friction, dc_motor, oscillator_voltage, update_sign
+from granulobot.output.analysis import analyze, oscillation
 from granulobot.simulation.layout import coupled_pairs, ring_positions
 
 
@@ -186,6 +186,105 @@ class RingLayout(unittest.TestCase):
         self.assertEqual(len(pairs), 6)
         self.assertIn('F_active/A_free', pairs)
         self.assertEqual(len(analyze(rows, p)['units']), 6)
+
+
+class Oscillator(unittest.TestCase):
+    """Spec 007: paper eq. 2 controller, sign memory, oscillation summary."""
+
+    def test_motor_constants_match_the_paper(self):
+        p = Parameters()
+        self.assertAlmostEqual(p.k / 0.229, 1, delta=0.01)       # fig. 8 caption
+        self.assertAlmostEqual(p.eta0 / 0.231, 1, delta=0.01)
+        self.assertAlmostEqual(p.active_friction_torque / p.k, 0.105, delta=0.001)  # u*
+
+    def test_gear_efficiency_keeps_eq3_damping(self):
+        # Review of spec 007: the net damping must stay (1 + alpha) * eta0 for any eta_g.
+        for eta_g in (1.0, 0.8):
+            p = Parameters(gear_efficiency=eta_g, damping_parameter=-0.9, feedback_gain=0)
+            w = 2.0
+            torque, _, _ = dc_motor(oscillator_voltage(0, w, 1, 0, p), w, p)
+            self.assertAlmostEqual(torque, -(1 - 0.9) * p.eta0 * w, places=12)
+
+    def test_voltage_law(self):
+        p = Parameters(feedback_gain=1.0, damping_parameter=-0.9)
+        k, eta0 = p.k, p.eta0
+        self.assertEqual(oscillator_voltage(0, 0, 1, 3.25, p), 3.25)
+        self.assertEqual(oscillator_voltage(0, 0, -1, 3.25, p), -3.25)
+        # theta = 0.1 rad, theta_dot = 2 rad/s, sign +1, |u| = 1 V
+        expected = 1 - (-0.9 * eta0 * 2 + 1.0 * 0.1) / k
+        self.assertAlmostEqual(oscillator_voltage(0.1, 2, 1, 1, p), expected, places=12)
+        self.assertAlmostEqual(expected, 1 + (0.9 * 0.22998 * 2 - 0.1) / 0.22898, places=3)
+        # G = alpha = 0: eq. 7, u_i = |u| sgn(theta_dot)
+        p0 = Parameters(feedback_gain=0, damping_parameter=0)
+        for theta, w, sign in ((5, 3, 1), (-2, -0.5, -1), (0.3, 0, 1)):
+            self.assertEqual(oscillator_voltage(theta, w, sign, 3.25, p0), 3.25 * sign)
+
+    def test_sign_memory(self):
+        eps = 1e-3
+        self.assertEqual(update_sign(1, 0.0, eps), 1)
+        self.assertEqual(update_sign(-1, 0.0, eps), -1)
+        self.assertEqual(update_sign(1, -0.5 * eps, eps), 1)
+        self.assertEqual(update_sign(1, -2 * eps, eps), -1)
+        self.assertEqual(update_sign(-1, 2 * eps, eps), 1)
+        self.assertEqual(update_sign(0, 0.0, eps), 0)
+
+    def test_checks(self):
+        Parameters(motor_mode='oscillator').check()
+        for changes in ({'damping_parameter': -1.1}, {'feedback_gain': -1},
+                        {'armature_inertia': -1e-7}, {'sign_threshold': -1},
+                        {'damping_parameter': float('nan')}, {'motor_mode': 'sine'}):
+            with self.subTest(**changes), self.assertRaises(ValueError):
+                Parameters(**changes).check()
+        Parameters(damping_parameter=-1, armature_inertia=0).check()
+
+    def test_ring6_oscillating_config_loads(self):
+        path = Path(__file__).resolve().parent.parent / 'configs' / 'ring6_oscillating.json'
+        values = json.loads(path.read_text(encoding='utf-8'))['parameters']
+        self.assertTrue(set(values) <= set(Parameters().to_dict()))
+        p = Parameters(**values)
+        p.check()
+        self.assertEqual(p.motor_mode, 'oscillator')
+        self.assertEqual(list(p.target_voltages), [3.25 * (-1)**i for i in range(6)])
+
+    def test_oscillation_summary_on_synthetic_signals(self):
+        # Six rotors oscillating in antiphase at 1.25 Hz, amplitude 0.4 rad, 200 Hz samples.
+        p = Parameters(n_units=6, motor_mode='oscillator', startup_ramp=0.5,
+                       target_voltages=(1, -1) * 3)
+        names, f, a = 'ABCDEF', 1.25, 0.4
+        rows = []
+        for k in range(int(8.5 * 200) + 1):
+            t = k / 200
+            r = {'t_s': t}
+            for i, n in enumerate(names):
+                phase = math.pi * i + 2 * math.pi * f * t
+                r[f'{n}_active_rel_angle_rad'] = a * math.sin(phase)
+                r[f'{n}_bias_sign'] = 1 if math.cos(phase) >= 0 else -1
+            rows.append(r)
+        result = oscillation(rows, p)
+        for n in names:
+            unit = result['units'][n]
+            self.assertAlmostEqual(unit['frequency_hz'], f, delta=0.13)  # FFT bin 1/8 Hz
+            self.assertAlmostEqual(unit['amplitude_rad'], a, delta=1e-3)
+            self.assertAlmostEqual(unit['s_max_rad'], a, delta=0.02)
+            self.assertAlmostEqual(unit['mean_angle_rad'], 0, delta=0.01)
+            # A pure oscillation over N cycles only leaves a trend of order a / N.
+            self.assertLess(abs(unit['angle_trend_rad']), 0.2 * a)
+        # A rotor that leaves its notch: theta drifts by 2 pi over the window.
+        for r in rows:
+            r['A_active_rel_angle_rad'] += 2 * math.pi * max(0, r['t_s'] - 0.5) / 8
+        self.assertAlmostEqual(oscillation(rows, p)['units']['A']['angle_trend_rad'],
+                               2 * math.pi, delta=0.2 * a)
+        for r in rows:
+            r['A_active_rel_angle_rad'] -= 2 * math.pi * max(0, r['t_s'] - 0.5) / 8
+        self.assertAlmostEqual(result['mean_s_max_rad'], a, delta=0.02)
+        self.assertEqual(len(result['pairs']), 6)
+        for pair in result['pairs'].values():
+            self.assertGreater(pair['antiphase_fraction'], 0.99)
+        # In phase: no antiphase.
+        for r in rows:
+            for n in names:
+                r[f'{n}_bias_sign'] = 1
+        self.assertEqual(oscillation(rows, p)['pairs']['AB']['antiphase_fraction'], 0)
 
 
 if __name__ == "__main__":

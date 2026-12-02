@@ -1,0 +1,11 @@
+{
+  "parameters": {
+    "n_units": 6,
+    "motor_mode": "oscillator",
+    "target_voltages": [3.25, -3.25, 3.25, -3.25, 3.25, -3.25],
+    "feedback_gain": 1.0,
+    "damping_parameter": -0.9,
+    "max_torque": 1.0
+  },
+  "origin": "Roadmap step 1b (spec 007): regular hexagon ring in the self-oscillating solid state, paper eq. 2 with G = 1.0 N.m/rad and alpha = -0.9 (paper fig. 6). |u| = 3.25 V as decided on 2026-12-01 (paper: 1 or 2 V); the alternating signs set the initial directions, a synchronised start. max_torque is raised from the 0.1 N.m estimate so that it does not clip the cycle (spring torque about 0.3 N.m in the paper, fig. 8F); the 0.4 A current cap (0.88 N.m) still acts."
+}

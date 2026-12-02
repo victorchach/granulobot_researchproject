@@ -39,8 +39,12 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
   friction; this is to be modelled once the prototype is checked.
 - Not modelled yet: gear teeth, collisions between the magnets of the same
   unit, the real vertical stacking of the magnets (the field assumes their
-  centres are coplanar), the motor inductance and the reflected inertia of the
-  gearbox.
+  centres are coplanar) and the motor inductance.
+- The motor armature is modelled (spec 007): a 1D shaft of inertia J_m that
+  turns at ω_shell + β (ω_rotor − ω_shell), tied to the shell and the active
+  rotor by a planetary constraint. It adds β² J_m ≈ 0.0145 kg·m² on the
+  rotor-shell angle, 1000 times the rotor's own inertia. `armature_inertia =
+  0` removes it.
 
 ## Contacts
 
@@ -91,8 +95,26 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
 - The motor is a DC motor in quasi-static electrical regime (inductance
   neglected): U - Ke·β·ω = R·I, and the torque is β·Kt·I after the gearbox.
 - Control modes: `voltage` (default), `speed` (PI on the relative rotor
-  speed, limited in voltage and torque) and `torque`. Voltages ramp up over
+  speed, limited in voltage and torque), `torque` and `oscillator`. Each has
+  its own command-voltage function in `model/motor.py`. Voltages ramp up over
   `startup_ramp`.
+- `oscillator` is the paper's feedback law, eq. 2:
+  U_i = s_i |u_i| − (α η0 θ̇_i + G θ_i) / k, with θ_i the rotor angle
+  relative to the shell (0 at t = 0), k = η_g β Kt / R and
+  η0 = η_g β² Kt Ke / R (η_g = `gear_efficiency`, 1 as in the paper).
+  s_i = sgn(θ̇_i) with memory: it only changes when |θ̇_i| exceeds
+  `sign_threshold` (10⁻³ rad/s), and starts from the sign of
+  `target_voltages[i]`, which it keeps during the start ramp (a
+  synchronised start). G = α = 0 gives eq. 7. With |u| above
+  u* = Γf / k ≈ 0.105 V an isolated rotor has a limit cycle; at |u| = 1 V,
+  G = 1 N·m/rad, α = −0.5 it gives 7.29 rad/s and 0.295 rad, the paper's
+  prediction (fig. 8F).
+- Without the armature the motor is stiff: the rotor's time constant
+  I / η0 ≈ 6 × 10⁻⁵ s is below dt = 10⁻⁴ s, and the motor torque flipped
+  sign at every step in the runs made before spec 007 at that time step.
+  With the armature it is about 0.06 s.
+- The `speed` mode PI gains (estimates) were set before the armature; its
+  transients with the armature have not been checked.
 - The internal dry friction is smoothed (tanh), so it does not reproduce an
   exact static threshold.
 
@@ -103,11 +125,14 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
 | `R=0.035`, `H=0.050` | Dimensions given by Hugo (prototype), converted from cm |
 | `M=0.098`, active mass/inertia | Paper; to check on the current prototype |
 | Reduction 379, Kt, Ke, resistance 9.6 Ω, active friction 0.024 N·m | Paper, fig. 8; not a calibration of the current motor |
+| Armature inertia J_m = 1.0 × 10⁻⁷ kg·m² | Derived from the paper's ω0 and ζ (fig. 8E, F); to confirm with the supervisor |
+| G = 1.0 N·m/rad, α = −0.9 (oscillator) | Paper, fig. 6 |
 | Voltage 3.25 V | Estimate for a free rotor turning about once every 2 s |
 | `mu_ground`, `mu_shells`, other masses/inertias, eccentricities | Estimates, to measure |
 | Magnets Ø8 mm × 10 mm, flush, axial poles | Estimates and details from Hugo; centres 31 mm from the axis |
 | Remanence, possible hole | 1.45 T and solid magnets assumed; to confirm |
 | Magnetic softening, dt, collision tolerances | Numerical; to check by convergence |
+| `sign_threshold`, `SHAFT_INERTIA` (10⁻⁶ kg·m², taken off the shell and the rotor) | Numerical (spec 007) |
 
 `configs/prototype_hugo.json` keeps the dimensions Hugo provided, separate from the
 parameters that are still estimated.

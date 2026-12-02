@@ -2,6 +2,41 @@
 
 Newest first. Each entry gives the decision and the reason for it.
 
+## 2026-12-02: motor armature inertia in every mode (spec 007)
+
+- **What.** Each unit's motor armature is now a 1D shaft of inertia
+  J_m = 1.0 × 10⁻⁷ kg·m², geared by β = 379 between the active rotor and the
+  shell. It adds β² J_m ≈ 0.0145 kg·m² on the rotor-shell angle, against
+  1.44 × 10⁻⁵ kg·m² for the rotor itself. `armature_inertia = 0` gives the
+  old model back exactly.
+- **Why.** The paper's oscillation frequencies and damping ratios (fig. 8E,
+  F) only fit an effective inertia of 0.0145 kg·m², while the paper states
+  I_θ = 1.44 × 10⁻⁵ kg·m². With the armature, an isolated rotor driven by
+  eq. 2 at the values of fig. 8F gives 7.29 rad/s and 0.295 rad, the
+  paper's prediction (7.29 rad/s, 0.30 rad). Without it the self-oscillating
+  state of roadmap step 1b cannot match the paper.
+- **In every mode** (Victor's choice): it is the real motor, not a setting
+  of the controller.
+- **Consequence for the liquid state.** Without the armature the motor law
+  is stiff (time constant 6 × 10⁻⁵ s, below dt = 10⁻⁴ s): in the kept runs
+  at dt = 10⁻⁴ s (journal entries 2 to 4 and 6) the motor torque flipped
+  sign at every step. With the armature the torque is steady and the body
+  speed of the liquid ring is 3.10 rad/s instead of 2.97 rad/s. The kept
+  results are not edited; spec 007 reruns them and the journal records
+  what changes.
+- **To confirm** with the supervisor, the paper's author: is 0.0145 kg·m²
+  the right effective inertia, and does the stated I_θ leave out the motor?
+- **Numerical details**: `sign_threshold` = 10⁻³ rad/s (a larger threshold,
+  such as the 0.05 rad/s of the friction smoothing, lets friction and drive
+  hold the rotor at rest); two binding shafts of 10⁻⁶ kg·m², taken off the
+  shell and rotor inertias, so that PSOR converges on the planetary
+  constraint.
+- **Sign hold during the start ramp** (Victor's choice): in `oscillator`
+  mode the initial signs (from `target_voltages`) hold until
+  `startup_ramp`. Without it, with the 10⁻³ rad/s threshold, the magnets
+  closing the initial gap turned every rotor the same way, all signs became
+  equal, and the motors pulled the rotors out of their notches.
+
 ## 2026-12-01: supervisor meeting, step 1 moves on to the self-oscillating state
 
 - **Step 1 holds for the liquid state.** The supervisor agreed to neglect

@@ -22,6 +22,7 @@ Examples (conda env chrono, from the repo root):
     PYTHONPATH=src python -m granulobot --params configs/prototype_hugo.json
     PYTHONPATH=src python -m granulobot --params configs/ring6_alternating.json
     PYTHONPATH=src python -m granulobot --units 4 --voltages 1 -1 1 -1
+    PYTHONPATH=src python -m granulobot --params configs/ring6_oscillating.json
 
 Outputs: GIF in real time, CSV of measurements, JSON of parameters/summary.
 Without --output, they go to runs/sim at the repo root.
@@ -48,7 +49,12 @@ def main():
     parser.add_argument("--params", type=Path, help="JSON file of measured/estimated parameters")
     parser.add_argument("--duration", type=float, help="simulated time (s)")
     parser.add_argument("--dt", type=float, help="time step (s)")
-    parser.add_argument("--mode", choices=("voltage", "speed", "torque"), help="motor control mode")
+    parser.add_argument("--mode", choices=("voltage", "speed", "torque", "oscillator"),
+                        help="motor control mode (oscillator: paper eq. 2, sign of --voltages = initial direction)")
+    parser.add_argument("--gain", type=float, metavar="G",
+                        help="oscillator feedback gain G (N.m/rad), paper eq. 2")
+    parser.add_argument("--alpha", type=float, metavar="A",
+                        help="oscillator damping parameter alpha (>= -1), paper eq. 2")
     parser.add_argument("--voltages", type=float, nargs="+", metavar="V",
                         help="target voltages (V), one per unit in order A, B, ...")
     parser.add_argument("--speeds", type=float, nargs="+", metavar="W",
@@ -79,7 +85,8 @@ def main():
         p.n_units = args.units
     p.ideal_link = p.ideal_link or args.ideal_link
     for option, attribute in ((args.duration, "duration"), (args.dt, "dt"), (args.mode, "motor_mode"),
-                              (args.voltages, "target_voltages"), (args.speeds, "target_speeds")):
+                              (args.voltages, "target_voltages"), (args.speeds, "target_speeds"),
+                              (args.gain, "feedback_gain"), (args.alpha, "damping_parameter")):
         if option is not None:
             setattr(p, attribute, tuple(option) if isinstance(option, list) else option)
     p.motors_enabled = not args.no_motors and p.motors_enabled
