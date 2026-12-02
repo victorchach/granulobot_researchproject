@@ -109,6 +109,13 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
   u* = Γf / k ≈ 0.105 V an isolated rotor has a limit cycle; at |u| = 1 V,
   G = 1 N·m/rad, α = −0.5 it gives 7.29 rad/s and 0.295 rad, the paper's
   prediction (fig. 8F).
+- Every mode clips the voltage to `max_voltage` = 6 V, the current to
+  `max_current` = 0.4 A and the torque to `max_torque`. The 6 V limit is
+  the real robots' supply: the paper's units have 3.3 V and 6 V regulators
+  (Materials and Methods), and the paper reports the voltage saturating in
+  the self-oscillating state (fig. 8G). The current and torque limits are
+  estimates. In `oscillator` mode eq. 2 asks for more than 6 V over much of
+  the cycle (journal entry 8), so these limits shape the limit cycle.
 - Without the armature the motor is stiff: the rotor's time constant
   I / η0 ≈ 6 × 10⁻⁵ s is below dt = 10⁻⁴ s, and the motor torque flipped
   sign at every step in the runs made before spec 007 at that time step.

@@ -99,7 +99,15 @@ Read by eye on the paper's fig. 6 (ring of 10, 2 V, G = 1 N·m/rad,
 - **The electronics bound the cycle.** The voltage sits at its 6 V limit
   on 58 to 66 % of the samples and the torque reaches the current cap
   (0.88 N·m). The cycle is not set by eq. 2 alone but also by
-  `max_voltage` and `max_current`, which are estimates. That may explain
+  `max_voltage` and `max_current`. Eq. 2 asks for more than 6 V: at
+  α = −0.9 and G = 1 N·m/rad the damping term alone adds
+  −α η0 θ̇ / k ≈ 0.90 V per rad/s (5.2 V at 5.8 rad/s) and the spring term
+  G θ / k ≈ 4.4 V per rad, on top of the bias. The 6 V limit is the real
+  robots' (the paper's units have a 6 V regulator, Materials and Methods),
+  and the paper sees the same saturation: amplitudes bounded by U_max that
+  grow with |u| while the frequency drops (fig. 8G, fig. S5B). The runs do
+  the same: 1.30 rad and 0.82 Hz at 3.25 V against 1.01 rad and 1.03 Hz at
+  2 V. The 0.4 A current cap is an estimate. The saturation may explain
   the 15 % amplitude gap with the paper, and why 3.25 V gives only a 29 %
   larger amplitude than 2 V.
 
@@ -120,9 +128,10 @@ share 0.1 %). The synchronised start needs the signs held during the ramp
 - 20 s at dt = 10⁻⁴ s; time-step convergence not checked for this state.
 - Ideal start (synchronised, identical units). Convergence from a random
   start, and the hysteresis of fig. 6D, are roadmap step 2.
-- The cycle depends on estimated limits (`max_voltage` 6 V,
-  `max_current` 0.4 A, `max_torque` raised to 1.0 N·m in the config) and on
-  the armature inertia derived from the paper (to confirm with the
+- The cycle depends on the electrical limits: `max_voltage` 6 V (the
+  paper's 6 V regulator), `max_current` 0.4 A (an estimate), `max_torque`
+  raised to 1.0 N·m in the config (an estimate). It also depends on the
+  armature inertia derived from the paper (to confirm with the
   supervisor).
 - The paper's values are read by eye on fig. 6: about ±10 %.
 - One run per case, identical motors, no perturbation.

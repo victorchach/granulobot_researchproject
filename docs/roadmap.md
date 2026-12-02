@@ -49,7 +49,8 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
   start (antiphase on 99.9 to 100 % of the samples, magnets in contact,
   contour still). At 2 V the frequency and rotor speed match fig. 6, the
   amplitude is about 15 % lower. The cycle is partly bounded by the
-  estimated electrical limits.
+  electrical limits: the 6 V supply of the real robots (as in the paper)
+  and the estimated 0.4 A current cap.
 
 ## Step 2: from a transient regime to the synchronized state
 

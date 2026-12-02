@@ -195,8 +195,9 @@ Folder: [`2026-12-02-self-oscillating-rings/`](2026-12-02-self-oscillating-rings
   nor the frequency; the shape spread grows with N (0.03, 0.16, 0.33 mm in
   20 s).
 - **Limits**: the voltage sits at its 6 V limit on 58 to 66 % of the
-  samples and the torque at the current cap, both estimates, so the cycle
-  depends on them. Ideal start, identical units, 20 s, dt = 10⁻⁴ s. A run
+  samples and the torque at the current cap, so the cycle depends on them.
+  The 6 V limit is the real robots' regulator, and the paper sees the same
+  saturation; the 0.4 A cap is an estimate. Ideal start, identical units, 20 s, dt = 10⁻⁴ s. A run
   without the sign hold during the start ramp (local only) lost the
   synchronised start and the rotors left their notches.
 - **Next**: step 1b holds for 20 s. Before step 2 (random starts and the

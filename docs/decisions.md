@@ -2,6 +2,22 @@
 
 Newest first. Each entry gives the decision and the reason for it.
 
+## 2026-12-02: the 6 V voltage limit has a source
+
+- **What.** `max_voltage` = 6 V stays as it is. It had no source in the
+  code, and the results of spec 007 first called it an estimate. It is the
+  real robots' supply: the paper's units have "a power management circuit
+  with 3.3- and 6-V regulation" (Materials and Methods). `max_current`
+  (0.4 A) and `max_torque` remain estimates.
+- **Why it matters.** In the self-oscillating state eq. 2 asks for more
+  than 6 V over much of the cycle, and the voltage sits at the limit on 58
+  to 66 % of the samples (journal entry 8). The paper reports the same
+  saturation (fig. 8G): amplitudes bounded by U_max that grow with |u|,
+  frequency dropping with |u| (fig. S5B). The limit is part of the model,
+  not a numerical guard.
+- **Left to do.** Add the source as a comment next to `max_voltage` in
+  `parameters.py` with the next code change (feature workflow).
+
 ## 2026-12-02: motor armature inertia in every mode (spec 007)
 
 - **What.** Each unit's motor armature is now a 1D shaft of inertia
