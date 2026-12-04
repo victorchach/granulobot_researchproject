@@ -30,3 +30,7 @@ tests/**/*.log
 03_Simulation_PyChrono/validation/
 /*.gif
 /*.mp4
+
+# Large reference media (the paper's supplementary movies, 127 MB > GitHub's
+# 100 MB limit): kept locally, download from the article page.
+references/*.zip
