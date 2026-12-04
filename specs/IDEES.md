@@ -30,7 +30,10 @@ is not lost when the idea leaves this list.
   and get one run per configuration, each output named after its config so it
   can be found again, plus an index of what was run. Today this needs one
   `make sim NAME=x ARGS="--params configs/x.json"` per file, named by hand,
-  and a reused NAME silently overwrites the previous run. `scripts/campaign.py`
+  and a reused NAME silently overwrites the previous run. A NAME with a dot
+  is cut at the dot (`NAME=x/mu_ground_0.05` writes `x/mu_ground_0.csv`, and
+  the log still prints the full name), so two runs can overwrite each other
+  (found 2026-12-04). `scripts/campaign.py`
   does batches, but its scenarios are hard-coded in Python. Victor wants this
   after spec 005 (2026-11-24).
 

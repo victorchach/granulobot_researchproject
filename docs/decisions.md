@@ -2,6 +2,41 @@
 
 Newest first. Each entry gives the decision and the reason for it.
 
+## 2026-12-04: Hugo's specs 008 and 009 are not merged
+
+- **What.** Hugo's branch `feature/009-external-pulse` (spec 008,
+  rectangular initial ring; spec 009, external force pulse) is not merged
+  into `main`. It stays on GitHub as a reference, as was done for his
+  6-unit work before spec 006. If an idea from it is needed later (a
+  non-regular initial layout for step 2, an external hit to switch states),
+  it comes back through a new spec on `main`. Hugo agreed.
+- **Why.** Neither spec serves step 1b or the ground torsion fix. The branch
+  starts before spec 007, so its runs have no motor armature, and the gap
+  with `main` keeps growing.
+- **Numbering.** The numbers on `main` do not see that branch: the next spec
+  on `main` is 008 (ground torsion). 010 stays reserved for the rim
+  friction.
+
+## 2026-12-04: the ground torsion model is not converged in dt
+
+- **What.** The small motion of the magnet pairs in the self-oscillating
+  ring comes from the ground's torsion friction, and its size is not
+  converged in the time step: it doubles each time dt is halved (journal
+  entry 9, [`results/2026-12-04-magnet-offset-ground-torsion/`](../results/2026-12-04-magnet-offset-ground-torsion/)).
+  The bearings play no part. The limit cycle itself changes by less than 3 %,
+  so the step 1b results stand.
+- **Why it matters.** The torsion friction is Chrono's NSC spinning friction
+  (`SetSpinningFriction`, limit μ_ground N 2R/3). A dt-dependent answer
+  cannot be calibrated against the real robots, whatever μ_ground is. The
+  same model may also explain the dt-dependent flattening of the liquid
+  hexagon (entry 5); that is not checked.
+- **What we do.** Treat the magnet pair offset, and any slow shape change
+  that depends on the ground, as numerical until the torsion model
+  converges. Candidate fix, to be specified: compute the torsion friction
+  torque in the code (regularised dry friction, as for the bearings)
+  instead of using the spinning friction. Ask the supervisor whether the
+  real pairs move and on which support the robots run.
+
 ## 2026-12-02: the 6 V voltage limit has a source
 
 - **What.** `max_voltage` = 6 V stays as it is. It had no source in the

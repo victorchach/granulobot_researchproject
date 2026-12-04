@@ -203,3 +203,28 @@ Folder: [`2026-12-02-self-oscillating-rings/`](2026-12-02-self-oscillating-rings
 - **Next**: step 1b holds for 20 s. Before step 2 (random starts and the
   hysteresis of fig. 6D): confirm the armature inertia and the electrical
   limits with the supervisor, and decide whether longer runs are needed.
+
+## 9. 2026-12-04: the magnet pairs move with the ground torsion, not converged in dt
+
+Folder: [`2026-12-04-magnet-offset-ground-torsion/`](2026-12-04-magnet-offset-ground-torsion/)
+
+- **Why**: in the GIFs of entry 8 the magnet pairs move a little at each
+  swing. The offset follows the rotor speed (0.155° per rad/s, about ±1° or
+  ±0.45 mm at the peak), not θ, the motor torque or the voltage
+  saturation, and it is already there, still, in the liquid ring. Short
+  variants of the ring of 6 at 3.25 V (4 s each) look for its cause.
+- **What we saw**: removing the bearing friction changes nothing (0.153 and
+  0.155). Removing the ground removes it (0.001). It grows with `mu_ground`
+  (0.06, 0.16, 0.57 for 0.05, 0.1, 0.2) and doubles each time dt is halved
+  (0.155, 0.276, 0.526 at 10⁻⁴, 5 × 10⁻⁵, 2.5 × 10⁻⁵ s). The ground's
+  torsion friction (Chrono NSC spinning friction) drags the pairs, and its
+  effect is not converged in dt. The limit cycle moves by less than 3 %.
+- **Limits**: 4 s, one ring, one voltage. Whether the real pairs move is
+  unknown: the paper's movie S3 films from above, magnets hidden. The
+  `bullet` ground model was not tried.
+- **Next**: proposed: replace the ground torsion by a friction torque the
+  code computes itself (a spec), check that the offset then converges in
+  dt, and recheck the dt-dependent flattening of entry 5, for which the
+  ground torsion is now a suspect. Ask the supervisor whether the real
+  magnet pairs move and what the support is.
+

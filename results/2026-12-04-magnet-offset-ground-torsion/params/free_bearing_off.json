@@ -1,0 +1,20 @@
+{
+  "parameters": {
+    "n_units": 6,
+    "motor_mode": "oscillator",
+    "target_voltages": [
+      3.25,
+      -3.25,
+      3.25,
+      -3.25,
+      3.25,
+      -3.25
+    ],
+    "feedback_gain": 1.0,
+    "damping_parameter": -0.9,
+    "max_torque": 1.0,
+    "free_friction_torque": 0.0,
+    "free_viscosity": 0.0
+  },
+  "origin": "Scratch: magnet pair offset test, free_bearing_off"
+}

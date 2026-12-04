@@ -58,7 +58,10 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
     pressure.
 
   The translation and torsion limits are treated separately, so they must be
-  calibrated in combined motion. The Bullet ground contact can still be chosen
+  calibrated in combined motion. The torsion part uses Chrono's NSC spinning
+  friction, and its effect is not converged in dt: the offset it causes in
+  the magnet pairs of a self-oscillating ring doubles each time dt is halved
+  (journal entry 9). The Bullet ground contact can still be chosen
   with `ground_model="bullet"`.
 - A very small NSC compliance distinguishes the plastic shells
   (`compliance_shells=1e-7` m/N) from the metal magnets
