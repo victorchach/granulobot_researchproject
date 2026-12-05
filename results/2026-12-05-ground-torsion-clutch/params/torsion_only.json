@@ -1,0 +1,20 @@
+{
+  "parameters": {
+    "n_units": 6,
+    "motor_mode": "oscillator",
+    "target_voltages": [
+      3.25,
+      -3.25,
+      3.25,
+      -3.25,
+      3.25,
+      -3.25
+    ],
+    "feedback_gain": 1.0,
+    "damping_parameter": -0.9,
+    "max_torque": 1.0,
+    "mu_ground": 0.001,
+    "ground_friction_radius_factor": 66.66666666666667
+  },
+  "origin": "Scratch (spec 008 vibration): ring6_oscillating with {'mu_ground': 0.001, 'ground_friction_radius_factor': 66.66666666666667}"
+}

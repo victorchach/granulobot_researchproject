@@ -228,3 +228,36 @@ Folder: [`2026-12-04-magnet-offset-ground-torsion/`](2026-12-04-magnet-offset-gr
   ground torsion is now a suspect. Ask the supervisor whether the real
   magnet pairs move and what the support is.
 
+
+## 10. 2026-12-05: the ground torsion converges as a clutch, and the pairs now ring
+
+Folder: [`2026-12-05-ground-torsion-clutch/`](2026-12-05-ground-torsion-clutch/)
+
+- **Why**: after entry 9, the ground torsion (NSC spinning friction) did
+  not converge in dt.
+  - A probe of one shell on the ground found the cause: while the shell
+    spins, Chrono inflates the normal reaction by about k ω, with
+    k·dt ≈ 2.5 µN·s per rad/s.
+  - Spec 008 replaces the spinning friction with a 1D clutch per unit,
+    which gives an exact Coulomb limit μ M g 2R/3.
+  - The entry 9 runs were redone at three dt. When the new GIFs showed the
+    pairs trembling, control runs looked for the cause.
+- **What we saw**:
+  - The offset slope is 0.043, 0.042 and 0.042 ° per rad/s at
+    dt = 10⁻⁴, 5 × 10⁻⁵ and 2.5 × 10⁻⁵ s (before: 0.155, 0.276, 0.526).
+    What is left is a Coulomb step of about 0.17°.
+  - The limit cycle moves by less than 1 % (1.313 rad, 0.84 Hz).
+  - The pairs ring at about 17.5 Hz (4.7 mrad rms on the rotor, about
+    0.14 mm at the magnet), the same at every dt and at 10 kHz sampling.
+    The ground torque flips sign when the shells break free after each
+    reversal, and nothing in the model damps the rocking of the rotor +
+    shell assemblies.
+  - The vibration is gone without the ground torsion (0.15 mrad), and the
+    tested losses only reduce it, by 2 to 45 %.
+- **Limits**: 4 s, one ring, one voltage. Whether the real pairs ring is
+  unknown. The flattening of entry 5 is not rechecked.
+- **Next**: spec 008 is merged. The vibration is an open model question:
+  the real robot has losses the model lacks, and the right one has to be
+  measured before it is added (`specs/IDEES.md`, step 1b; question for the
+  supervisor). Next comes a pass on the slides to explain the work of this
+  week, then the entry 5 recheck.

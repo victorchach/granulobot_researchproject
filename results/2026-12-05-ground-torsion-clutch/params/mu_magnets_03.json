@@ -1,0 +1,19 @@
+{
+  "parameters": {
+    "n_units": 6,
+    "motor_mode": "oscillator",
+    "target_voltages": [
+      3.25,
+      -3.25,
+      3.25,
+      -3.25,
+      3.25,
+      -3.25
+    ],
+    "feedback_gain": 1.0,
+    "damping_parameter": -0.9,
+    "max_torque": 1.0,
+    "mu_magnets": 0.3
+  },
+  "origin": "Scratch (spec 008 vibration): ring6_oscillating with {'mu_magnets': 0.3}"
+}

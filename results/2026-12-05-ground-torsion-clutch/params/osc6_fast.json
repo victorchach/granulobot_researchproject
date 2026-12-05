@@ -1,0 +1,19 @@
+{
+  "parameters": {
+    "n_units": 6,
+    "motor_mode": "oscillator",
+    "target_voltages": [
+      3.25,
+      -3.25,
+      3.25,
+      -3.25,
+      3.25,
+      -3.25
+    ],
+    "feedback_gain": 1.0,
+    "damping_parameter": -0.9,
+    "max_torque": 1.0,
+    "sample_rate": 10000
+  },
+  "origin": "Scratch (spec 008 jitter check): ring6_oscillating sampled at every step to rule out aliasing."
+}
