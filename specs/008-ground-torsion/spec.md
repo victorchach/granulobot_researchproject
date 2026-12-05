@@ -1,6 +1,6 @@
 # 008: Ground torsion as an exact Coulomb limit
 
-Status: review
+Status: merged
 Branch: `feature/008-ground-torsion`
 
 ## Need
