@@ -58,7 +58,7 @@ def assumptions(p):
                   + (f"armature inertia J_m = {p.armature_inertia:g} kg.m² geared by beta "
                      f"(beta² J_m = {p.gear_ratio**2 * p.armature_inertia:.4g} kg.m² on the rotor-body angle)"
                      if p.armature_inertia > 0 else "armature (reflected) inertia omitted")),
-        "contact": "Side NSC contact with a small estimated plastic/metal compliance to regularise flush contacts; zero = rigid reference. Equivalent disc support (normal, Coulomb translation, torsion mu*N*2R/3) or Bullet; translation/torsion limits separate, to calibrate in combined motion",
+        "contact": "Side NSC contact with a small estimated plastic/metal compliance to regularise flush contacts; zero = rigid reference. Equivalent disc support (normal, Coulomb translation, and an exact Coulomb torsion limit mu*M*g*2R/3 on a 1D clutch, spec 008) or Bullet; translation/torsion limits separate, to calibrate in combined motion",
         "magnets": "Diameter 8 mm, height 10 mm, flush edge and axial poles estimated/confirmed by Hugo; remanence and hole to confirm; uniformly magnetised cylinders by face quadrature, or dipoles for comparison; coplanar magnetic centres in the finite model",
         "friction": "Smoothed internal friction; no exact static threshold; real support to be specified",
         **({"controller": f"Paper eq. 2, G = {p.feedback_gain:g} N.m/rad, alpha = {p.damping_parameter:g}, "

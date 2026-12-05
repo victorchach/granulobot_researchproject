@@ -4,6 +4,8 @@ Body (shell), active rotor (active magnet, driven by the motor), free rotor
 (free magnet, on a pivot) and outer free wheel (on a pivot). The motor acts
 between the active rotor and the body; a guide only blocks tipping. The motor
 armature is a 1D shaft geared to the active rotor and the body (spec 007).
+The ground torsion is a 1D clutch between the support body and the ground
+(spec 008).
 """
 from dataclasses import dataclass
 from itertools import combinations
@@ -44,6 +46,12 @@ class Unit:
     bias_sign: int = 0          # oscillator mode: remembered sgn(theta_dot)
     armature: object = None     # 1D shaft of the motor armature, if any
     armature_links: tuple = ()  # its shafts and constraints, kept alive
+    ground_clutch: object = None  # ground torsion clutch (spec 008), if any
+    ground_links: tuple = ()      # its shaft and binding, kept alive
+
+    def support(self, p):
+        """The body that rests on the ground: the shell, or the outer wheel if it is at the bottom."""
+        return self.wheel if self.wheel is not None and not p.motorised_wheel_at_bottom else self.body
 
     @property
     def theta(self):
@@ -100,6 +108,33 @@ def add_armature(sys, unit, p):
     planetary.SetTransmissionRatios(1, -p.gear_ratio, p.gear_ratio - 1)
     sys.Add(planetary)
     unit.armature, unit.armature_links = armature, tuple(links + [planetary])
+
+
+def add_ground_torsion(sys, unit, p, ground_shaft):
+    """Ground torsion friction (spec 008): an exact Coulomb limit on the support's z rotation.
+
+    A shaft bound to the support body's z rotation is joined to the fixed
+    ground shaft by a clutch. The clutch sticks below its torque limit and
+    slips at that torque above it: mu_ground * N * 2R/3 with N = M g (axes
+    vertical, all side forces horizontal). NSC spinning friction is not used:
+    it inflates the normal reaction by about omega / dt while the shell spins.
+    The contact callback engages the clutch only while the unit is on the ground.
+    """
+    support = unit.support(p)
+    inertia = support.GetInertiaXX()
+    support.SetInertiaXX(chrono.ChVector3d(inertia.x, inertia.y, inertia.z - SHAFT_INERTIA))
+    shaft = chrono.ChShaft()
+    shaft.SetInertia(SHAFT_INERTIA)
+    sys.Add(shaft)
+    binding = chrono.ChShaftBodyRotation()
+    binding.Initialize(shaft, support, chrono.ChVector3d(0, 0, 1))
+    sys.Add(binding)
+    clutch = chrono.ChShaftsClutch()
+    clutch.Initialize(shaft, ground_shaft)
+    clutch.SetTorqueLimit(p.ground_torsion_limit)
+    clutch.SetModulation(1.0)
+    sys.Add(clutch)
+    unit.ground_clutch, unit.ground_links = clutch, (shaft, binding)
 
 
 def create_unit(sys, p, mat, frame, i, positions):

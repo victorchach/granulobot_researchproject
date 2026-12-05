@@ -20,8 +20,8 @@ class CircularContacts(chrono.CustomCollisionCallback):
         self.mat_support = chrono.ChContactMaterialNSC()
         self.mat_support.SetFriction(p.mu_ground)
         self.mat_support.SetRestitution(p.restitution)
-        # NSC: |torque about the normal| <= length * normal force.
-        self.mat_support.SetSpinningFriction(p.mu_ground * p.ground_friction_radius_factor * p.R)
+        # No NSC spinning friction: the torsion is each unit's ground clutch
+        # (spec 008), engaged below while the unit rests on the ground.
         self.mat_magnet = chrono.ChContactMaterialNSC()
         self.mat_magnet.SetFriction(p.mu_magnets)
         self.mat_magnet.SetRestitution(p.restitution)
@@ -31,12 +31,14 @@ class CircularContacts(chrono.CustomCollisionCallback):
         p = self.p
         if self.ground is not None and p.ground_model == 'equivalent_disc':
             for u in self.units:
-                support = u.wheel if u.wheel is not None and not p.motorised_wheel_at_bottom else u.body
+                support = u.support(p)
                 pos = support.GetPos()
                 gap = pos.z - p.H / 2
-                if gap > 2 * p.collision_envelope:
-                    continue
-                if abs(pos.x) > p.ground_width / 2 or abs(pos.y) > p.ground_width / 2:
+                on_ground = (gap <= 2 * p.collision_envelope
+                             and abs(pos.x) <= p.ground_width / 2 and abs(pos.y) <= p.ground_width / 2)
+                if u.ground_clutch is not None:
+                    u.ground_clutch.SetModulation(1.0 if on_ground else 0.0)
+                if not on_ground:
                     continue
                 info = chrono.ChCollisionInfo()
                 info.modelA = self.ground.GetCollisionModel()

@@ -5,7 +5,7 @@ The layout (2 facing units or a ring of N) comes from simulation/layout.py.
 """
 from granulobot.chrono_env import chrono, vect
 from granulobot.model.contacts import CircularContacts
-from granulobot.model.unit import create_unit
+from granulobot.model.unit import add_ground_torsion, create_unit
 from granulobot.simulation.layout import coupled_pairs, ring_positions
 
 
@@ -47,6 +47,14 @@ def create_system(p):
     positions = ring_positions(p.n_units, 2 * p.R + p.initial_gap)
     units = [create_unit(sys, p, mat, frame, i, positions) for i in range(len(positions))]
     links = []
+    if p.ground_torsion:
+        # Spec 008: torsion as a clutch to this fixed shaft, not NSC spinning friction.
+        ground_shaft = chrono.ChShaft()
+        ground_shaft.SetFixed(True)
+        sys.Add(ground_shaft)
+        links.append(ground_shaft)
+        for u in units:
+            add_ground_torsion(sys, u, p, ground_shaft)
     if p.ideal_link:
         # Reference link, rigid and with no breaking threshold. It keeps the
         # relative pose of the two rotors, never their centres on the ground.

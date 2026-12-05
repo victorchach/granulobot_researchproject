@@ -2,6 +2,41 @@
 
 Newest first. Each entry gives the decision and the reason for it.
 
+## 2026-12-05: the ground torsion is a 1D clutch, not NSC spinning friction (spec 008)
+
+- **What.** With the default `equivalent_disc` ground, each unit's torsion
+  friction is a `ChShaftsClutch` between its support body and a fixed
+  shaft, with limit μ_ground M g 2R/3. The ground contact no longer has
+  NSC spinning friction. No physical default changes: same μ_ground, same
+  2R/3, and N = M g, which the planar model already implied.
+- **Why.** A probe of one shell on the ground showed the cause of the
+  entry 9 artefact. While the shell spins, Chrono's NSC spinning friction
+  inflates the ground's normal reaction by about k ω, with k·dt ≈ 2.5 µN·s
+  per rad/s, so the torsion torque grows as 1/dt. Translational Coulomb
+  friction does not have this problem. The clutch gives exact stick and
+  slip at every dt.
+- **Effect.** The self-oscillating ring of 6 was rerun for 4 s at
+  dt = 1e-4, 5e-5 and 2.5e-5 s. The slope of the magnet pair offset is
+  0.043, 0.042 and 0.042 ° per rad/s, against 0.155, 0.276 and 0.526
+  before. What remains is a dt-independent step of about 0.17°
+  (0.09 mm) when the rotor reverses, with a peak of 0.7° (0.38 mm). The
+  limit cycle moves by less than 1 % (θ amplitude 1.313 rad,
+  0.84 Hz). The reruns and the vibration controls below are in
+  [`results/2026-12-05-ground-torsion-clutch/`](../results/2026-12-05-ground-torsion-clutch/)
+  (journal entry 10). The entry 5 flattening is still to recheck.
+- **Side effect.** Without the spurious viscous torsion, the magnet pairs
+  ring at about 17.5 Hz after each reversal (4.7 mrad rms on the rotor
+  angle, about 0.14 mm at the magnet). The ground torque flips sign when
+  the shells break free, and nothing in the model damps the rocking of
+  the rotor + shell assemblies. It is left as it is: the loss that damps
+  it on the real robot is not known, and picking one to smooth the
+  animation would be tuning. It is in `specs/IDEES.md` (step 1b), with
+  the measurement that would settle it.
+- **Rejected alternative.** A smoothed (tanh) torsion torque applied in the
+  code, which was proposed on 2026-12-04. It needs a smoothing speed and
+  lets the shells creep under small torques. The clutch has neither problem
+  and uses the same 1D shaft tools as the armature (spec 007).
+
 ## 2026-12-04: Hugo's specs 008 and 009 are not merged
 
 - **What.** Hugo's branch `feature/009-external-pulse` (spec 008,
@@ -50,8 +85,8 @@ Newest first. Each entry gives the decision and the reason for it.
   saturation (fig. 8G): amplitudes bounded by U_max that grow with |u|,
   frequency dropping with |u| (fig. S5B). The limit is part of the model,
   not a numerical guard.
-- **Left to do.** Add the source as a comment next to `max_voltage` in
-  `parameters.py` with the next code change (feature workflow).
+- **Done.** The source is a comment next to `max_voltage` in
+  `parameters.py` since spec 008.
 
 ## 2026-12-02: motor armature inertia in every mode (spec 007)
 

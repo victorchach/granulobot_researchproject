@@ -1,4 +1,4 @@
-"""PyChrono dynamics checks: motor reaction, no drift, armature and oscillator (spec 007).
+"""PyChrono dynamics checks: motor reaction, no drift, armature and oscillator (spec 007), ground torsion (spec 008).
 
 Run in conda chrono, from the repo root:
     PYTHONPATH=src python tests/test_dynamics.py   (or make validate)
@@ -12,7 +12,7 @@ import unittest
 from granulobot import REPO_ROOT
 from granulobot.chrono_env import chrono, omega
 from granulobot.model.motor import apply_motor
-from granulobot.parameters import Parameters
+from granulobot.parameters import SHAFT_INERTIA, Parameters
 from granulobot.simulation.loop import simulate
 from granulobot.simulation.world import create_system
 
@@ -226,8 +226,10 @@ class Armature(unittest.TestCase):
         self.assertEqual([u.bias_sign for u in units], [0, 0])
         self.assertEqual(units[0].armature_links, ())
         self.assertIsNone(units[0].armature)
+        # Only the ground torsion shaft (spec 008) is taken off the shell.
         self.assertAlmostEqual(units[0].body.GetInertiaXX().z,
-                               p.body_inertia_factor * p.body_mass * p.R**2, places=15)
+                               p.body_inertia_factor * p.body_mass * p.R**2 - SHAFT_INERTIA,
+                               places=15)
         icom = p.active_rotor_inertia - p.active_rotor_mass * p.active_rotor_eccentricity**2
         self.assertAlmostEqual(units[0].active.GetInertiaXX().z, icom, places=15)
         p.duration, p.dt = 0.01, 1e-4
@@ -236,12 +238,52 @@ class Armature(unittest.TestCase):
         self.assertTrue(all(r['A_bias_sign'] == 0 for r in rows))
 
 
+class GroundTorsion(unittest.TestCase):
+    """Spec 008: the ground torsion is an exact Coulomb limit that does not depend on dt."""
+
+    @staticmethod
+    def spin(dt, torque, duration=0.1):
+        # Two units far apart, no magnets, no motor law and no armature: the
+        # rotors and the wheel turn freely, so the shell alone feels the torque.
+        p = Parameters(n_units=2, magnetism_enabled=False, motors_enabled=False,
+                       armature_inertia=0, initial_gap=0.05, dt=dt)
+        p.check()
+        sys, units, refs = create_system(p)
+        u = units[0]
+        while sys.GetChTime() < duration - dt / 2:
+            u.clear_forces()
+            u.body.AccumulateTorque(u.idx_body, chrono.ChVector3d(0, 0, torque), False)
+            sys.DoStepDynamics(dt)
+        return p, sys.GetChTime(), omega(u.body)
+
+    def test_stick_below_and_slip_above_the_limit(self):
+        p = Parameters()
+        limit = p.ground_torsion_limit
+        inertia = p.body_inertia_factor * p.body_mass * p.R**2  # shell + its torsion shaft
+        slip = []
+        for dt in (1e-4, 5e-5):
+            _, t, w = self.spin(dt, 0.5 * limit)
+            self.assertLess(abs(w), 1e-6)  # solver tolerance level; slipping gives 6 rad/s
+            _, t, w = self.spin(dt, 2 * limit)
+            self.assertAlmostEqual(w / (limit * t / inertia), 1, delta=0.01)
+            slip.append(w)
+        self.assertAlmostEqual(slip[1] / slip[0], 1, delta=0.01)
+
+    def test_clutch_only_on_the_equivalent_disc_ground(self):
+        p = Parameters(n_units=2)
+        sys, units, refs = create_system(p)
+        self.assertAlmostEqual(units[0].ground_clutch.GetTorqueLimit(), p.ground_torsion_limit)
+        for changes in ({'ground_enabled': False}, {'ground_model': 'bullet'}):
+            sys, units, refs = create_system(Parameters(n_units=2, **changes))
+            self.assertIsNone(units[0].ground_clutch)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--animation", action="store_true", help="make the final animation after the tests")
     args = parser.parse_args()
     suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(case)
-                               for case in (Dynamics, Armature))
+                               for case in (Dynamics, Armature, GroundTorsion))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():
         raise SystemExit(1)
