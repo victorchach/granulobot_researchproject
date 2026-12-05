@@ -24,6 +24,46 @@ is not lost when the idea leaves this list.
   cost (magnet pairs grow as N squared, see Performance below) and the ground
   size (`ground_width = 2 m` fits about 85 units).
 
+## Roadmap step 1b (self-oscillating state)
+
+- Losses that damp the magnet pair vibration (found 2026-12-05, spec 008).
+  - **What happens.** In the self-oscillating ring, the rotor + shell
+    assemblies rock in the lab frame at about 17.5 Hz, at 4.7 mrad rms
+    (0.14 mm at the magnet). The pair contact force swings by about 4 N.
+  - **What excites it.** At each reversal the shells stick to the ground
+    for about 25 ms. When they break free the other way, the ground torque
+    on every shell flips from +limit to −limit within a few milliseconds.
+    The pairs carry that torque from unit to unit, so their equilibrium
+    offset jumps (from about −0.3° to +0.2°). With almost no damping, they
+    overshoot (+0.65°) and ring around the new equilibrium until the next
+    reversal. Figure `mechanism.png` and the slow-motion `pair_zoom.gif` in
+    `results/2026-12-05-ground-torsion-clutch/` show this.
+  - **Why nothing in the model damps it.**
+    - The motor and the eq. 2 controller only act on the rotor-shell angle,
+      which barely moves in this mode.
+    - The sliding ground torsion is a constant torque.
+  - **Controls run (4 s, dt = 1e-4 s, kept in
+    `results/2026-12-05-ground-torsion-clutch/`, journal entry 10):**
+    - Same at every dt, and at 10 kHz sampling: it is not numerical.
+    - Gone without the ground (0.16 mrad), without the ground torsion
+      (0.15 mrad) and in the liquid ring. Unchanged when the ground keeps
+      only its torsion (4.6 mrad).
+    - Partly damped by:
+      - `free_viscosity` × 10: 2.7 mrad;
+      - `mu_shells` = 0: 2.6 mrad;
+      - `rotation_damping` = 6e-5 N·m·s/rad: 3.2 mrad;
+      - `mu_magnets` = 0.3: 3.5 mrad.
+    - The limit cycle does not change.
+  - **Before spec 008.** The spurious viscous ground torsion hid it: 1.7 mrad
+    at dt = 1e-4 s, 3.4 mrad at 2.5e-5 s.
+  - **What is missing.** The real robot surely has losses that the model
+    lacks: magnet contact hysteresis, bearings, gears, a ground contact that
+    is not ideal Coulomb. To add the right one, measure it first. For
+    example, a ring-down test (flick a coupled pair, film it at high speed,
+    measure the decay), or ask the supervisor whether the real pairs
+    vibrate. Picking a damping value until the GIF looks smooth would be
+    tuning, not modelling.
+
 ## Running many configurations
 
 - Batch runs: give several parameter files (or a sweep over one parameter)

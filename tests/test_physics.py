@@ -237,6 +237,15 @@ class Oscillator(unittest.TestCase):
                 Parameters(**changes).check()
         Parameters(damping_parameter=-1, armature_inertia=0).check()
 
+    def test_ground_torsion_limit_and_solver(self):
+        # Spec 008: limit mu M g 2R/3; the clutch needs PSOR, APGD only without it.
+        p = Parameters()
+        self.assertAlmostEqual(p.ground_torsion_limit, 0.1 * 0.098 * 9.81 * 2 / 3 * 0.035)
+        with self.assertRaises(ValueError):
+            Parameters(solver='APGD').check()
+        Parameters(solver='APGD', ground_model='bullet').check()
+        Parameters(solver='APGD', ground_enabled=False).check()
+
     def test_ring6_oscillating_config_loads(self):
         path = Path(__file__).resolve().parent.parent / 'configs' / 'ring6_oscillating.json'
         values = json.loads(path.read_text(encoding='utf-8'))['parameters']

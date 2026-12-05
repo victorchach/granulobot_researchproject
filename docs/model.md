@@ -54,15 +54,26 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
   There are no permanent springs between units.
 - Ground support (`ground_model="equivalent_disc"`, the default):
   - a normal reaction plus Coulomb friction;
-  - a torsion resistance of `mu_ground * N * 2R/3`, which assumes a uniform
-    pressure.
+  - a torsion friction with limit `mu_ground * M * g * 2R/3`, which assumes
+    a uniform pressure (spec 008). It is an exact Coulomb limit: a 1D clutch
+    (`ChShaftsClutch`) between the support body's z rotation and a fixed
+    shaft. The clutch sticks below the limit and slips at the limit above
+    it, and it is engaged only while the unit is on the ground. N = M g
+    holds because the axes are vertical and every side force is horizontal.
+    The clutch needs the PSOR solver: with APGD it barely holds, so APGD
+    is refused with this ground model.
 
   The translation and torsion limits are treated separately, so they must be
-  calibrated in combined motion. The torsion part uses Chrono's NSC spinning
-  friction, and its effect is not converged in dt: the offset it causes in
-  the magnet pairs of a self-oscillating ring doubles each time dt is halved
-  (journal entry 9). The Bullet ground contact can still be chosen
-  with `ground_model="bullet"`.
+  calibrated in combined motion. The Bullet ground contact can still be
+  chosen with `ground_model="bullet"`; it has no torsion friction unless
+  `spinning_resistance` is set.
+- Before spec 008, the torsion used Chrono's NSC spinning friction on the
+  ground contact. That did not converge in dt. While a shell spins, Chrono
+  inflates the ground's normal reaction by about k ω, with k·dt ≈ 2.5 µN·s
+  per rad/s, and the torsion torque μ_s N follows it. The result was a
+  spurious viscous torsion that grows as 1/dt, and the magnet pair offset
+  doubled each time dt was halved (journal entry 9). Translational Coulomb
+  friction does not have this artefact.
 - A very small NSC compliance distinguishes the plastic shells
   (`compliance_shells=1e-7` m/N) from the metal magnets
   (`compliance_magnets=1e-8` m/N). Perfectly rigid flush contacts give an
@@ -76,7 +87,8 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
   step ([Chrono 10 contact code](https://github.com/projectchrono/chrono/blob/10.0.0/src/chrono/physics/ChContactNSC.cpp#L129-L147)).
 - NSC rolling and spinning resistances and the extra viscous resistances are
   available but set to zero by default, to avoid counting an unknown
-  resistance twice.
+  resistance twice. A non-zero NSC spinning resistance has the 1/dt
+  artefact described above.
 
 ## Magnets
 

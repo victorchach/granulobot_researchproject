@@ -68,7 +68,7 @@ class Parameters:
     ke: float = 2.65e-3                          # V.s/rad, BEFORE the gearbox
     motor_resistance: float = 9.6               # ohms
     gear_efficiency: float = 1.0             # fitted model from the paper
-    max_voltage: float = 6.0
+    max_voltage: float = 6.0                     # paper (Materials and Methods): 6 V regulator
     max_current: float = 0.4                     # estimated limit, to measure
     max_torque: float = 0.10                     # estimated mechanical protection
     target_speeds: tuple = (math.pi, math.pi, math.pi)  # 1 turn/2 s, speed mode
@@ -155,6 +155,16 @@ class Parameters:
                                self.magnet_inner_diameter**2) * self.magnet_thickness
         return self.moment_factor * self.remanence * volume / (4 * math.pi * 1e-7)
 
+    @property
+    def ground_torsion(self):
+        """True when the ground torsion is the clutch of spec 008 (equivalent-disc support)."""
+        return self.ground_enabled and self.ground_model == 'equivalent_disc'
+
+    @property
+    def ground_torsion_limit(self):
+        """Coulomb torsion limit mu * N * 2R/3 (uniform pressure), N = M g: planar model, axes vertical."""
+        return self.mu_ground * self.M * self.gravity * self.ground_friction_radius_factor * self.R
+
     def check(self):
         if not isinstance(self.n_units, int) or not 2 <= self.n_units <= MAX_UNITS:
             raise ValueError(f"n_units must be an integer from 2 to {MAX_UNITS}")
@@ -204,6 +214,19 @@ class Parameters:
                 <= SHAFT_INERTIA
                 or self.body_inertia_factor * self.body_mass * self.R**2 <= SHAFT_INERTIA):
             raise ValueError("The armature shafts need more z inertia in the shell and the rotor")
+        if self.ground_torsion and self.solver != 'PSOR':
+            # Measured (spec 008 review): with APGD the clutch barely holds; a
+            # shell at twice the limit spins almost freely.
+            raise ValueError("The ground torsion clutch needs the PSOR solver; for an APGD "
+                             "comparison use ground_model='bullet' or no ground")
+        if self.ground_torsion:
+            # The ground torsion shaft (spec 008) is taken off the support body.
+            wheel_support = self.outer_free_wheel and not self.motorised_wheel_at_bottom
+            support_inertia = (0.5 * self.wheel_mass * self.R**2 if wheel_support else
+                               self.body_inertia_factor * self.body_mass * self.R**2
+                               - (SHAFT_INERTIA if self.armature_inertia > 0 else 0))
+            if support_inertia <= SHAFT_INERTIA:
+                raise ValueError("The ground torsion shaft needs more z inertia in the support body")
         for targets in (self.target_speeds, self.target_voltages, self.target_torques):
             if not all(math.isfinite(v) for v in targets):
                 raise ValueError("Set points must be finite")

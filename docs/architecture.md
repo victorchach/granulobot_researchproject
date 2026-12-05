@@ -15,7 +15,8 @@ src/granulobot/               the simulator package
 ├── chrono_env.py             PyChrono import without graphics + vect, xyz, angle, omega
 │
 ├── model/                    WHAT a Granulobot is
-│   ├── unit.py               Unit and create_unit: the 4 bodies, their links, the armature
+│   ├── unit.py               Unit and create_unit: the 4 bodies, their links, the armature,
+│   │                         add_ground_torsion: the ground torsion clutch (spec 008)
 │   ├── motor.py              DC motor law, friction, one voltage function per mode, apply_motor
 │   ├── magnets.py            cylinder and dipole fields, apply_magnetism
 │   └── contacts.py           CircularContacts: analytic shell/magnet/ground contacts
@@ -75,6 +76,9 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
    │     │    ├─ ChLinkMateGeneric  guide: blocks tipping only
    │     │    ├─ ChLinkMotorRotationTorque  motor, active rotor <-> shell
    │     │    └─ ChLinkLockRevolute  pivots of free rotor and free wheel
+   │     ├─ per unit, ground on with equivalent_disc: add_ground_torsion
+   │     │    ChShaftsClutch from the support body to a fixed shaft,
+   │     │    limit mu_ground M g 2R/3 (spec 008)              [model/unit.py]
    │     ├─ optional ideal link between paired magnets (--ideal-link)
    │     └─ CircularContacts(...)                     [model/contacts.py]
    │          └─ RegisterCustomCollisionCallback       [PyChrono]
@@ -100,7 +104,9 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
    │   │    └─ AccumulateForce / AccumulateTorque      [PyChrono]
    │   └─ sys.DoStepDynamics(dt)                       [PyChrono]
    │        ├─ calls CircularContacts.OnCustomCollision:
-   │        │  contact points, normals, distances      [model/contacts.py]
+   │        │  contact points, normals, distances, and each unit's
+   │        │  ground clutch engaged only while it is on the ground
+   │        │                                          [model/contacts.py]
    │        ├─ solves contact forces + Coulomb friction [PyChrono]
    │        └─ integrates velocities and positions     [PyChrono]
    │

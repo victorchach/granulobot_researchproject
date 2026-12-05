@@ -143,9 +143,10 @@ units: a facing pair for 2, a closed ring on a regular polygon for 3 or more
   `omega`.
 - `model/`, what a Granulobot is:
   - `unit.py`: `Unit` and `create_unit`, which builds one unit's four bodies
-    (shell, active rotor, free rotor, outer free wheel) and their links, and
-    `add_armature`, the motor armature as a 1D shaft (spec 007);
-    `unit_names` and `unit_pairs`.
+    (shell, active rotor, free rotor, outer free wheel) and their links,
+    `add_armature`, the motor armature as a 1D shaft (spec 007), and
+    `add_ground_torsion`, the ground torsion friction as a 1D clutch
+    (spec 008); `unit_names` and `unit_pairs`.
   - `motor.py`: the DC motor law (`dc_motor`), the smoothed dry friction
     (`friction`), one command-voltage function per mode
     (`open_loop_voltage`, `speed_voltage`, `oscillator_voltage` with
