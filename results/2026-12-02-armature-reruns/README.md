@@ -38,9 +38,12 @@ sample.
 | `*_frames.png` | six frames of each GIF (0.4, 1, 2, 5, 10, 20 s) | script, from the GIF |
 | `comparison.png` | before against after: drift, shape spread and body speed of the liquid ring; largest neighbour gap of the three frustration tests | plotting script, from the CSVs |
 
-Not versioned: the four CSVs (12 to 16 MB each; rerun the commands above)
-and the plotting script (a scratch script outside the repo, as for the
-earlier runs). The measures are defined in
+Not versioned: the four CSVs (12 to 16 MB each; rerun the commands above).
+The scripts are in [`analysis/`](analysis/): `compare.py` (the before
+and after numbers) and the plotting script in
+[`../2026-12-02-self-oscillating-rings/analysis/figures.py`](../2026-12-02-self-oscillating-rings/analysis/figures.py),
+which draws the figures of both folders. They are kept as they ran, with
+paths to the local CSVs in `runs/`. The measures are defined in
 [`../README.md`](../README.md#measures). "After the start ramp" means
 t > 0.5 s, and averages "after 1 s" leave out the end of the ramp.
 

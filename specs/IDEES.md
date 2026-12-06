@@ -41,7 +41,20 @@ is not lost when the idea leaves this list.
   - **Why nothing in the model damps it.**
     - The motor and the eq. 2 controller only act on the rotor-shell angle,
       which barely moves in this mode.
-    - The sliding ground torsion is a constant torque.
+    - The sliding ground torsion is a constant torque: it shifts the
+      equilibrium of the pairs but takes no energy out of the oscillation
+      around it, since the sliding direction does not change.
+  - **Why it is absent before the first reversal (hypothesis, not
+    checked).** At the start, the ground torque rises smoothly up to the
+    limit, so there is no step. The first step comes at the first reversal.
+  - **Role of `mu_ground`.** The step is 2·μ_ground·M·g·(2R/3), so it is
+    proportional to μ_ground: a less grippy support would kick the pairs
+    less, but would still leave the mode undamped. μ_ground (0.10) is an
+    estimate and also sets the cycle, the pair offset and the ring
+    behaviour. Lowering it to hide the vibration would be tuning; it changes
+    only with a measured value of the real support. A μ_ground sweep was
+    judged unnecessary on 2026-12-05: `vibration_controls.png` already shows
+    that the vibration comes from the ground torsion.
   - **Controls run (4 s, dt = 1e-4 s, kept in
     `results/2026-12-05-ground-torsion-clutch/`, journal entry 10):**
     - Same at every dt, and at 10 kHz sampling: it is not numerical.
@@ -63,6 +76,8 @@ is not lost when the idea leaves this list.
     measure the decay), or ask the supervisor whether the real pairs
     vibrate. Picking a damping value until the GIF looks smooth would be
     tuning, not modelling.
+  - **Next.** Planned for the session after the slides of the week
+    (decided 2026-12-05): find the real loss that damps this mode.
 
 ## Running many configurations
 

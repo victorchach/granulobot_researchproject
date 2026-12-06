@@ -45,7 +45,11 @@ is not versioned (rerun the command in that folder).
 | `params/*.json` | the parameter files of the variants | by hand |
 | `offset.png` | offset against rotor speed, and its slope against dt and μ_ground | plotting script, from the CSVs |
 
-The plotting script is not versioned (scratch, `runs/offset/`). The magnet
+The scripts are in [`analysis/`](analysis/), kept as they ran (paths to
+the local CSVs in `runs/`): `figure.py` (`offset.png`), `analyse.py` and
+`analyse2.py` (the numbers), `run_all.sh`, `run_mu.sh` and `run_next.sh`
+(the run commands), and `offset_vs_sat.py` and `volt_magnets.py`, the first
+look at the offset on the entry 8 run that led to this question. The magnet
 pair offset is defined in [`../README.md`](../README.md#measures). All
 numbers are over t = 2 to 4 s, when the limit cycle is established.
 

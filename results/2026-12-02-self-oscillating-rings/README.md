@@ -36,8 +36,10 @@ of the paper's fig. 6B and 6C, for a direct comparison.
 | `shape_spread.png` | shape spread of the three rings at 2 V, 0 to 20 s | plotting script, from the CSVs |
 | `osc6_2v_frames.png` | five frames over one period of the ring of 6 at 2 V (18 to 18.96 s) | script, from the GIF |
 
-Not versioned: the four CSVs (16 to 35 MB; rerun the commands above) and
-the plotting script (scratch, outside the repo). The measures (oscillation
+Not versioned: the four CSVs (16 to 35 MB; rerun the commands above). The
+plotting script is in [`analysis/figures.py`](analysis/figures.py),
+kept as it ran (it also draws the figures of `../2026-12-02-armature-reruns/`
+and reads the local CSVs in `runs/`). The measures (oscillation
 frequency and amplitude, S_max, ⟨S_max⟩, antiphase share, angle trend,
 shape spread, drift) are defined in [`../README.md`](../README.md#measures);
 the oscillation block is computed after the start ramp (t > 0.5 s).
