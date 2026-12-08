@@ -137,3 +137,39 @@ section.divider {
 section.divider h2 { border: none; font-size: 1.8em; }
 
 img { background: transparent; }
+
+/* Secondary text in grey, e.g. rejected options: <span class="muted">...</span> */
+.muted { color: var(--muted); }
+
+/* Diagrams in boxes and arrows:
+   <div class="flow"><div class="box">A</div><div class="arrow">→</div><div class="box red">B</div></div>
+   A column of boxes inside a flow: <div class="stack">...</div> */
+.flow { display: flex; align-items: center; justify-content: center; gap: 0.45em; margin: 0.5em 0; }
+.stack { display: flex; flex-direction: column; gap: 0.4em; }
+.box {
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  padding: 0.35em 0.7em;
+  text-align: center;
+  line-height: 1.25;
+}
+.box small { display: block; color: var(--muted); font-size: 0.7em; }
+.box.red { border-color: var(--red); color: var(--red); }
+.box.blue { border-color: var(--blue); color: var(--blue); }
+.box.tint { background: var(--tint); border-color: var(--rule); }
+.box.result { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+.box.result small { color: #fff; }
+.box.dashed { border-style: dashed; }
+/* A small label on a box's top-left corner: <span class="badge">NEW</span> */
+.box { position: relative; }
+.badge { position: absolute; top: -0.75em; left: -0.5em; background: var(--red); color: #fff; font-size: 0.5em; font-weight: 700; letter-spacing: 0.04em; padding: 0.1em 0.45em; border-radius: 4px; }
+.arrow { font-size: 1.5em; color: var(--muted); }
+.op { font-size: 1.3em; font-weight: 700; color: var(--ink); }
+
+/* Headline cards: <div class="cards"><div class="card"><h3>...</h3>...</div>...</div> */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; margin: 0.4em 0; }
+.card { border-top: 6px solid var(--red); background: var(--tint); border-radius: 6px; padding: 0.5em 0.9em 0.7em; }
+.card h3 { color: var(--red); font-size: 1.15em; margin: 0.1em 0 0.3em; }
+.card.blue { border-top-color: var(--blue); }
+.card.blue h3 { color: var(--blue); }

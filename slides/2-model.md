@@ -61,17 +61,28 @@ The physics behind each run: bodies, forces, contacts, time step
 
 ---
 
-<!-- _footer: "Added 2026-12-08 · spec 007, Expected behaviour and Physics · paper eq. 2, 7, 27" -->
+<!-- _footer: "Added 2026-12-08, revised 2026-12-08 · spec 007, Expected behaviour and Physics · paper eq. 2, 7, 27" -->
 
 ## A closed-loop motor mode: eq. 2 (oscillator mode)
 
-<div class="note" style="font-size:1.25em; text-align:center">U<sub>i</sub> = s<sub>i</sub> |u<sub>i</sub>| r(t) − (α η0 θ̇<sub>i</sub> + G θ<sub>i</sub>) / k</div>
+<div class="flow"><div class="box tint" style="font-size:1.15em">U<sub>i</sub> = s<sub>i</sub> |u<sub>i</sub>| r(t) − (α η0 θ̇<sub>i</sub> + G θ<sub>i</sub>) / k</div></div>
 
-- θ<sub>i</sub>, θ̇<sub>i</sub>: angle and speed of the active rotor **relative to its shell**; s<sub>i</sub>: the sign of θ̇<sub>i</sub>, remembered; r(t): the 0.5 s start ramp, on the bias only.
-- With the motor law it reads (eq. 27) as **a spring G**, a damping **reduced to (1 + α) η0**, and a drive that **always pushes along the motion**. Above u* ≈ 0.105 V an isolated unit settles on a limit cycle.
-- k = 0.229 N·m/V and η0 = 0.230 N·m·s/rad come from the motor parameters (paper, fig. 8: 0.229 and 0.231). G = 1 N·m/rad and α = −0.9 come from fig. 6, the same for every unit.
-- **Eq. 7 for free**: with G = α = 0 the law is u<sub>i</sub> = |u| sgn(θ̇<sub>i</sub>), the self-organising controller of step 2.
-- Each motor mode now has its own voltage function (Victor's choice): `open_loop_voltage`, `speed_voltage`, `oscillator_voltage`.
+With the motor law, it acts on the rotor angle θ (relative to the shell) as (eq. 27):
+
+<div class="flow" style="font-size:0.92em">
+<div class="box red dashed"><span class="badge">NEW</span><b>Spring</b> G<small>pulls θ&nbsp;back to&nbsp;0</small></div>
+<div class="op">+</div>
+<div class="box red dashed"><span class="badge">CHANGED</span><b>Damping</b> (1 + α) η0<small>was η0; α&nbsp;=&nbsp;−0.9: 10&nbsp;%&nbsp;left</small></div>
+<div class="op">+</div>
+<div class="box red"><b>Drive</b> along&nbsp;the&nbsp;motion<small>k (|u| − u*) sgn(θ̇)</small></div>
+<div class="arrow">⇒</div>
+<div class="box result">Limit cycle<small>one unit, |u| > u* ≈ 0.105&nbsp;V</small></div>
+</div>
+
+<div class="flow"><div class="box tint">G = α = 0 &nbsp;⇒&nbsp; u<sub>i</sub> = |u| sgn(θ̇<sub>i</sub>): <b>eq. 7</b>, the liquid controller of step 2, for free</div></div>
+
+- k = 0.229 N·m/V and η0 = 0.230 N·m·s/rad from the motor (paper, fig. 8: 0.229, 0.231); G&nbsp;=&nbsp;1&nbsp;N·m/rad, α = −0.9 from fig. 6.
+- s<sub>i</sub>: the remembered sign of θ̇<sub>i</sub>; r(t): the 0.5 s start ramp. One voltage function per motor mode (Victor's choice).
 
 ---
 
@@ -89,33 +100,53 @@ The physics behind each run: bodies, forces, contacts, time step
 
 ---
 
-<!-- _footer: "Added 2026-12-08 · spec 007, Physics · specs/007-self-oscillation/probes/" -->
+<!-- _footer: "Added 2026-12-08, revised 2026-12-08 · spec 007, Physics · specs/007-self-oscillation/probes/" -->
 
 ## How the armature is built
 
-```
-shell ──── body-rotation link ──── shaft_s ─┐
-                                            ├── planetary ──── armature shaft, J_m
-rotor ──── body-rotation link ──── shaft_r ─┘
-           ω_arm − β ω_rotor + (β − 1) ω_shell = 0      (Willis relation)
-```
+<div class="flow" style="font-size:0.82em">
+<div class="stack"><div class="box">Shell</div><div class="box red">Active rotor</div></div>
+<div class="stack"><div class="arrow">→</div><div class="arrow">→</div></div>
+<div class="stack"><div class="box tint">shaft<sub>s</sub><small>10⁻⁶ kg·m²</small></div><div class="box tint">shaft<sub>r</sub><small>10⁻⁶ kg·m²</small></div></div>
+<div class="arrow">⇉</div>
+<div class="box blue"><b>Planetary</b><small>ω<sub>arm</sub> = ω<sub>shell</sub> + β θ̇<br>β = 379</small></div>
+<div class="arrow">→</div>
+<div class="box"><b>Armature</b><small>J<sub>m</sub> = 10⁻⁷ kg·m²</small></div>
+<div class="arrow">⇒</div>
+<div class="box result">β² J<sub>m</sub> ≈ 0.0145 kg·m²<small>on θ, where the motor acts</small></div>
+</div>
 
-- The armature turns at ω<sub>arm</sub> = ω<sub>shell</sub> + β θ̇, so its energy puts **β² J<sub>m</sub> on the relative angle θ**, where the motor acts.
-- **Rejected: 0.0145 kg·m² added to the rotor body.** In the ring the magnets hold the rotor and the shell moves: the inertia must act on the relative motion.
-- **Rejected: an explicit torque −I θ̈** from finite differences: 0.0145 against body inertias near 10⁻⁵ kg·m² makes it unstable.
-- **Found while implementing spec 007**: PSOR converges on the planetary constraint only if shaft_s and shaft_r carry about 10⁻⁶ kg·m², taken off the shell and the rotor. Checked against the analytic mass matrix within 10⁻⁵.
+- **Found while implementing spec 007**: PSOR converges on the planetary only if shaft<sub>s</sub> and shaft<sub>r</sub> carry about 10⁻⁶ kg·m², taken off the shell and the rotor (totals unchanged).
+- Checked against the analytic mass matrix within 10⁻⁵.
+- <span class="muted"><b>Rejected: 0.0145 kg·m² added to the rotor body.</b> In the ring the magnets hold the rotor and the shell moves: the inertia must act on the relative motion.</span>
+- <span class="muted"><b>Rejected: an explicit torque −I θ̈</b> from finite differences: 0.0145 against body inertias near 10⁻⁵ kg·m² makes it unstable.</span>
 
 ---
 
-<!-- _footer: "Added 2026-12-08 · spec 007, Findings · docs/decisions.md (2026-12-02)" -->
+<!-- _footer: "Added 2026-12-08 · spec 007, Findings · results/2026-11-24-ring6-alternating (before) · local spec 007 run (after)" -->
 
 ## What the armature changed, in every mode
 
-- Without it, the rotor's time constant I<sub>θ</sub> / η0 ≈ 6 × 10⁻⁵ s is **shorter than dt = 10⁻⁴ s**: the motor law is stiff.
-- In the liquid ring at dt = 10⁻⁴ s, the motor torque **flipped sign at every step** (+0.1 then −0.05 N·m), and the relative speed jumped between 2.6 and 3.4 rad/s.
-- With it, the time constant is 0.06 s: the torque is steady at 0.031 N·m and the body speed is **3.10 rad/s** (2.97 before), the motor balance k U − η0 ω.
-- **Kept in every mode** (Victor's choice): it is the real motor, not a setting of the controller. `armature_inertia = 0` gives the old model back exactly.
-- → The kept liquid-state runs were rerun with it (results deck, entry 7).
+<div class="cols-wide-left">
+<div>
+
+![w:500](img/model_armature_torque.png)
+
+</div>
+<div>
+
+- **Torque**: flips every step → steady 0.031&nbsp;N·m
+- **Body speed**: 2.97 → 3.10&nbsp;rad/s
+- **Rotor speed**: jumped 2.6–3.4 → steady
+- **Time constant**: 6&nbsp;×&nbsp;10⁻⁵&nbsp;s (below dt) → 0.06&nbsp;s
+- **In every mode** (Victor's choice)
+
+</div>
+</div>
+
+- **Why**: without it the motor law is stiff at dt = 10⁻⁴ s; with it, k U − η0 ω sets the speed. Liquid runs rerun: entry 7.
+
+<div class="note">Before: one 200 Hz sample every 50 steps sees one phase of the flip; grey band = its real range. <code>armature_inertia = 0</code> gives the old model back.</div>
 
 ---
 
@@ -123,11 +154,29 @@ rotor ──── body-rotation link ──── shaft_r ─┘
 
 ## Making eq. 2 run in a ring: the sign
 
-- **The threshold ε.** s<sub>i</sub> flips when θ̇<sub>i</sub> passes ±ε. With ε = 0.05 rad/s (the smoothing speed of the dry friction), the rotor of fig. 8F **stops** at θ = 0.229 rad: between 0 and −ε, drive and friction both hold it.
-- With **ε = 10⁻³ rad/s** (found while implementing spec 007) it oscillates, as in the paper, where drive and friction flip together.
-- **The sign hold during the start ramp** (Victor's choice). Without it, the magnets closing the 50 µm initial gap turned every rotor slightly the same way, and **all signs became −1** within 0.05 s.
-- All motors then pushed the same way, **pulled the rotors out of their notches**, and each rotor oscillated alone in a still shell.
-- With the hold, the alternating signs of the config stay until the end of the ramp: the start is synchronised, as step 1b asks.
+<div class="cards">
+<div class="card">
+
+### 1. Sign threshold ε = 10⁻³ rad/s
+
+**At 0.05 rad/s, the rotor sticks.**
+
+- At ε = 0.05 rad/s (the friction smoothing), the fig. 8F rotor stops at θ = 0.229 rad: between 0 and −ε, drive and friction both hold it.
+- At 10⁻³ rad/s it oscillates, as in the paper. Found while implementing spec 007.
+
+</div>
+<div class="card blue">
+
+### 2. Sign hold during the start ramp
+
+**Without it, the rotors leave their notches.**
+
+- The magnets closing the 50 µm gap turn every rotor one way: **all signs → −1** in 0.05&nbsp;s.
+- All motors push the same way: each rotor oscillates alone in a still shell.
+- With the hold (Victor's choice), the start is synchronised, as step 1b asks.
+
+</div>
+</div>
 
 <div class="note">The remembered sign replaces the paper's noisy sgn: runs stay deterministic, and the chatter of the real robots (fig. 8E) is not reproduced.</div>
 
@@ -137,15 +186,25 @@ rotor ──── body-rotation link ──── shaft_r ─┘
 
 ## Voltage, current and torque limits
 
-| Limit | Value | Origin |
-| --- | --- | --- |
-| Supply voltage | 6 V | Paper: "3.3- and 6-V regulation" (Materials and Methods) |
-| Current cap | 0.4 A, so 0.88 N·m at most | Estimate |
-| Torque cap | 0.1 N·m by default, **1.0 N·m** in the oscillator config | Estimate ("mechanical protection") |
+<div class="cols-wide-left" style="grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr)">
+<div>
 
-- The default torque cap would clip the cycle: the spring alone needs 0.3 N·m at the paper's 0.30 rad. The oscillator config raises it and lets the current cap act.
-- Eq. 2 asks for more than 6 V: in the rings, the voltage sits at the limit on **58 to 66 % of the samples**, and the torque at the current cap.
-- The paper sees the same saturation (fig. 8G, S5B). **The cycle depends on these limits**, so they are part of the model, not numerical guards.
+![w:450](img/model_voltage_saturation.png)
+
+</div>
+<div>
+
+| Limit | Origin |
+| --- | --- |
+| **6 V** supply | Paper: "3.3- and 6-V regulation" |
+| **0.4 A**, so 0.88 N·m at most | Estimate |
+| Torque cap **1.0 N·m** (oscillator config; 0.1 by default) | Estimate |
+
+</div>
+</div>
+
+- Eq. 2 asks for more than 6 V: the voltage is at the limit on **58 to 66 % of the samples**, and the torque at the current cap, as in the paper (fig. 8G, S5B). **The cycle depends on these limits.**
+- The default 0.1 N·m cap would clip the cycle: the spring alone needs 0.3&nbsp;N·m at the paper's 0.30&nbsp;rad.
 
 ---
 
@@ -153,10 +212,18 @@ rotor ──── body-rotation link ──── shaft_r ─┘
 
 ## How spec 007 was checked
 
-- **Tests**: k and η0 against fig. 8; eq. 2 against hand values and its reduction to eq. 7; the sign update; the analysis on synthetic sines; the armature alone (θ̈ = τ / (I<sub>θ</sub> + β² J<sub>m</sub>) within 1 %); the isolated rotor against fig. 8F.
-- **The old modes do not move**: with `armature_inertia = 0`, four short runs (voltage, speed, torque, hexagon) are identical to `main`.
-- **Independent review, fixed**: η0 left out the gear efficiency (the net damping could turn negative); the run JSON named the wrong sign threshold; no flag for a rotor leaving its notch (the angle trend was added); missing tests.
-- **Left as is**: the `speed` mode PI gains were tuned without the armature (noted in `docs/model.md`); `rotor_perturbation_rad` moves θ = 0 for unit A (default 0, used only with the motors off).
+| Check | Result |
+| --- | --- |
+| Unit tests: k, η0 against fig. 8; eq. 2 by hand, its reduction to eq. 7; sign update; analysis | <span style="color:#1f8a3a"><b>✓</b></span> |
+| Armature alone: θ̈ = τ / (I<sub>θ</sub> + β² J<sub>m</sub>) | <span style="color:#1f8a3a"><b>✓</b></span> within 1 % |
+| Isolated rotor against fig. 8F | <span style="color:#1f8a3a"><b>✓</b></span> 7.29 rad/s, 0.295 rad |
+| Old modes with `armature_inertia = 0`: four short runs against `main` | <span style="color:#1f8a3a"><b>✓</b></span> identical |
+| Review: η0 left out the gear efficiency (the damping could turn negative) | <span style="color:#1f8a3a"><b>✓</b></span> fixed |
+| Review: the run JSON named the wrong sign threshold | <span style="color:#1f8a3a"><b>✓</b></span> fixed |
+| Review: no flag for a rotor leaving its notch | <span style="color:#1f8a3a"><b>✓</b></span> fixed: angle trend |
+| Review: missing tests | <span style="color:#1f8a3a"><b>✓</b></span> added |
+| `speed` mode PI gains tuned without the armature | left as is (`docs/model.md`) |
+| `rotor_perturbation_rad` moves θ = 0 for unit A | left as is (default 0) |
 
 ---
 
@@ -197,16 +264,23 @@ rotor ──── body-rotation link ──── shaft_r ─┘
 
 ## <span class="tag grey">v1</span> Ground torsion: the spinning friction grows as 1/dt
 
-- Until spec 008, the torsion of each shell on the ground was Chrono's NSC **spinning friction**, limit μ<sub>ground</sub> N 2R/3 (a disc under uniform pressure).
-- **Probe**: one shell (98 g) on the ground, tipping blocked, a torque T about z. Coulomb limit **2.243 mN·m**.
+<div class="cols">
+<div>
 
-| dt (s) | 10⁻⁴ | 5 × 10⁻⁵ | 2.5 × 10⁻⁵ | Coulomb |
-| --- | --- | --- | --- | --- |
-| Normal force excess k, mN per rad/s | 25 | 51 | 95 | 0 |
-| Resistance at T = 2 × limit, mN·m | 2.37 | 2.49 | 2.67 | 2.243 |
-| Spin-down from 5 rad/s, s | 0.163 | 0.154 | 0.141 | 0.174 |
+![w:520](img/model_spinning_vs_dt.png)
 
-- While the shell spins, the solver **inflates the normal reaction** by k ω, with k·dt ≈ 2.5 µN·s per rad/s: a spurious viscous torsion that grows as 1/dt. Below the limit, and in translation, the friction is correct.
+</div>
+<div>
+
+- Until spec 008: Chrono's NSC **spinning friction**, limit μ<sub>ground</sub> N 2R/3.
+- **Probe**: one shell (98 g), tipping blocked, spun by T = 2 × limit.
+- **The resistance grows as dt shrinks**: the solver inflates the normal reaction by k ω, with k·dt ≈ 2.5 µN·s per rad/s, a **spurious viscous torsion**.
+- Below the limit, and in translation, the friction is correct.
+
+</div>
+</div>
+
+<div class="note">Also from the probe: spin-down from 5 rad/s in 0.163, 0.154, 0.141 s at the three dt, against 0.174 s for Coulomb; k = 25, 51, 95 mN per rad/s.</div>
 
 ---
 
@@ -214,11 +288,31 @@ rotor ──── body-rotation link ──── shaft_r ─┘
 
 ## <span class="tag">v2</span> Ground torsion: one clutch per unit (spec 008)
 
-- Each unit gets a **1D clutch** (`ChShaftsClutch`) from its shell's z rotation to a fixed shaft, with limit **μ<sub>ground</sub> M g 2R/3**: exact stick below, slip at the limit, no smoothing speed.
-- **N = M g**: the axes are vertical and every side force is horizontal (the probe measured M g). Engaged only while the unit is on the ground. No physical default changes.
-- **Probe**: sticks at 0.5 and 0.99 × limit; at 2 × limit, ω matches (T − limit) t / I to five digits; the three dt give identical results.
-- **Review finding**: with the APGD solver the clutch barely holds (ω twice the Coulomb value). The code now refuses APGD with the clutch; PSOR is the default.
-- **Replaced**: the plan of 2026-12-04 was a smoothed (tanh) torque computed in the code. After the probe of 2026-12-05, spec 008 (approved by Victor) took the clutch: no smoothing speed, no creep, the same 1D shafts as the armature.
+<div class="flow" style="font-size:0.9em">
+<div class="box">Shell<small>z rotation</small></div>
+<div class="arrow">→</div>
+<div class="box tint">shaft<small>10⁻⁶ kg·m²</small></div>
+<div class="arrow">→</div>
+<div class="box red"><b>Clutch</b><small>limit μ<sub>ground</sub> M g 2R/3 = 2.243 mN·m</small></div>
+<div class="arrow">→</div>
+<div class="box">Fixed ground</div>
+</div>
+
+<div class="cols">
+<div>
+
+![w:430](img/model_clutch_law.png)
+
+</div>
+<div>
+
+- **N = M g**: axes vertical, side forces horizontal. Engaged only on the ground. No physical default changes.
+- **Probe**: sticks at 0.5 and 0.99 × limit; at 2 × limit, ω = (T − limit) t / I to five digits; **same at the three dt**.
+- **Rejected**: the tanh torque planned on 2026-12-04 (a smoothing speed, so shells creep).
+- **Review**: with APGD, ω twice the Coulomb value; the code refuses APGD with the clutch.
+
+</div>
+</div>
 
 ---
 

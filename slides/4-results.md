@@ -43,6 +43,17 @@ Our reasoning from one run to the next, as in `results/journal.md`
 
 ---
 
+<!-- _class: divider -->
+<!-- _footer: "Added 2026-12-08 · docs/roadmap.md, step 1" -->
+
+## Step 1a: the liquid state
+
+After the triangle: a ring of 6 with **alternating biases** (eq. 8), neighbours turning in opposite directions (paper, fig. 4).
+
+Validated if, for 2 to 5 min, the ring keeps its shape (no unit detaches), the rotor directions keep alternating and the rotor speeds sum to about zero.
+
+---
+
 <!-- _footer: "Added 2026-11-24, revised 2026-12-01 · journal entry 2 · results/2026-11-24-ring6-alternating/" -->
 
 ## 2. Ring of 6, alternating ±3.25 V, 2 s

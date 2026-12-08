@@ -66,18 +66,18 @@ either reframed or left out.
   → what happens in one run → how two developers and two coding agents
   work together.
 - **4-results.** What we measure → the triangle of 3 and its limits (entry
-  1) → a ring of 6 in the liquid state for 2 s (entry 2), and why the
-  bodies turn while the centres barely move → does it last: 60 s (entry
-  3), 300 s (entry 4), and why the hexagon can flatten → is it numerical
-  (entry 5) → does the simulator ever produce disorder (entry 6) → step
-  1a, where we stood on 2026-12-01 and the meeting's answer → divider,
-  step 1b → with the armature, do the liquid results hold (entry 7) →
-  what we measure in the self-oscillating state → rings of 6, 10 and 12
-  (entry 8) → against the paper's fig. 6 → the magnet pairs move: how we
-  measure it → what drags the pairs: the ground torsion, not converged
-  (entry 9) → with the clutch, the offset converges (entry 10) → the pairs
-  now ring at 17.5 Hz → the controls → where we stand, the next steps and
-  the questions for the supervisor.
+  1) → divider, step 1a: the liquid state → a ring of 6 in the liquid state
+  for 2 s (entry 2), and why the bodies turn while the centres barely move →
+  does it last: 60 s (entry 3), 300 s (entry 4), and why the hexagon can
+  flatten → is it numerical (entry 5) → does the simulator ever produce
+  disorder (entry 6) → step 1a, where we stood on 2026-12-01 and the
+  meeting's answer → divider, step 1b → with the armature, do the liquid
+  results hold (entry 7) → what we measure in the self-oscillating state →
+  rings of 6, 10 and 12 (entry 8) → against the paper's fig. 6 → the magnet
+  pairs move: how we measure it → what drags the pairs: the ground torsion,
+  not converged (entry 9) → with the clutch, the offset converges (entry 10)
+  → the pairs now ring at 17.5 Hz → the controls → where we stand, the next
+  steps and the questions for the supervisor.
 
 ## Coverage
 
@@ -87,7 +87,7 @@ update keeps this table current.
 
 | Source | Deck | Slides |
 | --- | --- | --- |
-| Journal entry 1 | 4-results | 1. Triangle of 3 units, 3.25 V on every motor |
+| Journal entry 1 | 4-results | 1. Triangle of 3 units, 3.25 V on every motor (then the divider: Step 1a, the liquid state) |
 | Journal entry 2 | 4-results | 2. Ring of 6, alternating ±3.25 V, 2 s; Why the bodies turn and the centres barely move |
 | Journal entry 3 | 4-results | 3. Does it last? Ring of 6, 60 s |
 | Journal entry 4 | 4-results | 4. Ring of 6, 300 s: it holds, but the shape moves; Why the hexagon can flatten |

@@ -60,6 +60,14 @@ sessions or two developers:
   it was made, the alternatives rejected and the evidence; plan several
   slides per decision rather than one summary. Sources: the spec and its
   Review section, its `probes/`, `docs/decisions.md`.
+- **Visual first, key facts written** (Victor, 2026-12-08). The audience
+  must get each point at a glance. What can be shown (a mechanism, a flow,
+  a trend, a before / after) gets a diagram or a curve, with arrows for the
+  logic, rather than a paragraph. The important facts stay written, in
+  short bullets that point into the figure: the bullets can be read alone,
+  and the figure shows them. A slide's main claim is visible first (a
+  headline, a highlighted box), not buried in the third bullet. Diagram
+  boxes and cards: see the theme classes below.
 - **Every slide carries its date** in its footer:
   `<!-- _footer: "Added YYYY-MM-DD" -->`, plus its source when useful
   (`· journal entry 3 · results/...`). A slide fixed later adds
@@ -76,7 +84,13 @@ sessions or two developers:
   slide (`<div class="note">...</div>`).
 - The theme is `slides/theme/granulobot.css`. Classes: `title` (deck cover),
   `divider`, `cols` and `cols-wide-left` (two columns), `note`, `tag`
-  (`tag blue`, `tag grey`).
+  (`tag blue`, `tag grey`). Diagrams in HTML: `flow` (a row of boxes),
+  `stack` (a column inside a flow), `box` (`box red`, `box blue`,
+  `box tint`, `box result` for the conclusion, `box dashed`; `<small>` for
+  a subline; `<span class="badge">NEW</span>` for a corner label),
+  `arrow` (→, ⇒), `op` (+); headline cards: `cards` holding `card`
+  (`card blue`); `muted` for grey text, such as rejected alternatives. Write `&nbsp;` between a
+  number and its unit so they do not wrap apart.
 
 ## 0. Note something for later
 
