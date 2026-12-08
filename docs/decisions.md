@@ -2,6 +2,33 @@
 
 Newest first. Each entry gives the decision and the reason for it.
 
+## 2026-12-08: keep agent sessions small, and check before clearing one
+
+- **Why.** On 2026-12-08 Victor's usage limits dropped fast (51 % of the
+  session window, 36 % of the week). The agent transcripts showed the
+  cause: every model call rereads the whole conversation, and the slide
+  work of that afternoon ran about 270 calls in one hour on a context of
+  200 k to 360 k tokens, full of slide images. Rendering the slides costs
+  nothing; reading the renders back does. The independent review was
+  about 15 % of the day.
+- **What (Victor's choice).**
+  - Slide updates (`slides` skill): start in a fresh session; look only
+    at the new or revised slides, at 1280 px or in sheets of up to four
+    scaled to about 1280 px; gather remarks and fixes into one pass; the
+    Claude Code reviewer runs on Sonnet. Commit `fb30bb3`.
+  - The update file records every request and choice of the developer,
+    since the reviewer knows only what is written; the reviewer gets the
+    data behind each figure and checks that the figure shows what the
+    slide says. Commit `344a352`.
+  - Before clearing a session, the agent checks that nothing lives only
+    in the conversation (git, open threads written where they belong, the
+    next step written down) and says what is saved where (`AGENTS.md`,
+    Workflow). Commit `344a352`.
+- **To undo.** Each rule is a few lines; `git revert fb30bb3` or
+  `git revert 344a352`, or edit the lines. If Sonnet misses findings an
+  Opus reviewer would catch (the 2026-12-08 review found an aliased
+  figure), switch the reviewer back first.
+
 ## 2026-12-08: slides follow a backlog and planned updates
 
 - **Why.** The slides had no tracking. Journal entries 6 to 10 and specs
