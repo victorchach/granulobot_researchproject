@@ -87,8 +87,13 @@ Folder: [`YYYY-MM-DD-<short-name>/`](YYYY-MM-DD-<short-name>/)
 - If the run leads to a decision (a change of plan, a model choice), add it
   to `docs/decisions.md` and link the folder.
 - If it changes the roadmap status, update `docs/roadmap.md`.
-- Offer to add the run to the meeting slides with the `slides` skill (one
-  slide per journal entry in `slides/4-results.md`).
+- Add the new journal entry to the slides backlog: one bullet under
+  `4-results` in `slides/TODO.md` (entry number and title, the folder, its
+  figures, `Added YYYY-MM-DD`, and any request of the developer on how to
+  present it), and a row with no slide in the Coverage table of
+  `slides/README.md`. If the entry changes the roadmap or the model, add an
+  item for that deck too. The slides themselves are written later, in a
+  slide update (`slides` skill), when the developer wants.
 - Show the developer the new folder, the README and the journal entry.
   Suggest a commit (English, imperative mood, no attribution); commit only
   when asked. The pre-commit hook allows CSV and GIF files inside
@@ -100,4 +105,5 @@ Folder: [`YYYY-MM-DD-<short-name>/`](YYYY-MM-DD-<short-name>/)
 - [ ] No CSV over about 5 MB is versioned, and the README says how to get it back
 - [ ] The README has the command, the commit, the question, key numbers, interpretation and caveats
 - [ ] `results/journal.md` has a new entry that follows from the previous one
+- [ ] `slides/TODO.md` and the Coverage table of `slides/README.md` list the new entry
 - [ ] Nothing committed or pushed without the developer's approval

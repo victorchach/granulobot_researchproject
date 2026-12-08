@@ -108,8 +108,12 @@ Set the status to `merged` in `specs/README.md`. Push only when the developer
 asks, but suggest pushing soon after the merge so the teammate gets the work. Delete the branch
 only if the developer agrees. Move any idea that came up along the way into
 `specs/IDEES.md`. If the change alters the model or the code architecture,
-offer to add a slide with the `slides` skill (a new versioned slide, never a
-replacement).
+add it to the slides backlog: one bullet per deck concerned in
+`slides/TODO.md` (`2-model`, `3-architecture`), naming the spec, the
+choices worth presenting (its Review section and `probes/` hold them), the
+existing slides it makes out of date, and `Added YYYY-MM-DD`; and a row
+with no slide in the Coverage table of `slides/README.md`. The slides are
+written later, in a slide update (`slides` skill).
 
 ## Final checks
 
@@ -117,4 +121,5 @@ replacement).
 - [ ] `make test` passes (and `make validate` if dynamics changed)
 - [ ] The review was done and its findings handled
 - [ ] `AGENTS.md`, `docs/` and `specs/README.md` are up to date
+- [ ] If the model or the architecture changed, `slides/TODO.md` and the Coverage table of `slides/README.md` list the spec
 - [ ] No derived outputs are staged outside `results/`

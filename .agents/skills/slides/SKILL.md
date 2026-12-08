@@ -1,17 +1,17 @@
 ---
 name: slides
-description: Use to update the meeting slides in slides/ (Marp decks, one per theme) when something worth presenting happens, or to prepare a meeting with the supervisor. Examples of requests: "add this to the slides", "put the new architecture in the deck", "prépare la réu de jeudi", "export the slides for the meeting", "mets ce résultat dans le diapo". Also offered by keep-result after a run is kept, and by feature after a merge that changes the model or the architecture.
+description: Use to update the meeting slides in slides/ (Marp decks, one per theme), through a slide update planned from the backlog slides/TODO.md, or to export the decks for a meeting with the supervisor. Examples of requests: "add this to the slides", "on attaque les slides", "put the new architecture in the deck", "prépare la réu de jeudi", "export the slides for the meeting", "mets ce résultat dans le diapo", "note this for the slides". Also used by keep-result and feature, which add items to slides/TODO.md.
 ---
 
 # Update the meeting slides
 
-The slides present the project to the supervisor at regular meetings. They
-are four Marp decks, one per theme, in `slides/`:
+The slides present the project to the supervisor. They are four Marp decks,
+one per theme, in `slides/`:
 
 | Deck | Theme | Main source |
 | --- | --- | --- |
 | `1-context.md` | Granulobots, the assignment, goal, roadmap | `references/`, `docs/roadmap.md` |
-| `2-model.md` | how the simulator works, for a physicist: bodies, forces, contacts, time step, parameters and limits | `docs/model.md`, `src/granulobot/`; diagrams drawn from the code's parameters |
+| `2-model.md` | how the simulator works, for a physicist: bodies, forces, contacts, time step, parameters and limits | `docs/model.md`, `docs/decisions.md`, `specs/`, `src/granulobot/`; diagrams drawn from the code's parameters |
 | `3-architecture.md` | code architecture, its versions, the workflow | `docs/architecture.md`, `specs/`, `AGENTS.md` |
 | `4-results.md` | results, in the order of the journal | `results/journal.md`, `results/*/README.md` |
 
@@ -21,9 +21,29 @@ number on a slide that the sources do not contain. "The developer" is the
 person you work with; talk to them in their language. The slides are in
 English, like everything in the repo.
 
+Three files keep track of the slides, so that nothing is lost between two
+sessions or two developers:
+
+- `slides/TODO.md`, the **backlog**: what is still to present or to fix.
+  `keep-result` and `feature` add to it; so do the developers' requests on
+  the content and the supervisor's remarks. A request about the slides
+  made in conversation goes there at once, not into an agent's memory.
+- `slides/updates/YYYY-MM-DD-name.md`, one per **slide update**: the
+  scope, the story, the plan, the review and the result of one pass on the
+  decks. A developer starts one whenever they want; it is not tied to a
+  meeting. The date is the day the update starts.
+- `slides/README.md`, the **Storyline** (what each deck tells, slide by
+  slide) and the **Coverage** table (which slides present each journal
+  entry and each merged spec).
+
 ## Rules
 
-- **The decks tell a coherent story, not a pile of updates.**
+- **The decks tell a coherent story, not a pile of updates.** This is the
+  first rule, and the one an update is judged on.
+  - Each deck reads as one line of reasoning: every slide answers a
+    question the previous one left open, and says what it concludes.
+  - The story is written before the slides (section 1, step 3) and checked
+    after them (step 6).
   - A real evolution of the project (a new code architecture, a new model)
     gets a new slide after the old one, with a version tag in the title
     (`## <span class="tag">v3</span> ...`), and says what changed and why.
@@ -31,22 +51,25 @@ English, like everything in the repo.
   - A slide that is wrong, out of date or badly framed is fixed in place.
     Do not add an "update" slide that contradicts an older one in the same
     deck.
+- **The results deck tells our reasoning**, in the order of the journal:
+  one slide per journal entry with the same numbers, plus slides for the
+  key explanations, the side questions and the decisions in between. It
+  ends with where we stand and the open question.
+- **Technical choices are detailed.** For a modelling or code choice (a
+  spec, a decision), show every choice, by the developer or the agent, how
+  it was made, the alternatives rejected and the evidence; plan several
+  slides per decision rather than one summary. Sources: the spec and its
+  Review section, its `probes/`, `docs/decisions.md`.
 - **Every slide carries its date** in its footer:
   `<!-- _footer: "Added YYYY-MM-DD" -->`, plus its source when useful
   (`· journal entry 3 · results/...`). A slide fixed later adds
-  `, revised YYYY-MM-DD`. That is how a meeting finds what is new.
-- **The results deck tells our reasoning**, in the order of the journal:
-  one slide per journal entry with the same numbers, plus slides for the
-  key explanations, the side questions and the decisions in between. Each
-  slide should follow from the one before: the question left open, the run
-  or the argument that answers it, what we concluded. It ends with where we
-  stand and the question for the meeting.
+  `, revised YYYY-MM-DD`.
 - **One line per bullet in the source.** Marp turns every line break inside
   a paragraph or bullet into a visible break, so never wrap a bullet over
   several lines.
 - Keep slides short: a title, an image or a code block, three or four
-  bullets. If a slide overflows its footer, cut text or shrink the image
-  (`![w:700](img/...)`).
+  bullets. If a slide overflows its footer, cut text, split the slide or
+  shrink the image (`![w:700](img/...)`).
 - Images go in `slides/img/` as PNG (frames extracted from a GIF, figure
   crops). GIF files stay in `results/`; the pre-commit hook refuses them
   elsewhere. Cite the source of any figure taken from a paper under the
@@ -55,28 +78,73 @@ English, like everything in the repo.
   `divider`, `cols` and `cols-wide-left` (two columns), `note`, `tag`
   (`tag blue`, `tag grey`).
 
-## 1. Add or update slides
+## 0. Note something for later
 
-1. Find what changed since the slides were last updated: the footers'
-   dates, `git log` since then, new entries in `results/journal.md`, new
-   entries in `docs/decisions.md`, merged specs in `specs/README.md`.
-2. Pick the deck for each item and write the slide, following the rules
-   above. Update the roadmap slide in `1-context.md` when a step's status
-   changes.
-3. Render and look at the result before showing it (see Commands). Check
-   for overflow, broken lines and unreadable images.
-4. Show the developer the new slides (paths and a short summary). Suggest a
-   commit; commit only when asked.
+When the developer (or another skill) wants something on the slides but no
+update is running, add one bullet to `slides/TODO.md`, under its deck:
+what to show, its source, `Added YYYY-MM-DD`, and the request in the
+developer's own terms (translated to English). Nothing else.
 
-## 2. Prepare a meeting
+## 1. Run a slide update
 
-1. Update the decks as in section 1.
-2. List the slides added since the previous export (compare footer dates with
-   the latest folder in `slides/exports/`). That list is the meeting's "what
-   is new"; ask the developer which decks to present.
-3. Export the PDFs into `slides/exports/YYYY-MM-DD/` (the meeting date).
-   These dated exports are versioned: they record what was shown.
-4. Suggest a commit.
+1. **Gather.** Read `slides/TODO.md`, the Storyline and Coverage of
+   `slides/README.md`, and the decks. Look for gaps the backlog missed: new
+   entries in `results/journal.md`, `docs/decisions.md` and
+   `specs/README.md` that have no row in Coverage or no item in the
+   backlog. Add them to the backlog.
+2. **Open the update.** Agree on the scope with the developer (all the
+   backlog, or a part). Create `slides/updates/YYYY-MM-DD-name.md` from
+   `update-template.md` (in this folder), with today's date and a short
+   kebab-case name, and copy the items taken into its Scope.
+3. **Write the story, then the plan.** The Story section first: where each
+   deck's thread picks up, the new thread slide by slide, and the older
+   slides it makes out of date. Then the Plan table (one row per slide,
+   with its action and its sources) and the Figures to make.
+4. **Stop.** Show the developer the story and the plan, summarized, with a
+   link to the file. Do not write slides before they explicitly approve
+   it. Then set the status to `approved`.
+5. **Write the slides.** Follow the plan; if it turns out wrong, update the
+   file and tell the developer. Make the figures from the sources (scripts
+   kept next to the data they read, as `keep-result` asks). Render every
+   touched deck to PNG (see Commands) and look at each new or revised
+   slide: overflow, broken lines, unreadable images.
+6. **Independent review.** A separate agent with a fresh context, never
+   the one that wrote the slides (Claude Code: Agent tool,
+   `general-purpose`; Codex: a subagent if the session allows it,
+   otherwise ask the developer for a fresh session). Give it the update
+   file, `git diff` of `slides/`, the rendered PNGs and the rules above.
+   Ask it to:
+   - read each touched deck from the first slide to the last and say where
+     a slide does not follow from the previous one, repeats it, or
+     contradicts an older slide;
+   - check every number and claim against the sources named in the plan;
+   - check the footers, the overflow and the one-line bullets;
+   - report concrete findings only, each with the slide concerned.
+   Verify each finding yourself, fix the confirmed ones, and record the
+   outcome in the update's Review section. Set the status to `review`.
+7. **Close the update.**
+   - Rewrite the Storyline of the touched decks in `slides/README.md` and
+     update the Coverage table.
+   - Remove the items done from `slides/TODO.md`; put back anything left
+     for later.
+   - Fill in the update's Result section and set its status to `done`.
+   - Show the developer the slides (paths, PNG previews, a short summary).
+     Suggest a commit; commit only when asked.
+
+## 2. Export for a meeting
+
+An export is independent of the updates: it records what was shown.
+
+1. If the backlog holds items for the meeting, offer to run an update
+   first.
+2. List the slides added or revised since the previous export (compare the
+   footer dates with the latest folder in `slides/exports/`): that is the
+   meeting's "what is new". Ask the developer which decks to present.
+3. Export into `slides/exports/YYYY-MM-DD/` (the meeting date), PDF by
+   default, PPTX if the developer asks. These dated exports are versioned.
+4. After the meeting, the supervisor's remarks on the slides go into
+   `slides/TODO.md`; decisions go into `docs/decisions.md`.
+5. Suggest a commit.
 
 ## Commands
 
@@ -112,9 +180,11 @@ warns about it, which is expected.
 
 ## Final checks
 
+- [ ] The story and the plan were approved before any slide was written
+- [ ] Each touched deck reads as one line of reasoning, with no contradiction between slides (checked by the independent review)
 - [ ] Every new slide has an "Added YYYY-MM-DD" footer and its facts come from the repo's sources
 - [ ] Real evolutions are new versioned slides; wrong or out-of-date slides are fixed in place and marked "revised"
-- [ ] The results deck reads as one line of reasoning, with no contradiction between slides
-- [ ] The rendered slides do not overflow and have no broken lines
 - [ ] Results slides match `results/journal.md`
+- [ ] The rendered slides do not overflow and have no broken lines
+- [ ] The Storyline, the Coverage table and `slides/TODO.md` match the decks
 - [ ] Nothing committed or pushed without the developer's approval

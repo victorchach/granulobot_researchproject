@@ -30,7 +30,7 @@ Pr. Baudouin Saintyves (Inria / INSA, CITI lab).
 | `docs/` | Roadmap, decisions, architecture and model notes (Markdown, the source of truth). |
 | `specs/` | Feature specs (`NNN-name/spec.md`), index and ideas backlog. |
 | `results/` | Runs that mark a step of the project, versioned on purpose, and `journal.md`, the path from one kept run to the next (see `results/README.md`). |
-| `slides/` | Meeting slides: one Marp deck per theme (context, model, architecture, results), `img/`, theme, dated PDF exports (see `slides/README.md`). |
+| `slides/` | Meeting slides: one Marp deck per theme (context, model, architecture, results), `TODO.md` (what is still to present), `updates/` (one file per slide update), `img/`, theme, dated exports; the storyline and coverage table are in `slides/README.md`. |
 | `runs/` | Scratch simulation outputs. Ignored by git. |
 | `tools/git-hooks/` | Versioned sources of the local git hooks. |
 | `tools/agent-hooks/` | The edit guard shared by the Claude Code and Codex hooks. |
@@ -47,8 +47,8 @@ skills in `.agents/skills/`:
 | --- | --- |
 | `feature` | Any code change (`*.py`, `*.ipynb`, `Makefile`), however small, from spec to merge |
 | `run-sim` | Running a scenario and analysing its outputs, without changing code |
-| `keep-result` | Moving a run that matters from `runs/` to `results/`, with its analysis README and a new entry in `results/journal.md` |
-| `slides` | Keeping the meeting slides a coherent story (new versioned slides for real evolutions, wrong slides fixed in place), and preparing or exporting them for a meeting |
+| `keep-result` | Moving a run that matters from `runs/` to `results/`, with its analysis README, a new entry in `results/journal.md` and an item in `slides/TODO.md` |
+| `slides` | Noting what to present in `slides/TODO.md`; running a slide update (story and plan approved first, then slides, independent review) so the decks stay one coherent story; exporting them for a meeting |
 | `sync` | Pulling the teammate's work and checking that docs still match the code |
 | `humanizer` | Any prose meant for people (reports, README, docs, messages) |
 

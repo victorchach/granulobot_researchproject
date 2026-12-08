@@ -2,6 +2,27 @@
 
 Newest first. Each entry gives the decision and the reason for it.
 
+## 2026-12-08: slides follow a backlog and planned updates
+
+- **Why.** The slides had no tracking. Journal entries 6 to 10 and specs
+  007 and 008 had no slide and nothing said so; requests on what the
+  slides should explain stayed in conversations and in one agent's private
+  memory; slides were written without an agreed story first.
+- **What (Victor's choice).** Modelled on the `feature` workflow, without
+  numbers or branches:
+  - `slides/TODO.md`, a backlog that `keep-result` and `feature` fill
+    themselves, along with the developers' requests and the supervisor's
+    remarks;
+  - a slide update (`slides/updates/YYYY-MM-DD-name.md`), started whenever
+    a developer wants, not tied to a meeting: scope, story, plan, approval
+    before writing, independent review, result;
+  - in `slides/README.md`, the Storyline of each deck and a Coverage table
+    (journal entries and specs against slides).
+- **The story comes first** (Victor insisted on it): an update writes the
+  thread of each deck before its slides, and the review reads each deck
+  from start to end. Meetings only export what exists. The rules are in
+  the `slides` skill.
+
 ## 2026-12-05: the ground torsion is a 1D clutch, not NSC spinning friction (spec 008)
 
 - **What.** With the default `equivalent_disc` ground, each unit's torsion
