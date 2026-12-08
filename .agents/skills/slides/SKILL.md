@@ -106,8 +106,10 @@ developer's own terms (translated to English). Nothing else.
    entries in `results/journal.md`, `docs/decisions.md` and
    `specs/README.md` that have no row in Coverage or no item in the
    backlog. Add them to the backlog.
-2. **Open the update.** Agree on the scope with the developer (all the
-   backlog, or a part). Create `slides/updates/YYYY-MM-DD-name.md` from
+2. **Open the update.** Start it in a fresh session (Claude Code:
+   `/clear`; Codex: a new session): an update reads many images, and every
+   model call rereads the whole context. Agree on the scope with the
+   developer (all the backlog, or a part). Create `slides/updates/YYYY-MM-DD-name.md` from
    `update-template.md` (in this folder), with today's date and a short
    kebab-case name, and copy the items taken into its Scope.
 3. **Write the story, then the plan.** The Story section first: where each
@@ -121,11 +123,16 @@ developer's own terms (translated to English). Nothing else.
    file and tell the developer. Make the figures from the sources (scripts
    kept next to the data they read, as `keep-result` asks). Render every
    touched deck to PNG (see Commands) and look at each new or revised
-   slide: overflow, broken lines, unreadable images.
+   slide: overflow, broken lines, unreadable images. Look only at those
+   slides, at the 1280 px of the render (or a contact sheet of up to four
+   slides scaled down to about 1280 px wide): each image read stays in the
+   context and is reread by every later call. Gather the developer's
+   remarks and the fixes into one pass, then render and look once.
 6. **Independent review.** A separate agent with a fresh context, never
    the one that wrote the slides (Claude Code: Agent tool,
-   `general-purpose`; Codex: a subagent if the session allows it,
-   otherwise ask the developer for a fresh session). Give it the update
+   `general-purpose`, with `model: sonnet`, which is enough to check
+   numbers, the thread and the overflow; Codex: a subagent if the session
+   allows it, otherwise ask the developer for a fresh session). Give it the update
    file, `git diff` of `slides/`, the rendered PNGs and the rules above.
    Ask it to:
    - read each touched deck from the first slide to the last and say where
