@@ -111,7 +111,10 @@ developer's own terms (translated to English). Nothing else.
    model call rereads the whole context. Agree on the scope with the
    developer (all the backlog, or a part). Create `slides/updates/YYYY-MM-DD-name.md` from
    `update-template.md` (in this folder), with today's date and a short
-   kebab-case name, and copy the items taken into its Scope.
+   kebab-case name, and copy the items taken into its Scope. Write there
+   every request and choice the developer makes in conversation, in their
+   words (translated to English), as the update goes: the reviewer knows
+   only what is written.
 3. **Write the story, then the plan.** The Story section first: where each
    deck's thread picks up, the new thread slide by slide, and the older
    slides it makes out of date. Then the Plan table (one row per slide,
@@ -132,13 +135,16 @@ developer's own terms (translated to English). Nothing else.
    the one that wrote the slides (Claude Code: Agent tool,
    `general-purpose`, with `model: sonnet`, which is enough to check
    numbers, the thread and the overflow; Codex: a subagent if the session
-   allows it, otherwise ask the developer for a fresh session). Give it the update
-   file, `git diff` of `slides/`, the rendered PNGs and the rules above.
-   Ask it to:
+   allows it, otherwise ask the developer for a fresh session). Give it the
+   update file, `git diff` of `slides/`, the rendered PNGs, the rules above,
+   and the data behind each figure (versioned files and local runs, with
+   their paths). Ask it to:
    - read each touched deck from the first slide to the last and say where
      a slide does not follow from the previous one, repeats it, or
      contradicts an older slide;
    - check every number and claim against the sources named in the plan;
+   - check that each figure shows what its slide says, from its data and
+     its script (axes, sampling, what is plotted), not only the numbers;
    - check the footers, the overflow and the one-line bullets;
    - report concrete findings only, each with the slide concerned.
    Verify each finding yourself, fix the confirmed ones, and record the

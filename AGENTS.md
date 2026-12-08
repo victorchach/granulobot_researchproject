@@ -70,6 +70,19 @@ skills in `.agents/skills/`:
   when a coherent step is done.
 - Talk to the developer in their language (French for both); everything
   written into the repo is in English.
+- **Before clearing a session** (Claude Code `/clear`, a new Codex
+  session), when the developer asks or when the agent suggests it, the
+  agent checks that nothing lives only in the conversation, then says in
+  three lines what is saved and where:
+  1. git: everything is committed, or the agent lists what is not;
+  2. open threads are written where they belong: a decision in
+     `docs/decisions.md`, a slide request in `slides/TODO.md`, an idea in
+     `specs/IDEES.md`, the project state in `docs/roadmap.md`, a personal
+     preference in the agent's own memory;
+  3. the next step is written where the next session will read it (the
+     roadmap, and the agent's memory pointer if it has one).
+  A session clears to keep the context small: every model call rereads
+  the whole context.
 
 ## Environment and commands
 
