@@ -45,23 +45,39 @@ either reframed or left out.
 
 - **1-context.** Granulobots and the paper's collective states → the PIR
   assignment → our approach (rigid NSC contacts instead of last year's
-  springs) → the first target, the active liquid state of a ring of 6 →
-  the roadmap and where each step stands.
-- **2-model.** One unit as four rigid bodies → the motor that drives it →
-  what acts between two units and with the ground (magnets, friction) →
-  one μ or one per contact type (Hugo's rim friction, on hold) → contacts
-  as rigid constraints → one time step → where every number comes from →
-  what the model leaves out.
+  springs; the liquid state, then the self-oscillating state) → target 1,
+  the active liquid state (eq. 8, eq. 7) → target 2, the self-oscillating
+  solid state (eq. 2, fig. 6), chosen on 2026-12-01 → the roadmap: 1a
+  validated, 1b in progress, step 2 for both states.
+- **2-model.** One unit as four rigid bodies → v1 the motor → a closed-loop
+  mode, eq. 2 → v2 the motor gets its armature inertia (why the paper's
+  numbers need it) → how the armature is built (and the alternatives
+  rejected) → what it changed in every mode (the stiff motor) → making
+  eq. 2 run in a ring (the sign threshold, the sign hold) → voltage,
+  current and torque limits → how spec 007 was checked → what acts between
+  two units and with the ground → one μ or one per contact type (Hugo's
+  rim friction, on hold) → contacts as rigid constraints → v1 ground
+  torsion, the spinning friction grows as 1/dt → v2 one clutch per unit →
+  one time step → where every number comes from → what the model leaves
+  out (now: the undamped pair rocking).
 - **3-architecture.** v1, one folder of scripts (October) → v2, a Python
-  package (specs 001 to 005) → v3, a ring of N units (spec 006) → what
-  happens in one run → how two developers and two coding agents work
-  together.
+  package (specs 001 to 005) → v3, a ring of N units (spec 006) → v4,
+  motor modes and 1D shafts (specs 007 and 008; Hugo's branch not merged)
+  → what happens in one run → how two developers and two coding agents
+  work together.
 - **4-results.** What we measure → the triangle of 3 and its limits (entry
   1) → a ring of 6 in the liquid state for 2 s (entry 2), and why the
   bodies turn while the centres barely move → does it last: 60 s (entry
   3), 300 s (entry 4), and why the hexagon can flatten → is it numerical
-  (entry 5) → where we stand and the question for the meeting of
-  2026-12-01.
+  (entry 5) → does the simulator ever produce disorder (entry 6) → step
+  1a, where we stood on 2026-12-01 and the meeting's answer → divider,
+  step 1b → with the armature, do the liquid results hold (entry 7) →
+  what we measure in the self-oscillating state → rings of 6, 10 and 12
+  (entry 8) → against the paper's fig. 6 → the magnet pairs move: how we
+  measure it → what drags the pairs: the ground torsion, not converged
+  (entry 9) → with the clutch, the offset converges (entry 10) → the pairs
+  now ring at 17.5 Hz → the controls → where we stand, the next steps and
+  the questions for the supervisor.
 
 ## Coverage
 
@@ -76,12 +92,12 @@ update keeps this table current.
 | Journal entry 3 | 4-results | 3. Does it last? Ring of 6, 60 s |
 | Journal entry 4 | 4-results | 4. Ring of 6, 300 s: it holds, but the shape moves; Why the hexagon can flatten |
 | Journal entry 5 | 4-results | 5. Is it numerical? Not the liquid state, nor the drift |
-| Journal entry 6 | — | (in `TODO.md`) |
-| Journal entry 7 | — | (in `TODO.md`) |
-| Journal entry 8 | — | (in `TODO.md`) |
-| Journal entry 9 | — | (in `TODO.md`) |
-| Journal entry 10 | — | (in `TODO.md`) |
+| Journal entry 6 | 4-results | 6. Does the simulator ever produce disorder? |
+| Journal entry 7 | 4-results | 7. With the armature, do the liquid results hold? |
+| Journal entry 8 | 4-results | What we measure in the self-oscillating state; 8. Self-oscillating rings of 6, 10 and 12 units; 8. Against the paper's fig. 6 |
+| Journal entry 9 | 4-results | The magnet pairs move a little: how we measure it; 9. What drags the pairs? |
+| Journal entry 10 | 4-results | 10. With the clutch, the offset converges; 10. The pairs now ring at about 17.5 Hz; Where the ringing comes from: the controls |
 | Specs 001 to 005 | 3-architecture | v2 November 2026: a Python package |
 | Spec 006 | 3-architecture | v3 Spec 006: a ring of N units |
-| Spec 007 | — | (in `TODO.md`) |
-| Spec 008 | — | (in `TODO.md`) |
+| Spec 007 | 2-model, 3-architecture | A closed-loop motor mode: eq. 2; v2 The motor gets its armature inertia; How the armature is built; What the armature changed, in every mode; Making eq. 2 run in a ring: the sign; Voltage, current and torque limits; How spec 007 was checked; v4 Specs 007 and 008 |
+| Spec 008 | 2-model, 3-architecture | v1 Ground torsion: the spinning friction grows as 1/dt; v2 Ground torsion: one clutch per unit; v4 Specs 007 and 008 |

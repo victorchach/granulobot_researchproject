@@ -26,8 +26,10 @@ The numbers and figures in these READMEs and in the journal use the
 definitions below. Some come from the simulator's JSON summary
 (`output/analysis.py`): net rotations, rotor abs/rel speed ratio, contact
 fraction of the magnet pairs, pair distances, detachment, maximum
-displacement. The others are computed from the CSV by plotting scripts that
-are not in the repo yet. They follow these definitions exactly.
+displacement. The others are computed from the CSV by plotting scripts,
+which are kept in each folder's `analysis/` since journal entry 7 (the
+scripts of entries 1 to 6 were not kept). They follow these definitions
+exactly.
 
 Notation: P_i(t) = (`<X>_x_m`, `<X>_y_m`) is the centre of unit i (the
 centre of its shell), units in ring order A, B, C, ... A sample is one CSV

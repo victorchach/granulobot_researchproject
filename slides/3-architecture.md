@@ -107,33 +107,45 @@ tests/  scripts/  configs/  results/  runs/ (ignored)
 
 ---
 
-<!-- _footer: "Added 2026-11-24, revised 2026-11-25 · code of v3" -->
+<!-- _footer: "Added 2026-12-08 · specs 007 and 008, merged 2026-12-02 and 2026-12-05 · docs/decisions.md (2026-12-04)" -->
+
+## <span class="tag">v4</span> Specs 007 and 008: motor modes and 1D shafts
+
+- `model/motor.py`: one command-voltage function per mode, `open_loop_voltage`, `speed_voltage` and `oscillator_voltage` (eq. 2, with `update_sign`); `apply_motor` only dispatches.
+- `model/unit.py`: `add_armature`, the motor armature as a 1D shaft geared to the rotor and the shell; `add_ground_torsion`, one ground clutch per unit. Both are Chrono 1D shafts, solved with the contacts.
+- Outputs: θ<sub>i</sub> and the bias sign in the CSV; in oscillator mode, an oscillation summary in the JSON (frequency, amplitude, S<sub>max</sub>, antiphase). `--mode oscillator`, `--gain`, `--alpha`; `configs/ring6_oscillating.json`.
+- Hugo's branch (a rectangular start, an external pulse: his specs 008 and 009) stays on GitHub as a reference, **not merged**: it starts before spec 007 and serves neither step 1b nor the ground fix. Hugo agreed.
+
+---
+
+<!-- _footer: "Added 2026-11-24, revised 2026-12-08 · code of v4" -->
 
 ## What happens in one run
 
 ```
-make sim NAME=ring6 ARGS="--params configs/ring6_alternating.json"
+make sim NAME=ring6_osc ARGS="--params configs/ring6_oscillating.json --dt 1e-4"
   │
   ├─ Parameters.check()                         are the values consistent?
   ├─ create_system(p)                           simulation/world.py
   │    ├─ NSC system, solver, ground
   │    ├─ ring_positions(n, side)               simulation/layout.py
-  │    ├─ create_unit(...) for each unit        model/unit.py
+  │    ├─ create_unit(...): bodies, armature    model/unit.py
+  │    ├─ add_ground_torsion(...) per unit      model/unit.py
   │    └─ CircularContacts callback             model/contacts.py
   ├─ time loop, dt = 1e-5 s by default          simulation/loop.py
-  │    ├─ apply_motor(...)                      model/motor.py
+  │    ├─ apply_motor(...): voltage of the mode model/motor.py
   │    ├─ apply_magnetism(...)                  model/magnets.py
   │    ├─ DoStepDynamics(dt)                    PyChrono
   │    └─ measure(...) at 200 Hz                simulation/recording.py
   ├─ analyze(rows)                              output/analysis.py
-  └─ runs/ring6.csv, .json, .gif                output/animation.py
+  └─ runs/ring6_osc.csv, .json, .gif            output/animation.py
 ```
 
-<div class="note">docs/architecture.md has the full call flow. The drift and shape measures (Results deck) are computed outside the package for now, by scratch plotting scripts.</div>
+<div class="note">docs/architecture.md has the full call flow. The drift, shape and offset measures (Results deck) are computed outside the package, by plotting scripts, kept in results/*/analysis/ since journal entry 7.</div>
 
 ---
 
-<!-- _footer: "Added 2026-11-24" -->
+<!-- _footer: "Added 2026-11-24, revised 2026-12-08 · AGENTS.md · slides/README.md" -->
 
 ## How we work: two developers, two coding agents
 
@@ -156,7 +168,7 @@ make sim NAME=ring6 ARGS="--params configs/ring6_alternating.json"
 | `feature` | code changes, spec to merge |
 | `run-sim` | running and analysing a scenario |
 | `keep-result` | moving a run to `results/` and the journal |
-| `slides` | updating these decks |
+| `slides` | these decks: backlog, planned updates |
 | `sync` | pulling the teammate's work |
 | `humanizer` | prose for people |
 

@@ -43,7 +43,7 @@ Supervisors: Baudouin Saintyves (Inria / INSA, CITI lab), Olivier Simonin
 
 ---
 
-<!-- _footer: "Added 2026-11-24, revised 2026-11-25" -->
+<!-- _footer: "Added 2026-11-24, revised 2026-12-08" -->
 
 ## Our approach
 
@@ -59,8 +59,8 @@ Supervisors: Baudouin Saintyves (Inria / INSA, CITI lab), Olivier Simonin
 <div>
 
 ### Focus
-- First the aggregate's **collective states**, starting with the **active liquid state** of a ring of 6 units.
-- Then convergence to that state from any start.
+- First the aggregate's **collective states**: the **active liquid state** of a ring of 6 units, then the **self-oscillating solid state**.
+- Then convergence to these states from any start.
 - Later, **calibrate** against the real robots.
 - Why: the paper builds its **locomotion gaits** on these states (Fig. 7), which is where the assignment leads.
 
@@ -69,9 +69,9 @@ Supervisors: Baudouin Saintyves (Inria / INSA, CITI lab), Olivier Simonin
 
 ---
 
-<!-- _footer: "Added 2026-11-24" -->
+<!-- _footer: "Added 2026-11-24, revised 2026-12-08" -->
 
-## Target: the active liquid state
+## Target 1: the active liquid state
 
 <div class="cols-wide-left">
 <div>
@@ -93,16 +93,39 @@ Supervisors: Baudouin Saintyves (Inria / INSA, CITI lab), Olivier Simonin
 
 ---
 
-<!-- _footer: "Added 2026-11-24, revised 2026-11-25 · docs/roadmap.md, results/journal.md" -->
+<!-- _footer: "Added 2026-12-08 · Saintyves, Spenko, Jaeger, Science Robotics 9, eadh4130 (2024), Fig. 6 · docs/roadmap.md, step 1b" -->
+
+## Target 2: the self-oscillating solid state
+
+<div class="cols-wide-left">
+<div>
+
+![w:430](img/paper_fig6_self_oscillating.png)
+
+</div>
+<div>
+
+- Closed loop (eq. 2): each unit senses its rotor angle θ and speed θ̇; a **spring G** pulls the rotor back, a **bias |u| > u\*** drives it along its motion.
+- Each rotor **oscillates around its rest angle** on a limit cycle (A).
+- In a ring, **neighbours oscillate in antiphase** (B), every unit keeps the same cycle (C), and the contour stays still.
+- Chosen at the meeting of 2026-12-01 as the next state to synchronise, before random starts.
+
+</div>
+</div>
+
+<div class="note">Saintyves et al. (2024), Fig. 6 A–C. G = 1.0 N·m/rad; (A) one isolated unit; (B, C) a ring of N = 10 units, |u| = 2 V, α = −0.9.</div>
+
+---
+
+<!-- _footer: "Added 2026-11-24, revised 2026-12-08 · docs/roadmap.md, results/journal.md" -->
 
 ## Roadmap
 
 | Step | Goal | Status |
 | --- | --- | --- |
-| **1** | Ring of 6 units, alternating biases (eq. 8): keep the liquid state for 2 to 5 min | <span class="tag">done?</span> holds 5 min, same rotation at dt = 10⁻⁵ s; a slow drift we propose to neglect |
-| **2** | Reach the liquid state from random starts (eq. 7), choose a metric | <span class="tag grey">next</span> |
+| **1a** | Ring of 6, alternating biases (eq. 8): keep the liquid state for 2 to 5 min | <span class="tag">validated</span> holds 5 min; slow drift neglected (meeting of 2026-12-01) |
+| **1b** | Rings of N units, eq. 2: keep the self-oscillating state from a synchronised start | <span class="tag blue">in progress</span> holds 20 s for N = 6, 10, 12; close to fig. 6 at 2 V |
+| **2** | Reach each state from random starts (eq. 7 for the liquid, eq. 2 for the solid), choose a metric | <span class="tag grey">next</span> |
 | **3** | Compare with the real robots, calibrate magnets, friction, motor | <span class="tag grey">later</span> |
 
 - Cross-cutting: two friction regimes (magnetic contacts roll, steric contacts slip), the paper's dimensions, computing time.
-
-<div class="note">Step 1 is "done" pending the supervisor's approval (see the Results deck).</div>
