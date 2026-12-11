@@ -46,6 +46,18 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
   rotor-shell angle, 1000 times the rotor's own inertia. `armature_inertia =
   0` removes it.
 
+## Suspended vertical ring
+
+The six-unit vertical scenario follows the loading in Fig. 4B of
+Saintyves et al. (2024). Both orientations use XY in the physics, CSV and
+GIF. In the suspended geometry positive Y is up, and Chrono applies its
+built-in acceleration (0, -9.81, 0) m/s² to the dynamic bodies. The ground
+and its torsion clutch are absent. The guide pins the top shell D at its
+centre while allowing rotation about Z. D retains its internal joints and
+its motor is powered. The other five units have the usual planar guides.
+All units participate in magnetic and contact interactions and the
+supplied scenario uses alternating ±1.7 V as requested by Hugo.
+
 ## Contacts
 
 - Side contacts between parallel cylinders use an analytic circular geometry

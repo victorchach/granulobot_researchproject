@@ -132,6 +132,12 @@ The 6-unit ring with alternating biases (roadmap step 1, paper eq. 8):
 about 4 min of computing per simulated second at `dt = 1e-5 s`, about 30 s
 at `dt = 1e-4 s`.
 
+The suspended six-unit ring (spec 010):
+`make sim NAME=ring6_vertical ARGS="--params configs/ring6_vertical.json"`.
+`--vertical` also selects this geometry. The top unit D has a pinned centre
+and can rotate. Gravity points down along negative Y and there is no
+ground contact. The config runs for 2 s with alternating ±1.7 V on all units.
+
 The 6-unit ring in the self-oscillating state (roadmap step 1b, paper eq. 2,
 spec 007):
 `make sim NAME=ring6_osc ARGS="--params configs/ring6_oscillating.json --dt 1e-4"`.
@@ -202,8 +208,8 @@ the known limitations.
 
 ## Conventions
 
-- SI units everywhere. z points up; unit axes are vertical (top view, flat on
-  the support); units are named A, B, C, ...
+- SI units everywhere. Z is the unit axis. It points up in the horizontal
+  setup, while Y points up in the suspended ring. Units are named A, B, C, ...
 - Every parameter default records its origin: measured, from the paper, or an
   estimate. Never change a physical default without a source, and record the
   change in `docs/decisions.md`.

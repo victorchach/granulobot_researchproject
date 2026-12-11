@@ -18,7 +18,8 @@ def create_system(p):
     solver.SetMaxIterations(p.solver_iterations)
     solver.SetTolerance(p.solver_tolerance)
     sys.SetMaxPenetrationRecoverySpeed(p.contact_recovery_speed)
-    sys.SetGravitationalAcceleration(chrono.ChVector3d(0, 0, -p.gravity))
+    gravity = (0, -p.gravity, 0) if p.vertical else (0, 0, -p.gravity)
+    sys.SetGravitationalAcceleration(chrono.ChVector3d(*gravity))
     chrono.ChCollisionModel.SetDefaultSuggestedEnvelope(p.collision_envelope)
     chrono.ChCollisionModel.SetDefaultSuggestedMargin(p.collision_margin)
     mat = chrono.ChContactMaterialNSC()
@@ -31,7 +32,7 @@ def create_system(p):
     frame.SetFixed(True)
     sys.AddBody(frame)
     ground = None
-    if p.ground_enabled:
+    if p.has_ground:
         mat_ground = chrono.ChContactMaterialNSC()
         mat_ground.SetFriction(p.mu_ground)
         mat_ground.SetRestitution(p.restitution)
@@ -44,7 +45,7 @@ def create_system(p):
         if p.ground_model == 'equivalent_disc':
             ground.GetCollisionModel().SetFamilyMask(0)  # Support added by the callback.
         sys.AddBody(ground)
-    positions = ring_positions(p.n_units, 2 * p.R + p.initial_gap)
+    positions = ring_positions(p.n_units, 2 * p.R + p.initial_gap, vertical=p.vertical)
     units = [create_unit(sys, p, mat, frame, i, positions) for i in range(len(positions))]
     links = []
     if p.ground_torsion:

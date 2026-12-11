@@ -22,3 +22,4 @@ Status values: `draft` (waiting for approval), `approved` (being implemented),
 | 006 | n-unit-ring | merged | Any number of units on a regular ring (N = 2..26); 6-unit alternating-bias config (eq. 8) |
 | 007 | self-oscillation | merged | Eq. 2 controller (`--mode oscillator`), one voltage function per motor mode, motor armature inertia in every mode (roadmap step 1b) |
 | 008 | ground-torsion | merged | Ground torsion as an exact Coulomb limit (1D clutch, N = M g) instead of NSC spinning friction, which grows as 1/dt (journal entry 9) |
+| 010 | vertical-ring | review | Suspend a six-unit ring from a pin at the centre of its upper unit and apply gravity in the plane |

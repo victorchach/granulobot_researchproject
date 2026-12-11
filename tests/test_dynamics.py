@@ -278,12 +278,39 @@ class GroundTorsion(unittest.TestCase):
             self.assertIsNone(units[0].ground_clutch)
 
 
+class VerticalRing(unittest.TestCase):
+    def test_suspension_and_gravity(self):
+        p = Parameters(n_units=6, vertical=True, initial_gap=0.05, dt=1e-4,
+                       target_voltages=(1.7,) * 6)
+        p.check()
+        sys, units, refs = create_system(p)
+        held = units[p.held_unit_index]
+        self.assertIsNone(refs[1])
+        self.assertTrue(all(u.ground_clutch is None for u in units))
+        self.assertGreater(held.body.GetPos().y,
+                           max(u.body.GetPos().y for u in units if u is not held))
+        pivot = held.body.GetPos()
+        initial_position = (pivot.x, pivot.y, pivot.z)
+        apply_motor(held, p.held_unit_index, 1, p)
+        self.assertAlmostEqual(held.voltage, 1.7)
+        self.assertGreater(held.motor_torque, 0)
+        # No magnetic forces are accumulated and the initial gaps prevent contacts.
+        sys.DoStepDynamics(p.dt)
+        self.assertEqual(sys.GetNumContacts(), 0)
+        self.assertAlmostEqual(units[0].body.GetPosDt().y, -p.gravity * p.dt, places=8)
+        pivot = held.body.GetPos()
+        for actual, expected in zip((pivot.x, pivot.y, pivot.z), initial_position):
+            self.assertAlmostEqual(actual, expected, places=10)
+        self.assertGreater(abs(omega(held.body)), 1e-6)
+        self.assertGreater(abs(omega(held.active) - omega(held.body)), 1e-6)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--animation", action="store_true", help="make the final animation after the tests")
     args = parser.parse_args()
     suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(case)
-                               for case in (Dynamics, Armature, GroundTorsion))
+                               for case in (Dynamics, Armature, GroundTorsion, VerticalRing))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():
         raise SystemExit(1)

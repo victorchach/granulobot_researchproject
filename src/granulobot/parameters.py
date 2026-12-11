@@ -51,6 +51,7 @@ class Parameters:
     collision_margin: float = 1e-5
     # Real ground: gravity + normal reaction + Coulomb computed by Chrono.
     ground_enabled: bool = True
+    vertical: bool = False                       # suspended six-unit ring in XY
     ground_model: str = 'equivalent_disc'        # central NSC contact + torsion resistance
     ground_friction_radius_factor: float = 2/3    # uniform-pressure disc: R_eff=2R/3
     gravity: float = 9.81
@@ -156,9 +157,18 @@ class Parameters:
         return self.moment_factor * self.remanence * volume / (4 * math.pi * 1e-7)
 
     @property
+    def has_ground(self):
+        return self.ground_enabled and not self.vertical
+
+    @property
+    def held_unit_index(self):
+        """D is the upper vertex in the suspended hexagon."""
+        return 3 if self.vertical else None
+
+    @property
     def ground_torsion(self):
         """True when the ground torsion is the clutch of spec 008 (equivalent-disc support)."""
-        return self.ground_enabled and self.ground_model == 'equivalent_disc'
+        return self.has_ground and self.ground_model == 'equivalent_disc'
 
     @property
     def ground_torsion_limit(self):
@@ -168,6 +178,8 @@ class Parameters:
     def check(self):
         if not isinstance(self.n_units, int) or not 2 <= self.n_units <= MAX_UNITS:
             raise ValueError(f"n_units must be an integer from 2 to {MAX_UNITS}")
+        if self.vertical and self.n_units != 6:
+            raise ValueError("The vertical ring requires six units")
         if self.solver not in ('PSOR', 'APGD'):
             raise ValueError('solver: PSOR or APGD')
         if self.ground_model not in ('equivalent_disc', 'bullet'):
@@ -188,7 +200,7 @@ class Parameters:
                      "max_voltage", "max_current", "max_torque", "ground_width"):
             if not math.isfinite(getattr(self, name)) or getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive and finite")
-        if self.ground_enabled and self.n_units >= 3 and (
+        if self.has_ground and self.n_units >= 3 and (
                 ring_radius(self.n_units, 2 * self.R + self.initial_gap) + self.R
                 > self.ground_width / 2):
             raise ValueError("The ring does not fit on the ground: increase ground_width")

@@ -129,6 +129,13 @@ class RingLayout(unittest.TestCase):
                 self.assertAlmostEqual(a, b, delta=1e-15)
         self.assertEqual(ring_positions(2, s), ((-s / 2, 0), (s / 2, 0)))
 
+    def test_vertical_hexagon(self):
+        positions = ring_positions(6, self.side, vertical=True)
+        held = Parameters(n_units=6, vertical=True).held_unit_index
+        self.assertEqual(max(range(6), key=lambda i: positions[i][1]), held)
+        for i, j in coupled_pairs(6):
+            self.assertAlmostEqual(math.dist(positions[i], positions[j]), self.side)
+
     def test_hexagon_is_regular_and_centred(self):
         s, pos = self.side, ring_positions(6, self.side)
         self.assertEqual(len(pos), 6)

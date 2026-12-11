@@ -14,7 +14,7 @@ def ring_radius(n, side):
     return side / (2 * math.sin(math.pi / n))
 
 
-def ring_positions(n, side):
+def ring_positions(n, side, vertical=False):
     """Unit centres (x, y), counterclockwise from A; neighbours are `side` apart.
 
     For n = 3 this is the original triangle: A bottom left, B bottom right,
@@ -23,7 +23,8 @@ def ring_positions(n, side):
     if n == 2:
         return ((-side / 2, 0), (side / 2, 0))
     r = ring_radius(n, side)
-    angles = (-math.pi / 2 - math.pi / n + 2 * math.pi * i / n for i in range(n))
+    start = -math.pi / 2 if vertical else -math.pi / 2 - math.pi / n
+    angles = (start + 2 * math.pi * i / n for i in range(n))
     return tuple((r * math.cos(a), r * math.sin(a)) for a in angles)
 
 

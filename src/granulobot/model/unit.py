@@ -139,6 +139,7 @@ def add_ground_torsion(sys, unit, p, ground_shaft):
 
 def create_unit(sys, p, mat, frame, i, positions):
     """Create unit i at positions[i] and add it to the system; body order unchanged."""
+    held = i == p.held_unit_index
     x, y = positions[i]
     pivot = chrono.ChVector3d(x, y, p.H / 2 + p.collision_envelope)
     rho = p.body_mass / (math.pi * p.R**2 * p.H)
@@ -164,7 +165,8 @@ def create_unit(sys, p, mat, frame, i, positions):
     sys.AddBody(body)
     guide = chrono.ChLinkMateGeneric()
     # With a ground: Z free, so the ground carries the weight, not the guide.
-    guide.SetConstrainedCoords(False, False, not p.ground_enabled, True, True, False)
+    # The suspension also blocks XY motion at the held shell's centre.
+    guide.SetConstrainedCoords(held, held, not p.has_ground, True, True, False)
     guide.Initialize(body, frame, chrono.ChFramed(pivot))
     sys.AddLink(guide)
     rotors = []

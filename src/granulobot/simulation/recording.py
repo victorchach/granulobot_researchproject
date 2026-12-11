@@ -50,7 +50,8 @@ def assumptions(p):
             "second_free_wheel": p.outer_free_wheel,
             "estimated_rim_thickness_m": p.wheel_thickness,
             "motorised_wheel_at_bottom_assumed": p.motorised_wheel_at_bottom,
-            "view": "Motorised part only; vertical axes, tipping blocked",
+            "view": ("Face-on suspended ring; Y points up; tipping blocked" if p.vertical
+                     else "Motorised part only; vertical axes, tipping blocked"),
         },
         "prototype": "The total mass and the motor parameters from the paper are not yet measured on this prototype",
         "projection_plane": "Centres of mass and side contacts in a common plane; XY forces and Z torques kept, tipping moments dropped; shape heights kept for the Bullet ground",
@@ -65,6 +66,10 @@ def assumptions(p):
                           f"sgn(theta_dot) with memory (sign_threshold = {p.sign_threshold:g} rad/s)"}
            if p.motor_mode == "oscillator" else {}),
         "ideal_link": p.ideal_link,
+        **({"suspension": {"held_unit": chr(ord("A") + p.held_unit_index),
+                           "constraint": "Shell centre pinned; rotation about Z is free",
+                           "gravity_m_s2": [0, -p.gravity, 0], "ground": False}}
+           if p.vertical else {}),
         "validation": "Compare several dt and calibrate the forces before any quantitative comparison",
         "sources": ["references/scirobotics.adh4130.txt, prototype and fig. 8",
                     "https://api.projectchrono.org/motors.html",

@@ -68,7 +68,8 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
    │   create_system(p)                               [simulation/world.py]
    │     ├─ ChSystemNSC(), solver PSOR or APGD             [PyChrono]
    │     ├─ fixed reference body (ChBody), the guides' anchor
-   │     ├─ the ground, if ground_enabled: ChBodyEasyBox        [PyChrono]
+   │     ├─ optional ground: ChBodyEasyBox                       [PyChrono]
+   │     ├─ vertical ring: gravity along -Y, no ground, pin at D [PyChrono]
    │     ├─ positions: ring_positions(n_units, side)   [simulation/layout.py]
    │     │    2 units face to face, or a ring of N on a regular polygon
    │     ├─ per unit: create_unit(...)                       [model/unit.py]

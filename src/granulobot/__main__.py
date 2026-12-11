@@ -62,6 +62,8 @@ def main():
     parser.add_argument("--no-motors", action="store_true")
     parser.add_argument("--no-magnetism", action="store_true")
     parser.add_argument("--no-ground", action="store_true")
+    parser.add_argument("--vertical", action="store_true",
+                        help="suspend a six-unit ring from the centre of its top unit")
     parser.add_argument("--no-gif", action="store_true")
     parser.add_argument("--replay", type=Path, help="rebuild the GIF of a CSV without rerunning the dynamics")
     parser.add_argument("--output", type=Path, help="output path without extension (default: runs/sim)")
@@ -84,6 +86,7 @@ def main():
     if args.units is not None:
         p.n_units = args.units
     p.ideal_link = p.ideal_link or args.ideal_link
+    p.vertical = p.vertical or args.vertical
     for option, attribute in ((args.duration, "duration"), (args.dt, "dt"), (args.mode, "motor_mode"),
                               (args.voltages, "target_voltages"), (args.speeds, "target_speeds"),
                               (args.gain, "feedback_gain"), (args.alpha, "damping_parameter")):
