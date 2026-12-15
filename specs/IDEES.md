@@ -12,8 +12,8 @@ is not lost when the idea leaves this list.
 - Differentiated rim friction from Hugo's branch `origin/granulobot-research`
   (`frottement_jantes` in `granulobot_physics.py`): low steric friction
   (0.05), high friction (1.0) when facing magnets are engaged, blended by an
-  engagement weight. Exploratory values, no source yet. Planned as spec 010,
-  after 006; compare against his `reference_alternee` run. On hold since
+  engagement weight. Exploratory values, no source yet. Was pencilled in
+  as spec 010, a number Hugo's vertical ring has since taken; compare against his `reference_alternee` run. On hold since
   2026-11-24: why, when to bring it back and how to test it are in
   `docs/decisions.md` ("Hugo's rim friction model on hold").
 - More than 26 units (spec 006 caps N at 26). The cap only comes from the
@@ -76,6 +76,66 @@ is not lost when the idea leaves this list.
     measure the decay), or ask the supervisor whether the real pairs
     vibrate. Picking a damping value until the GIF looks smooth would be
     tuning, not modelling.
+  - **Lead: gearbox backlash (2026-12-11).** Another student of the
+    supervisor suggested that the play in the real gearboxes absorbs the
+    vibration. What the kept 10 kHz run (`osc6_fast_extract.csv`) says
+    about it:
+    - In the mode, the shell and the active rotor rock together (4.5 mrad
+      rms each at 17.5 Hz). Their relative angle, the one the gearbox sees,
+      moves only 0.39 mrad rms (0.02°).
+    - They move as one block because the armature, seen through the
+      379:1 gearbox, weighs β²·J_m = 0.0144 kg·m² on that relative angle.
+      J_m = 1e-7 kg·m² is an estimate still to confirm (spec 007).
+    - Holding them together takes an oscillating gearbox torque of about
+      0.064 N·m rms, on top of a motor torque of about 0.29 N·m in mean
+      absolute value. The motor torque changes sign only at the reversals
+      (1.67 per second, as many as the reversals).
+    - So, with backlash, the gearbox would mostly stay pressed on one flank
+      during the ringing and would cross its play at each reversal, which is
+      when the ground torque kicks the pairs. Backlash would mainly change
+      how the mode is excited, and it would let the rotor move on its own
+      inside the play. Whether it damps the ringing depends on the impacts
+      at the ends of the play; it is not a damper by itself.
+    - To know: the gearmotor reference and its measured play at the output,
+      and whether the real pairs vibrate (high-speed video).
+  - **More findings (2026-12-15, same kept runs, no new simulation).**
+    - The pair contact unloads. Around one reversal in the 10 kHz run, the
+      contact force on rotor A's magnet drops from 8.7 N to 0 N several times
+      (+25, +30, +40 and +80 ms after the reversal). The ringing is closer to
+      a rattle of the pair than to a small linear oscillation. Entry 2 had
+      already seen magnets in contact only 25 % of the time at dt = 1e-5 s.
+    - The excitation is small and the mode is soft. The ground torsion limit
+      is μ M g 2R/3 ≈ 2.2e-3 N·m, about 1 % of the mean motor torque, yet its
+      flip moves the pair by about 0.5°.
+    - The current cap (0.4 A, an estimate) is not the cause: it acts in the
+      first 40 ms after a reversal only (6 % of the time overall). The
+      voltage sits at the 6 V limit 65 % of the time, so the passive
+      back-EMF damping η0 ≈ 0.23 N·m·s/rad acts in full on the rotor-shell
+      angle. It cannot damp the mode because that angle barely moves in it.
+    - Where a loss must act. The mode is the units rocking against their
+      neighbours; the spring is the pair, the mass the unit's rotation. A
+      loss on the shells' rotation in the lab, strong enough to damp the
+      mode, would also brake the limit cycle (see the result README). A loss
+      on the relative motion at the contacts (pair offset, micro-slip, the
+      gear play) would not, since the cycle rolls the shells on each other.
+    - Differences with the real unit on that path (paper, Materials and
+      Methods): the magnets turn freely on their own shaft with ball
+      bearings, while the model fixes them to their rotors; the N20 gearbox
+      (379:1) has play and dry friction with static > kinetic (main text),
+      while the model has a rigid ratio and a tanh-smoothed friction; the
+      paper models a unit as first order, without inertia (eq. 1).
+    - Not measurable from the paper's movies: they are 24 fps, below twice
+      17.5 Hz. Each real unit has a 6-axis IMU: in the model the shell
+      rate rings at about 0.5 rad/s rms (≈ 29 °/s) at 17.5 Hz, which a gyro
+      logged at 100 Hz or more would see.
+    - It does not depend much on the voltage (runs `runs/loss/osc6_1V`,
+      `osc6_2V`, 4 s, dt = 1e-4 s, local only so far): 3.3 / 3.2 / 4.7 mrad
+      and a shell rate of 22 / 21 / 33 °/s rms at 12–25 Hz for 1 / 2 /
+      3.25 V. The pair force is below 0.5 N 28 to 35 % of the time at every
+      voltage. Any self-oscillating ring with reversals should show it, so a
+      measurement at the paper's 1 or 2 V is enough.
+    - The model has no contact damping parameter. `rolling_resistance`
+      requires `spinning_resistance`, which has the 1/dt artefact of entry 9.
   - **Next.** Planned for the session after the slides of the week
     (decided 2026-12-05): find the real loss that damps this mode.
 

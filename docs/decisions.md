@@ -2,6 +2,29 @@
 
 Newest first. Each entry gives the decision and the reason for it.
 
+## 2026-12-11: Hugo and Victor work on separate tracks (supervisor meeting)
+
+- **What.** From the 2026-12-11 meeting on, the two developers work in
+  parallel on different questions:
+  - Hugo: the suspended vertical ring, where gravity drives the
+    deformation (paper Fig. 4B). Spec 010, branch
+    `feature/010-vertical-ring`, not merged into `main` yet.
+  - Victor: first the loss that damps the 17.5 Hz magnet pair vibration of
+    the self-oscillating ring (`specs/IDEES.md`, step 1b), then step 2, the
+    transient regime towards the synchronised state, in the horizontal
+    plane (gravity normal to the plane, as now).
+- **Why.** The two questions touch different parts of the model (gravity in
+  the plane and a pinned unit for Hugo, internal losses for Victor), so
+  they can move forward without waiting for each other.
+- **A lead on the loss.** Another student of the supervisor suggested that
+  the play (backlash) in the real gearboxes could absorb the vibration. The
+  model has no backlash: the gearbox is a rigid ratio (a planetary
+  constraint with the armature inertia). Nothing is decided yet; the
+  analysis is in `specs/IDEES.md`, step 1b.
+- **Spec numbers.** Hugo's spec 010 takes the number that `IDEES.md` had
+  pencilled in for the rim friction (on hold). The rim friction gets the
+  next free number if it comes back.
+
 ## 2026-12-08: keep agent sessions small, and check before clearing one
 
 - **Why.** On 2026-12-08 Victor's usage limits dropped fast (51 % of the

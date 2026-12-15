@@ -51,6 +51,11 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
   amplitude is about 15 % lower. The cycle is partly bounded by the
   electrical limits: the 6 V supply of the real robots (as in the paper)
   and the estimated 0.4 A current cap.
+- Open (2026-12-11): the magnet pairs ring at 17.5 Hz after each reversal
+  (journal entry 10). Victor looks for the real loss that damps it
+  (`specs/IDEES.md`), then moves to step 2. Hugo works in parallel on the
+  suspended vertical ring (spec 010, paper Fig. 4B). See `decisions.md`,
+  2026-12-11.
 
 ## Step 2: from a transient regime to the synchronized state
 
