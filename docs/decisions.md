@@ -2,6 +2,20 @@
 
 Newest first. Each entry gives the decision and the reason for it.
 
+## 2026-12-15: start step 2 with the liquid state while the real measurement is pending
+
+- **What (Victor's choice).** Victor starts roadmap step 2 (transient start
+  towards the synchronised state) with the liquid state (eq. 7), beginning
+  with its convergence. The self-oscillating state, and the fix of its
+  17.5 Hz pair vibration, wait for the measurement asked of the
+  supervisor's student.
+- **Why.** The liquid state has no reversals, so the pair vibration does not
+  appear in it (journal entry 10): its convergence can be studied now. For
+  the self-oscillating state, the model change (none, free-spinning
+  magnets, or gear play) depends on whether the real pairs vibrate.
+- **Pending.** The measurement protocol and what was asked are in
+  `specs/IDEES.md`, step 1b.
+
 ## 2026-12-11: Hugo and Victor work on separate tracks (supervisor meeting)
 
 - **What.** From the 2026-12-11 meeting on, the two developers work in

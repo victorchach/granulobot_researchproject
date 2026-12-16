@@ -98,6 +98,12 @@ is not lost when the idea leaves this list.
       at the ends of the play; it is not a damper by itself.
     - To know: the gearmotor reference and its measured play at the output,
       and whether the real pairs vibrate (high-speed video).
+    - A second source of play (Victor, 2026-12-15): on the real robots the
+      active rotors work loose on the motor shaft and are tightened again
+      between experiments. The paper only says that the rotor is held on
+      the shaft by two screws that adjust its parallelism. A loose rotor
+      adds play between the rotor and the shell, like gear backlash, and may
+      be larger and vary from run to run.
   - **More findings (2026-12-15, same kept runs, no new simulation).**
     - The pair contact unloads. Around one reversal in the 10 kHz run, the
       contact force on rotor A's magnet drops from 8.7 N to 0 N several times
@@ -136,8 +142,34 @@ is not lost when the idea leaves this list.
       measurement at the paper's 1 or 2 V is enough.
     - The model has no contact damping parameter. `rolling_resistance`
       requires `spinning_resistance`, which has the 1/dt artefact of entry 9.
-  - **Next.** Planned for the session after the slides of the week
-    (decided 2026-12-05): find the real loss that damps this mode.
+  - **Measurement asked (2026-12-15).** Victor asked the supervisor's
+    student (also named Hugo) for the following; he expects to send it by
+    the end of that week. Victor offered to come to Inria to run it with
+    him.
+    1. An even ring (6 or 10 units) flat on the table, self-oscillating with
+       the fig. 6 settings: |u| = 2 V (or 1 V), G = 1 N·m/rad, α = −0.9,
+       synchronised start with alternating signs; at least 10 s of steady
+       state.
+    2. On one or two neighbouring units: the gyro about the unit's axis at
+       100 Hz or more (range at least ±500 °/s), with the encoder θ and the
+       commanded voltage on the same clock.
+    3. The same in the liquid state (open loop, alternating ±|u|, G = α = 0)
+       as a control: the model predicts no vibration there.
+    4. The exact N20 reference, and the gear play at the output: motor off,
+       shell held, active rotor turned by hand between the two points where
+       the teeth catch; angle from photos or millimetres at the magnet. On a
+       freshly tightened rotor, plus, if easy, the play of a loosening rotor
+       and how often rotors need tightening.
+    - What to compare: the model shows a ripple of about 20 to 30 °/s rms
+      near 17 Hz on the shell rate after each reversal
+      (`runs/loss/vibration_vs_voltage.png`, local). The simulation will be
+      rerun with the exact settings used.
+    - Then decide: no vibration on the real ring means a loss is missing;
+      try free-spinning magnets first (documented in the paper, no new
+      parameter), gear play second (needs the measured play). A real
+      vibration means nothing to fix.
+  - **Next.** Wait for the measurement (decided 2026-12-15); meanwhile
+    roadmap step 2 starts with the liquid state.
 
 ## Running many configurations
 

@@ -56,6 +56,10 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
   (`specs/IDEES.md`), then moves to step 2. Hugo works in parallel on the
   suspended vertical ring (spec 010, paper Fig. 4B). See `decisions.md`,
   2026-12-11.
+- 2026-12-15: a measurement on the real robots was asked of the
+  supervisor's student (`specs/IDEES.md`, step 1b, "Measurement asked").
+  Results expected by the end of the week of 2026-12-15; Victor may go to
+  Inria to help run it. Step 2 starts meanwhile.
 
 ## Step 2: from a transient regime to the synchronized state
 
@@ -66,6 +70,17 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
   (paper Fig. 6B).
 - The synchronization metric is still to be chosen (candidate: <S_max> from
   the FFT of θ_i(t), as in the paper).
+- Plan (2026-12-15, Victor): start with the liquid state, which has no
+  reversals and so no 17.5 Hz pair vibration; the self-oscillating state
+  follows once the real measurement of that vibration has settled the
+  step 1b loss question (`decisions.md`, 2026-12-15).
+  - What exists: eq. 7 is `--mode oscillator` with G = α = 0
+    (`docs/model.md`); each unit's starting sign is the sign of its entry
+    in `--voltages`. So starts with non-alternating signs (all the same,
+    random patterns) need no code change.
+  - What does not exist yet: random initial rotor angles, speeds or
+    positions. They need a spec (`feature` workflow). A metric and the
+    criterion for "converged" are also to choose.
 
 ## Step 3: match reality
 
