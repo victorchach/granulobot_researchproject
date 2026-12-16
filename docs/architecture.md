@@ -57,7 +57,8 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
  ═══ main() ═══════════════════════════════════════════════  [__main__.py]
    PARAMETERS = Parameters()  all defaults                 [parameters.py]
    parse the CLI options (argparse)
-   p = PARAMETERS, then --params JSON, then the flags override it
+   p = PARAMETERS, then each --params JSON in order (Parameters.update_from_files),
+   then the flags override it
    │
    ▼
  ═══ simulate(p, output) ═══════════════════════════  [simulation/loop.py]

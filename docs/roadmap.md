@@ -52,7 +52,8 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
   electrical limits: the 6 V supply of the real robots (as in the paper)
   and the estimated 0.4 A current cap.
 - Open (2026-12-11): the magnet pairs ring at 17.5 Hz after each reversal
-  (journal entry 10). Victor looks for the real loss that damps it
+  (journal entry 10, prototype dimensions; about 20 Hz and half as large
+  with the paper's unit, spec 009). Victor looks for the real loss that damps it
   (`specs/IDEES.md`), then moves to step 2. Hugo works in parallel on the
   suspended vertical ring (spec 010, paper Fig. 4B). See `decisions.md`,
   2026-12-11.
@@ -94,6 +95,6 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
   force) rolls without slipping. A steric contact (shells touching without
   a coupled magnet) slips once the Coulomb limit is exceeded, which is what
   happens when locomotion gets blocked.
-- Switch from the prototype dimensions to the paper's (r = 24 mm). This is
-  deferred: the code is not to change yet.
+- The paper's dimensions (r = 24 mm) are the defaults since spec 009
+  (2026-12-16); the earlier prototype is `configs/prototype_hugo.json`.
 - Computation time will be addressed once the physics works.

@@ -115,7 +115,9 @@ Useful simulator flags: `--units N` (2 to 26), `--duration`, `--dt`,
 value per unit, in order A, B, ...; in `oscillator` mode the sign of each
 voltage sets the initial direction), `--gain G`, `--alpha A` (eq. 2),
 `--no-motors`, `--no-magnetism`, `--no-ground`, `--no-gif`,
-`--ideal-link`, `--params file.json`. Run a short probe first
+`--ideal-link`, `--params file.json` (repeatable: later files override
+earlier ones, e.g. `--params configs/prototype_hugo.json --params
+configs/ring6_oscillating.json` for the prototype dimensions). Run a short probe first
 (`--duration 0.2 --no-gif`): the default `dt = 1e-5 s` makes long runs slow.
 
 Without `--output`, the simulator writes to `runs/sim` at the repo root.
@@ -188,7 +190,8 @@ units: a facing pair for 2, a closed ring on a regular polygon for 3 or more
 Outside the package:
 
 - `scripts/campaign.py`: scenario sweeps and convergence campaigns.
-- `configs/prototype_hugo.json`: the prototype dimensions Hugo provided, plus
+- `configs/prototype_hugo.json`: the dimensions of Hugo's prototype, the
+  defaults before spec 009 (the defaults are now the paper's unit), plus
   what is still to measure.
 - `configs/ring6_alternating.json`: the 6-unit ring with alternating biases
   ±3.25 V (roadmap step 1).

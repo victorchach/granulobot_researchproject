@@ -3,7 +3,9 @@
 The laws that use them live in granulobot.model (motor.py, magnets.py).
 """
 from dataclasses import dataclass, asdict
+import json
 import math
+from pathlib import Path
 
 from granulobot.simulation.layout import MAX_UNITS, ring_radius
 
@@ -20,23 +22,28 @@ class Parameters:
     ideal_link: bool = False                 # kinematic reference, NOT a real model
     rotor_perturbation_rad: float = 0.0          # active rotor of A, passive restoring test
     detachment_margin: float = 0.003     # diagnostic criterion, not a physical law
-    # Measurements provided by Hugo; M is still to be weighed on the current prototype.
-    R: float = 0.035                 # outer radius (m)
-    H: float = 0.050                 # height (m)
-    M: float = 0.098                 # TOTAL mass, rotors included (kg)
+    # The paper's unit (spec 009). The prototype values Hugo gave are in
+    # configs/prototype_hugo.json.
+    R: float = 0.024                 # outer radius (m), paper: wheel diameter 2r = 48 mm; CAD 24.0 mm
+    H: float = 0.062                 # height (m), paper: overall width l = 62 mm
+    M: float = 0.098                 # TOTAL mass, rotors included (kg), paper: 98 g
     outer_free_wheel: bool = True           # confirmed mechanics: second free wheel
-    wheel_mass: float = 0.008              # estimate, included in M
+    # Upper gear in the CAD, 11.8 cm³, at an estimated 1.17 g/cm³ (resin); included in M.
+    wheel_mass: float = 0.014
     wheel_thickness: float = 0.004                # thickness of both rims, to measure
     motorised_wheel_at_bottom: bool = True          # layout from the paper, to check
     wheel_friction_torque: float = 0.0001       # wheel/body bearing, estimate N.m
     wheel_viscosity: float = 0.00001              # N.m.s/rad
-    # Estimated split; active rotor mass/inertia from fig. 8.
+    # Active rotor mass/inertia from fig. 8. Free rotor derived (spec 009): the
+    # magnet is 12.3 g (1.643 cm³ at 7.5 g/cm³, typical sintered NdFeB) plus
+    # about 2.7 g of printed parts (CAD), shaft and bearings, nearly all at the
+    # magnet, 18 mm from the axis.
     active_rotor_mass: float = 0.036
-    free_rotor_mass: float = 0.010
-    active_rotor_inertia: float = 0.036 * 0.020**2  # kg.m²
-    free_rotor_inertia: float = 0.010 * 0.020**2  # estimate
+    free_rotor_mass: float = 0.015               # derived estimate (kg)
+    active_rotor_inertia: float = 0.036 * 0.020**2  # kg.m², about the axis
+    free_rotor_inertia: float = 5.1e-6           # kg.m² about the axis, derived estimate
     active_rotor_eccentricity: float = 0.008             # offset COM, estimate (m)
-    free_rotor_eccentricity: float = 0.004             # estimate (m)
+    free_rotor_eccentricity: float = 0.0177            # derived estimate (m): 14.6 g at 18 mm, arm 0.44 g at ~9 mm
     body_inertia_factor: float = 0.65           # Izz = factor * M_body * R²
     # NSC contact with configurable compliance; no added spring force.
     mu_shells: float = 0.6                       # to measure
@@ -93,8 +100,8 @@ class Parameters:
     free_friction_torque: float = 0.0002      # N.m, bearing estimate
     free_viscosity: float = 0.0001              # N.m.s/rad, estimate
     regularisation_speed: float = 0.05        # rad/s, numerical, to refine
-    # Cylindrical magnets: diameter/flush mounting estimated by Hugo;
-    # 10 mm height and axial poles provided; hole and remanence to confirm.
+    # Hollow cylindrical N54 magnets, paper: "3 mm by 12 mm by 15.5 mm"
+    # (inner Ø, outer Ø, length), flush with the wheel; axial poles from Hugo.
     magnetism_enabled: bool = True
     magnet_contact: bool = True                 # side contact between magnets of different units
     magnet_orientation: str = 'axial'           # poles on the flat faces, confirmed by Hugo
@@ -102,12 +109,12 @@ class Parameters:
     radial_quadrature: int = 4                 # accuracy of the magnetised faces
     angular_quadrature: int = 16
     mu_magnets: float = 0.05                     # estimate, independent of the shells
-    magnet_outer_diameter: float = 0.008            # estimate given by Hugo
-    magnet_inner_diameter: float = 0.0             # assumed solid; possible hole to confirm
-    magnet_thickness: float = 0.010              # estimate given by Hugo
-    remanence: float = 1.45                      # T, N54 estimate
+    magnet_outer_diameter: float = 0.012            # paper
+    magnet_inner_diameter: float = 0.003            # paper, hollow (on a shaft)
+    magnet_thickness: float = 0.0155             # paper, length along the axis
+    remanence: float = 1.45                      # T, typical value for grade N54 (paper)
     moment_factor: float = 1.0                  # calibration of the effective moment
-    magnet_recess: float = 0.0                  # flush edge, confirmed by Hugo
+    magnet_recess: float = 0.0                  # flush edge, confirmed on the real units
     magnetic_softening: float = 0.0002     # numerical, to check by convergence
     internal_interactions: bool = False         # magnets of the same robot, to study
     # Dipoles assumed rigidly attached to their rotor; the magnet's own spin is omitted.
@@ -123,7 +130,8 @@ class Parameters:
     contact_recovery_speed: float = 10.0     # m/s, NUMERICAL cap, not an imposed speed
     # With compliance Ctot, this cap also bounds N ~ v_max*dt/Ctot.
     # The old value 0.05 capped the shells at 2.5 N at dt = 1e-5 s, not enough
-    # under ~12 N of magnetic force. 10 avoids this limit in the runs.
+    # under ~12 N of magnetic force (prototype magnets; 26 N with the paper's,
+    # spec 009). 10 avoids this limit in the runs.
 
     @property
     def body_mass(self):
@@ -255,3 +263,19 @@ class Parameters:
 
     def to_dict(self):
         return asdict(self)
+
+    def update_from_files(self, paths):
+        """Apply JSON parameter files in order; a later file overrides an earlier one.
+
+        Each file holds its values under "parameters" (or at the top level).
+        Spec 009: `--params configs/prototype_hugo.json --params <scenario>.json`
+        gives back a run made with the prototype dimensions.
+        """
+        known = self.to_dict()
+        for path in paths:
+            data = json.loads(Path(path).read_text(encoding="utf-8"))
+            for key, value in data.get("parameters", data).items():
+                if key not in known:
+                    raise ValueError(f"Unknown parameter: {key}")
+                setattr(self, key, value)
+        return self

@@ -101,3 +101,4 @@ update keeps this table current.
 | Spec 006 | 3-architecture | v3 Spec 006: a ring of N units |
 | Spec 007 | 2-model, 3-architecture | A closed-loop motor mode: eq. 2; v2 The motor gets its armature inertia; How the armature is built; What the armature changed, in every mode; Making eq. 2 run in a ring: the sign; Voltage, current and torque limits; How spec 007 was checked; v4 Specs 007 and 008 |
 | Spec 008 | 2-model, 3-architecture | v1 Ground torsion: the spinning friction grows as 1/dt; v2 Ground torsion: one clutch per unit; v4 Specs 007 and 008 |
+| Spec 009 | 2-model | (none yet: item in `TODO.md`) |

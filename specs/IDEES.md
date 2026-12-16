@@ -142,6 +142,13 @@ is not lost when the idea leaves this list.
       measurement at the paper's 1 or 2 V is enough.
     - The model has no contact damping parameter. `rolling_resistance`
       requires `spinning_resistance`, which has the 1/dt artefact of entry 9.
+    - All the numbers above use the prototype dimensions (R = 35 mm). With
+      the paper's unit (spec 009, 2026-12-16), the vibration remains but is
+      about half as large and a little faster: 2.0 mrad rms, peak near
+      20 Hz, shell rate about 15 to 22 °/s rms at 12–25 Hz, at 3.25 V. The
+      stronger magnets keep the pair loaded: force below 0.5 N 1 % of the
+      time instead of 35 %, so the "rattle" of the prototype is gone.
+      Results in `specs/009-paper-dimensions/spec.md`.
   - **Measurement asked (2026-12-15).** Victor asked the supervisor's
     student (also named Hugo) for the following; he expects to send it by
     the end of that week. Victor offered to come to Inria to run it with
@@ -160,9 +167,11 @@ is not lost when the idea leaves this list.
        the teeth catch; angle from photos or millimetres at the magnet. On a
        freshly tightened rotor, plus, if easy, the play of a loosening rotor
        and how often rotors need tightening.
-    - What to compare: the model shows a ripple of about 20 to 30 °/s rms
-      near 17 Hz on the shell rate after each reversal
-      (`runs/loss/vibration_vs_voltage.png`, local). The simulation will be
+    - What to compare: with the paper's unit (spec 009), the model shows a
+      ripple of about 15 to 22 °/s rms near 20 Hz on the shell rate after
+      each reversal at 3.25 V (`runs/spec009/`, local). The figure sent with
+      the request (`runs/loss/vibration_vs_voltage.png`, 20 to 30 °/s near
+      17 Hz) used the prototype dimensions. The simulation will be
       rerun with the exact settings used.
     - Then decide: no vibration on the real ring means a loss is missing;
       try free-spinning magnets first (documented in the paper, no new
@@ -190,7 +199,6 @@ is not lost when the idea leaves this list.
 - Full feedback law U = u - (αη0/k)dθ/dt - (G/k)θ (eq. 2) for the
   self-oscillating solid.
 - Static vs kinetic friction (stick-slip) on steric contacts.
-- Switch the defaults to the paper's dimensions (r = 24 mm).
 - Performance for 2 to 5 min runs at dt = 1e-5 s: magnetism computed in pure
   Python over all magnet pairs at every step (vectorize, or use a neighbour
   cutoff).

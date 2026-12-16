@@ -30,13 +30,14 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
 - Planar projection: centres of mass and side contacts sit in a common plane.
   XY forces and Z torques are kept; tipping moments are dropped. The collision
   shapes keep both heights for the Bullet ground contact.
-- The view shows the motorised part only. The free wheel is 4 mm thick and
-  weighs 8 g (included in the 98 g unit mass); both values and its pivot
-  friction are estimates. `motorised_wheel_at_bottom` compares the two
+- The view shows the motorised part only. The free wheel weighs 14 g
+  (included in the 98 g unit mass), from the volume of the upper gear in the
+  CAD at an estimated resin density (spec 009). Its 4 mm contact band and its
+  pivot friction are estimates. `motorised_wheel_at_bottom` compares the two
   orientations on the support.
 - Magnets are rigidly attached to their rotors. Their own rotation on
   bearings does not change an axial field, but it could change the contact
-  friction; this is to be modelled once the prototype is checked.
+  friction; this is to be modelled (`specs/IDEES.md`, step 1b).
 - Not modelled yet: gear teeth, collisions between the magnets of the same
   unit, the real vertical stacking of the magnets (the field assumes their
   centres are coplanar) and the motor inductance.
@@ -83,7 +84,7 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
   and imposes no speed on the units. With compliance, Chrono also caps the
   reaction at about `v_correction * dt / C_total`. The old value of 0.05 m/s
   limited the shell reaction to about 2.5 N, while the estimated magnetic
-  forces reach 12 N. This caused artificial sinking that depended on the time
+  forces reached 12 N (prototype magnets; 26 N with the paper's). This caused artificial sinking that depended on the time
   step ([Chrono 10 contact code](https://github.com/projectchrono/chrono/blob/10.0.0/src/chrono/physics/ChContactNSC.cpp#L129-L147)).
 - NSC rolling and spinning resistances and the extra viscous resistances are
   available but set to zero by default, to avoid counting an unknown
@@ -92,9 +93,11 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
 
 ## Magnets
 
-- The magnets are 8 mm in diameter and 10 mm high, flush with the surface,
-  with their poles on the flat faces (axial magnetisation). They sit 31 mm
-  from the axis.
+- The magnets are the paper's hollow N54 cylinders: outer diameter 12 mm,
+  inner diameter 3 mm, length 15.5 mm (spec 009). They are flush with the
+  wheel surface, so their centres sit 18 mm from the axis, with their poles
+  on the flat faces (axial magnetisation). Each pair attracts with about
+  26 N at contact in the model (12 N with the earlier prototype magnets).
 - The field of uniformly magnetised cylinders is computed by quadrature of the
   surface charges
   ([method](https://doi.org/10.1016/j.jmmm.2022.169482)). The potential is
@@ -102,8 +105,8 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
 - The tests check the gradient of the potential, the dipole limit at large
   distance, and the sensitivity to refining the quadrature.
 - Point dipoles remain available for comparison (`magnet_model`).
-- The remanence (1.45 T, N54 assumed) and the presence of a hole in the
-  magnets are still to be confirmed.
+- The remanence is 1.45 T, a typical value for the paper's grade N54; the
+  real pull-off force is still to be measured.
 
 ## Motor and internal friction
 
@@ -144,20 +147,22 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
 
 | Parameters | Origin / limit |
 | --- | --- |
-| `R=0.035`, `H=0.050` | Dimensions given by Hugo (prototype), converted from cm |
-| `M=0.098`, active mass/inertia | Paper; to check on the current prototype |
+| `R=0.024`, `H=0.062` | Paper (2r = 48 mm, width l = 62 mm), spec 009; the CAD wheels fit R = 24.0 mm |
+| `M=0.098`, active mass/inertia | Paper (Materials and Methods, fig. 8) |
+| Free rotor 15 g, 17 mm eccentricity, 5.1 × 10⁻⁶ kg·m²; free wheel 14 g | Derived estimates (spec 009): magnet volume at 7.5 g/cm³, CAD volumes at 1.17 g/cm³; to weigh |
 | Reduction 379, Kt, Ke, resistance 9.6 Ω, active friction 0.024 N·m | Paper, fig. 8; not a calibration of the current motor |
 | Armature inertia J_m = 1.0 × 10⁻⁷ kg·m² | Derived from the paper's ω0 and ζ (fig. 8E, F); to confirm with the supervisor |
 | G = 1.0 N·m/rad, α = −0.9 (oscillator) | Paper, fig. 6 |
 | Voltage 3.25 V | Estimate for a free rotor turning about once every 2 s |
-| `mu_ground`, `mu_shells`, other masses/inertias, eccentricities | Estimates, to measure |
-| Magnets Ø8 mm × 10 mm, flush, axial poles | Estimates and details from Hugo; centres 31 mm from the axis |
-| Remanence, possible hole | 1.45 T and solid magnets assumed; to confirm |
+| `mu_ground`, `mu_shells`, active rotor eccentricity, shell inertia factor | Estimates, to measure |
+| Magnets Ø 12/3 mm × 15.5 mm, hollow, flush, axial poles | Paper (Materials and Methods); flush confirmed on the real units; axial poles from Hugo |
+| Remanence | 1.45 T, typical for N54; to calibrate against a pull-off force |
 | Magnetic softening, dt, collision tolerances | Numerical; to check by convergence |
 | `sign_threshold`, `SHAFT_INERTIA` (10⁻⁶ kg·m², taken off the shell and the rotor) | Numerical (spec 007) |
 
-`configs/prototype_hugo.json` keeps the dimensions Hugo provided, separate from the
-parameters that are still estimated.
+`configs/prototype_hugo.json` keeps the dimensions of Hugo's prototype, the
+defaults before spec 009. Given first (`--params configs/prototype_hugo.json
+--params <scenario>.json`), it reproduces a run made before that spec.
 
 ## Validation status (before the 2026-11-03 cleanup)
 
