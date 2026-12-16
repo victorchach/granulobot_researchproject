@@ -5,8 +5,9 @@ The SI parameters and their origins are in parameters.py.
 Voltage control by default; no imposed speed or displacement.
 The ground provides the reaction to the weight and the NSC friction. A guide
 only blocks tipping (Rx/Ry), never X, Y, Z or the rotation about Z.
-The flush magnets, 8 mm in diameter and 10 mm high, have their poles on the
-flat faces. Their planar field is computed from surface charges, with
+The unit has the paper's dimensions (spec 009); configs/prototype_hugo.json
+gives back the earlier prototype. The flush hollow magnets (outer diameter
+12 mm, length 15.5 mm) have their poles on the flat faces. Their planar field is computed from surface charges, with
 quadrature and NSC contact. Dipoles remain a comparison variant.
 A spin about Z does not change an axial magnetisation.
 The magnets stay rigidly attached to the rotor: their own bearing (and its
@@ -46,7 +47,9 @@ def main():
     parser.add_argument("--units", type=int, metavar="N",
                         help="number of units, 2 to 26 (2: facing pair; N >= 3: ring, 3: triangle)")
     parser.add_argument("--ideal-link", action="store_true", help="rigid reference link between coupled magnets")
-    parser.add_argument("--params", type=Path, help="JSON file of measured/estimated parameters")
+    parser.add_argument("--params", type=Path, action="append",
+                        help="JSON file of measured/estimated parameters; repeat it to apply "
+                             "several files, a later one overriding an earlier one")
     parser.add_argument("--duration", type=float, help="simulated time (s)")
     parser.add_argument("--dt", type=float, help="time step (s)")
     parser.add_argument("--mode", choices=("voltage", "speed", "torque", "oscillator"),
@@ -76,11 +79,7 @@ def main():
         return
     p = PARAMETERS
     if args.params:
-        data = json.loads(args.params.read_text(encoding="utf-8"))
-        for key, value in data.get("parameters", data).items():
-            if key not in p.to_dict():
-                raise ValueError(f"Unknown parameter: {key}")
-            setattr(p, key, value)
+        p.update_from_files(args.params)
     if args.units is not None:
         p.n_units = args.units
     p.ideal_link = p.ideal_link or args.ideal_link

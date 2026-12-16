@@ -22,3 +22,4 @@ Status values: `draft` (waiting for approval), `approved` (being implemented),
 | 006 | n-unit-ring | merged | Any number of units on a regular ring (N = 2..26); 6-unit alternating-bias config (eq. 8) |
 | 007 | self-oscillation | merged | Eq. 2 controller (`--mode oscillator`), one voltage function per motor mode, motor armature inertia in every mode (roadmap step 1b) |
 | 008 | ground-torsion | merged | Ground torsion as an exact Coulomb limit (1D clutch, N = M g) instead of NSC spinning friction, which grows as 1/dt (journal entry 9) |
+| 009 | paper-dimensions | review | Paper's unit dimensions as the defaults (R = 24 mm, H = 62 mm, hollow magnets Ø 12/3 × 15.5 mm); old values kept in `configs/prototype_hugo.json` |

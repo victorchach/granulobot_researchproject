@@ -14,7 +14,10 @@ class PhysicsLaws(unittest.TestCase):
     def test_cylinders_force_gradient_and_dipole_limit(self):
         p = Parameters()
         model = for_parameters(p)
-        for d in (0.008, 0.01, 0.02, 0.1):
+        # From contact (d = outer diameter) outwards (spec 009: the distances
+        # follow the magnet size, so none falls inside the magnets).
+        D = p.magnet_outer_diameter
+        for d in (D, 1.25 * D, 2.5 * D, 0.1):
             h = 1e-7
             gradient = (model.evaluate(d+h)[0] - model.evaluate(d-h)[0]) / (2*h)
             self.assertAlmostEqual(model.evaluate(d)[1], -gradient, delta=1e-6)
@@ -118,7 +121,7 @@ class PhysicsLaws(unittest.TestCase):
 
 class RingLayout(unittest.TestCase):
     """Spec 006: any number of units, 2 facing or on a regular ring."""
-    side = 2 * 0.035 + 5e-5
+    side = 2 * Parameters().R + Parameters().initial_gap
 
     def test_triangle_and_pair_unchanged(self):
         s = self.side
@@ -155,7 +158,7 @@ class RingLayout(unittest.TestCase):
         for changes in ({'n_units': 1}, {'n_units': 27}, {'n_units': 6},
                         {'n_units': 6, 'target_voltages': six, 'motor_mode': 'speed'},
                         {'n_units': 6, 'motor_mode': 'torque'},
-                        {'n_units': 6, 'target_voltages': six, 'ground_width': 0.2}):
+                        {'n_units': 6, 'target_voltages': six, 'ground_width': 0.1}):
             with self.subTest(**changes), self.assertRaises(ValueError):
                 Parameters(**changes).check()
 
@@ -240,7 +243,7 @@ class Oscillator(unittest.TestCase):
     def test_ground_torsion_limit_and_solver(self):
         # Spec 008: limit mu M g 2R/3; the clutch needs PSOR, APGD only without it.
         p = Parameters()
-        self.assertAlmostEqual(p.ground_torsion_limit, 0.1 * 0.098 * 9.81 * 2 / 3 * 0.035)
+        self.assertAlmostEqual(p.ground_torsion_limit, 0.1 * 0.098 * 9.81 * 2 / 3 * p.R)
         with self.assertRaises(ValueError):
             Parameters(solver='APGD').check()
         Parameters(solver='APGD', ground_model='bullet').check()
@@ -254,6 +257,37 @@ class Oscillator(unittest.TestCase):
         p.check()
         self.assertEqual(p.motor_mode, 'oscillator')
         self.assertEqual(list(p.target_voltages), [3.25 * (-1)**i for i in range(6)])
+
+    def test_paper_dimensions_and_prototype_config(self):
+        # Spec 009: the defaults are the paper's unit; the prototype config gives
+        # back every default that spec changed.
+        p = Parameters()
+        p.check()
+        self.assertEqual((p.R, p.H, p.M), (0.024, 0.062, 0.098))
+        self.assertEqual((p.magnet_outer_diameter, p.magnet_inner_diameter, p.magnet_thickness),
+                         (0.012, 0.003, 0.0155))
+        self.assertAlmostEqual(p.magnet_radius, 0.018)
+        self.assertGreater(p.free_rotor_inertia - p.free_rotor_mass * p.free_rotor_eccentricity**2, 0)
+        path = Path(__file__).resolve().parent.parent / 'configs' / 'prototype_hugo.json'
+        values = json.loads(path.read_text(encoding='utf-8'))['parameters']
+        old = Parameters(**values)
+        old.check()
+        self.assertEqual((old.R, old.H), (0.035, 0.05))
+        self.assertEqual((old.magnet_outer_diameter, old.magnet_inner_diameter, old.magnet_thickness),
+                         (0.008, 0.0, 0.01))
+        self.assertEqual((old.wheel_mass, old.free_rotor_mass, old.free_rotor_eccentricity),
+                         (0.008, 0.01, 0.004))
+        self.assertEqual(old.free_rotor_inertia, 0.010 * 0.020**2)  # bit for bit
+        self.assertAlmostEqual(old.magnet_radius, 0.031)
+        # Repeated --params: prototype dimensions, then a scenario on top.
+        root = Path(__file__).resolve().parent.parent / 'configs'
+        both = Parameters().update_from_files([root / 'prototype_hugo.json',
+                                               root / 'ring6_oscillating.json'])
+        both.check()
+        self.assertEqual((both.R, both.n_units, both.motor_mode), (0.035, 6, 'oscillator'))
+        with self.assertRaises(ValueError):
+            Parameters().update_from_files([path, Path(__file__)])  # not JSON
+
 
     def test_oscillation_summary_on_synthetic_signals(self):
         # Six rotors oscillating in antiphase at 1.25 Hz, amplitude 0.4 rad, 200 Hz samples.

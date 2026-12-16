@@ -3,13 +3,18 @@
     "R": 0.035,
     "H": 0.05,
     "magnet_outer_diameter": 0.008,
+    "magnet_inner_diameter": 0.0,
     "magnet_thickness": 0.01,
     "magnet_recess": 0.0,
     "magnet_orientation": "axial",
     "magnet_model": "cylinders",
-    "outer_free_wheel": true
+    "outer_free_wheel": true,
+    "wheel_mass": 0.008,
+    "free_rotor_mass": 0.01,
+    "free_rotor_inertia": 4.000000000000001e-06,
+    "free_rotor_eccentricity": 0.004
   },
-  "origin": "Approximate dimensions and axial poles given by Hugo in the conversation.",
+  "origin": "Approximate dimensions and axial poles given by Hugo in the conversation. These were the defaults until spec 009, which switched to the paper's unit: this file gives back every default that spec changed, so it reproduces a run made before spec 009.",
   "to_confirm": [
     "Diameter and height, by measurement",
     "Possible hole in the magnets",

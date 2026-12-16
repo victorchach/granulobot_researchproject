@@ -20,6 +20,19 @@ Nothing pending.
   nine slides on specs 007 and 008, at the level of detail asked for.
   Victor (2026-12-08): if we want to condense, it will be the next update.
   Optional; decide after showing it. Added 2026-12-08.
+- **Spec 009: the unit now has the paper's dimensions.** Show the table of
+  changed defaults with their sources (R 35 → 24 mm, H 50 → 62 mm, magnets
+  Ø 8 × 10 solid → Ø 12/3 × 15.5 hollow, derived free rotor and free
+  wheel masses), the CAD check (wheels fit R = 24.0 mm), and the effect:
+  26 N at contact instead of 12 N, same cycle, pair vibration 4.7 → 2.0
+  mrad near 20 Hz, pair no longer unloading (35 % → 1 %). Choices worth
+  presenting: estimates without a source kept rather than scaled with R;
+  the prototype kept reproducible byte for byte with a repeatable
+  `--params`; the open mass budget (33 g left for the shell). Out of date:
+  the "R = 35 mm, H = 50 mm, magnets Ø 8 × 10 mm" row of the parameter
+  table (`2-model.md`) and the "31 mm circle" in `4-results.md` (still
+  true for entries 9 and 10, which used the prototype: say so). Source:
+  `specs/009-paper-dimensions/spec.md` (Results, Review). Added 2026-12-16.
 
 ## 3-architecture
 

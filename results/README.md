@@ -20,6 +20,13 @@ One folder per run (or per group of runs answering one question), named
 
 Never edit outputs by hand. To change a result, rerun it.
 
+Dimensions: runs kept before 2026-12-16 (journal entries 1 to 10) used
+Hugo's prototype (R = 35 mm). Since spec 009 the defaults are the paper's
+unit. To rerun one of those commands as it was, put the prototype file
+first: `--params configs/prototype_hugo.json --params <the run's file>`
+(or `--params configs/prototype_hugo.json` alone if the run had no
+`--params`).
+
 ## Measures
 
 The numbers and figures in these READMEs and in the journal use the

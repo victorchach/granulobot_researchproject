@@ -2,6 +2,28 @@
 
 Newest first. Each entry gives the decision and the reason for it.
 
+## 2026-12-16: the defaults are the paper's unit (spec 009)
+
+- **What.** R = 24 mm, H = 62 mm, hollow N54 magnets Ø 12/3 × 15.5 mm,
+  flush (centres 18 mm from the axis). The free rotor (15 g) and the free
+  wheel (14 g) are derived from the magnet volume and the CAD volumes; the
+  other estimates stay as they were. Sources in `specs/009-paper-dimensions/spec.md`.
+  The earlier defaults (Hugo's prototype, R = 35 mm) are all in
+  `configs/prototype_hugo.json`.
+- **Why.** The late-October meeting had set the paper's dimensions as the
+  target, for later. It is now: the step 2 video and the gyro measurement
+  of the pair vibration will be made on the supervisor's robots, which are
+  the paper's, and the initial centres from the video are to be used as
+  they are (spec 011).
+- **Victor's answers (2026-12-16).** "3 mm by 12 mm by 15.5 mm" is inner
+  diameter × outer diameter × length; the magnets are flush with the wheel.
+- **Consequence.** Runs made before 2026-12-16 (journal entries 1 to 10)
+  used the prototype. To rerun one like with like, put the prototype file
+  first: `--params configs/prototype_hugo.json --params <the run's file>`
+  (`--params` is repeatable since spec 009; `results/README.md`).
+- **To undo.** Revert the spec 009 merge, or put
+  `--params configs/prototype_hugo.json` first on the command line.
+
 ## 2026-12-15: start step 2 with the liquid state while the real measurement is pending
 
 - **What (Victor's choice).** Victor starts roadmap step 2 (transient start
