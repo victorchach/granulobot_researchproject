@@ -1,6 +1,6 @@
 # 009: Paper dimensions as the defaults
 
-Status: review
+Status: merged
 Branch: `feature/009-paper-dimensions`
 
 ## Need
