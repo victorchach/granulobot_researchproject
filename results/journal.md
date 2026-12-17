@@ -261,3 +261,38 @@ Folder: [`2026-12-05-ground-torsion-clutch/`](2026-12-05-ground-torsion-clutch/)
   measured before it is added (`specs/IDEES.md`, step 1b; question for the
   supervisor). Next comes a pass on the slides to explain the work of this
   week, then the entry 5 recheck.
+
+## 11. 2026-12-16: from a deformed start, the liquid ring settles into two triangles
+
+Folder: [`2026-12-16-layout-convergence/`](2026-12-16-layout-convergence/)
+
+- **Why**: spec 011 lets a run start the units from given centres, the
+  first piece of step 2 (transient starts). Entries 2 to 7 always started
+  the liquid ring from the regular hexagon. These runs start it from
+  deformed hexagons (squashed, two random ones, and one built on purpose)
+  and follow its shape for 2 to 4 minutes, to see whether it returns to
+  the regular hexagon and how fast.
+- **What we saw**:
+  - The squashed start, which is centrally symmetric, relaxes to the
+    regular hexagon: 45° → 0.9° from it in 180 s.
+  - The two random starts do not: they stop about 32° from it. Their
+    neighbouring interior angles end up adding to 240° (within 0.1°), so
+    A, C, E and B, D, F each form an equilateral triangle, of different
+    sizes (93 and 66 mm). The time constant of that relaxation is 29 to
+    41 s.
+  - Each triangle keeps roughly its starting size, and a ring started on
+    such a shape (angles 100° and 140°) stays there for 120 s. The
+    two-triangle shapes form a one-parameter family of neutral
+    equilibria; the regular hexagon is one of them.
+  - The rotor directions alternate all the time, the shells stay in
+    contact and the drift stays below 2.5 mm.
+- **Limits**: dt checked only on the squashed start, over 20 s (2 %). One
+  voltage, 6 units, starts that are already coupled equilateral hexagons.
+  The mechanism is not understood, and whether the real ring does the
+  same is unknown.
+- **Next**: spec 011 is merged. For step 2, the convergence criterion of
+  the liquid state has to allow for the two-triangle family: measure the
+  distance to the two-triangle shapes, not to the regular hexagon. A
+  top-view video of the real liquid ring should tell whether it ends
+  regular, as two triangles, or wanders. The step 2 starts with broken pairs or random
+  rotor directions are still to come.

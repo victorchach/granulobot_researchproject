@@ -1,0 +1,29 @@
+{
+ "centres": [
+  [
+   -0.02403,
+   -0.02925
+  ],
+  [
+   0.02402,
+   -0.02925
+  ],
+  [
+   0.06215,
+   0.0
+  ],
+  [
+   0.02402,
+   0.02925
+  ],
+  [
+   -0.02403,
+   0.02925
+  ],
+  [
+   -0.06215,
+   -0.0
+  ]
+ ],
+ "origin": "Spec 011 demo (2026-12-16): a centrally symmetric equilateral hexagon of paper units (side 2R + initial_gap = 48.05 mm), squashed along y: interior angles 75 deg at C and F, 142.5 deg at A, B, D, E; centroid at the origin; coordinates rounded to 0.01 mm."
+}

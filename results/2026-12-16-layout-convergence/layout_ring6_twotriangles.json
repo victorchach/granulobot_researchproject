@@ -1,0 +1,29 @@
+{
+ "centres": [
+  [
+   -0.033513,
+   -0.039939
+  ],
+  [
+   0.014537,
+   -0.039939
+  ],
+  [
+   0.051345,
+   -0.009054
+  ],
+  [
+   0.02732,
+   0.032559
+  ],
+  [
+   -0.017832,
+   0.048993
+  ],
+  [
+   -0.041857,
+   0.007381
+  ]
+ ],
+ "origin": "Spec 011 convergence runs (2026-12-16): equilateral hexagon with 3-fold symmetry, interior angles 100 deg at A, C, E (+3.25 V units) and 140 deg at B, D, F: A, C, E and B, D, F form two equilateral triangles of different sizes."
+}

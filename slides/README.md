@@ -97,6 +97,7 @@ update keeps this table current.
 | Journal entry 8 | 4-results | What we measure in the self-oscillating state; 8. Self-oscillating rings of 6, 10 and 12 units; 8. Against the paper's fig. 6 |
 | Journal entry 9 | 4-results | The magnet pairs move a little: how we measure it; 9. What drags the pairs? |
 | Journal entry 10 | 4-results | 10. With the clutch, the offset converges; 10. The pairs now ring at about 17.5 Hz; Where the ringing comes from: the controls |
+| Journal entry 11 | 4-results | (none yet: item in `TODO.md`) |
 | Specs 001 to 005 | 3-architecture | v2 November 2026: a Python package |
 | Spec 006 | 3-architecture | v3 Spec 006: a ring of N units |
 | Spec 007 | 2-model, 3-architecture | A closed-loop motor mode: eq. 2; v2 The motor gets its armature inertia; How the armature is built; What the armature changed, in every mode; Making eq. 2 run in a ring: the sign; Voltage, current and torque limits; How spec 007 was checked; v4 Specs 007 and 008 |

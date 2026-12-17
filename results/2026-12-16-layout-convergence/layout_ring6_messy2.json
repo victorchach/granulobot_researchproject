@@ -1,0 +1,29 @@
+{
+ "centres": [
+  [
+   -0.010244,
+   -0.031218
+  ],
+  [
+   0.032797,
+   -0.05258
+  ],
+  [
+   0.032902,
+   -0.00453
+  ],
+  [
+   0.032647,
+   0.04352
+  ],
+  [
+   -0.015319,
+   0.046362
+  ],
+  [
+   -0.040965,
+   0.005728
+  ]
+ ],
+ "origin": "Spec 011 convergence runs (2026-12-16): regular hexagon of paper units, each centre moved by up to 16 mm (random.Random(145)), then snapped (snap_centres, tolerance 1.0). Interior angles about 156, 64, 180, 94, 119, 108 deg; two non-neighbours 1.056 side apart."
+}

@@ -170,9 +170,10 @@ def create_unit(sys, p, mat, frame, i, positions):
     rotors = []
     for active in (True, False):
         if p.n_units == 2:
-            # One facing pair: active A -> free B.
-            # The two other magnets face outwards.
-            phi = 0.0 if active else math.pi
+            # One facing pair: active A -> free B, along the line A -> B
+            # (0 for the default layout, spec 011). The two other magnets face outwards.
+            along = math.atan2(positions[1][1] - positions[0][1], positions[1][0] - positions[0][0])
+            phi = along if active else along + math.pi
         else:
             # Ring: active magnet towards unit i+1, free magnet towards unit i-1.
             neighbour = (i + 1) % p.n_units if active else (i - 1) % p.n_units
