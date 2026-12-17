@@ -1,6 +1,6 @@
 # 011: Initial layout from a file of unit centres
 
-Status: review
+Status: merged
 Branch: `feature/011-initial-layout`
 
 ## Need

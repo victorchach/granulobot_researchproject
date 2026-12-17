@@ -34,9 +34,28 @@ Nothing pending.
   true for entries 9 and 10, which used the prototype: say so). Source:
   `specs/009-paper-dimensions/spec.md` (Results, Review). Added 2026-12-16.
 
+- **Spec 011: start the units from given centres.** How a layout file
+  becomes a valid ring: the frame (x = (u − u0)·scale, y = −(v − v0)·scale
+  from image coordinates), the symmetric distance projection that snaps
+  the centres onto a coupled ring with the centroid kept, the three
+  refusals (a pair off by more than 10 %, a correction above 10 % of a
+  side, no convergence) and the orientation warning for a mirrored ring.
+  Use `configs/layout_ring6_irregular.json` as the example (corrections
+  in the spec's Results). Choices worth presenting: correct and report
+  rather than refuse every imperfect layout; the scale fixed to the
+  paper's unit so video coordinates can be used as they are. Source:
+  `specs/011-initial-layout/spec.md` (Results, Review). Added 2026-12-17.
+
 ## 3-architecture
 
-Nothing pending.
+- **Spec 011: the `--layout` step in a run.** Where it sits in the call
+  flow (`--params`, then `--layout`, which sets the unit count, then
+  `--units`), the new functions of `simulation/layout.py`
+  (`snap_centres`, `unit_centres`, `orientation`) and the `layout` block
+  of the JSON summary. Out of date: the call-flow slide of v3/v4 if it
+  shows the ring always placed on a regular polygon. Source:
+  `docs/architecture.md`, `specs/011-initial-layout/spec.md`. Added
+  2026-12-17.
 
 ## 4-results
 
