@@ -1,0 +1,12 @@
+{
+  "centres": [
+    [-0.024, -0.0358],
+    [0.024, -0.0359],
+    [0.056, 0.0],
+    [0.024, 0.0358],
+    [-0.024, 0.0359],
+    [-0.056, 0.0]
+  ],
+  "origin": "Example for spec 011, not a measurement: the regular hexagon of the paper's units (side 2R + initial_gap = 48.05 mm) stretched by 1.15 along x and 0.85 along y, snapped back to a coupled ring, then rounded to 0.1 mm as a reading from a video would be. Interior angles 96.5 to 131.9 degrees; the simulator corrects each unit by 0.02 to 0.04 mm.",
+  "frame": "metres, seen from above, z up (counterclockwise is positive); ring order A to F, the active magnet of each unit coupling the free magnet of the next, F back to A"
+}

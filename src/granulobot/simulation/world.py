@@ -1,12 +1,13 @@
 """The simulated world: NSC system, solver, ground, placement of the units.
 
 create_system returns the system, the units and the SWIG objects to keep.
-The layout (2 facing units or a ring of N) comes from simulation/layout.py.
+The layout (2 facing units, a regular ring of N, or given centres, spec 011)
+comes from simulation/layout.py.
 """
 from granulobot.chrono_env import chrono, vect
 from granulobot.model.contacts import CircularContacts
 from granulobot.model.unit import add_ground_torsion, create_unit
-from granulobot.simulation.layout import coupled_pairs, ring_positions
+from granulobot.simulation.layout import coupled_pairs, unit_centres
 
 
 def create_system(p):
@@ -44,7 +45,7 @@ def create_system(p):
         if p.ground_model == 'equivalent_disc':
             ground.GetCollisionModel().SetFamilyMask(0)  # Support added by the callback.
         sys.AddBody(ground)
-    positions = ring_positions(p.n_units, 2 * p.R + p.initial_gap)
+    positions, _ = unit_centres(p)
     units = [create_unit(sys, p, mat, frame, i, positions) for i in range(len(positions))]
     links = []
     if p.ground_torsion:

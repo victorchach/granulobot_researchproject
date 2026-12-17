@@ -117,7 +117,9 @@ voltage sets the initial direction), `--gain G`, `--alpha A` (eq. 2),
 `--no-motors`, `--no-magnetism`, `--no-ground`, `--no-gif`,
 `--ideal-link`, `--params file.json` (repeatable: later files override
 earlier ones, e.g. `--params configs/prototype_hugo.json --params
-configs/ring6_oscillating.json` for the prototype dimensions). Run a short probe first
+configs/ring6_oscillating.json` for the prototype dimensions), `--layout
+file.json` (initial unit centres, spec 011; applied after `--params`, sets
+the unit count). Run a short probe first
 (`--duration 0.2 --no-gif`): the default `dt = 1e-5 s` makes long runs slow.
 
 Without `--output`, the simulator writes to `runs/sim` at the repo root.
@@ -137,6 +139,10 @@ at `dt = 1e-4 s`.
 The 6-unit ring in the self-oscillating state (roadmap step 1b, paper eq. 2,
 spec 007):
 `make sim NAME=ring6_osc ARGS="--params configs/ring6_oscillating.json --dt 1e-4"`.
+
+The liquid ring from given unit centres (roadmap step 2, spec 011):
+`make sim NAME=ring6_layout ARGS="--params configs/ring6_alternating.json
+--layout configs/layout_ring6_irregular.json --dt 1e-4"`.
 
 ## Architecture (src/granulobot/)
 
@@ -178,7 +184,9 @@ units: a facing pair for 2, a closed ring on a regular polygon for 3 or more
   - `world.py`: `create_system` (solver, ground, placement of the units,
     ideal link, contact callback).
   - `layout.py`: `ring_positions` and `coupled_pairs`, the layout of the
-    units (no PyChrono, also used by the analysis).
+    units (no PyChrono, also used by the analysis); `snap_centres` and
+    `unit_centres`, the regular ring or given centres projected onto a
+    coupled ring (spec 011).
   - `loop.py`: `simulate`, the time loop, the summary and the outputs.
   - `recording.py`: `measure` (one CSV row) and the CSV/JSON writing.
 - `output/`, what we get out of a run (no PyChrono needed):
@@ -197,6 +205,8 @@ Outside the package:
   ±3.25 V (roadmap step 1).
 - `configs/ring6_oscillating.json`: the 6-unit ring in the self-oscillating
   state, eq. 2 with G = 1 N·m/rad, α = −0.9 (roadmap step 1b).
+- `configs/layout_ring6_irregular.json`: an example `--layout` file, a
+  hexagon of paper units deformed by hand (spec 011).
 
 Outputs of a run: `<name>.csv` (200 Hz measurements, including contact
 forces), `<name>.json` (parameters, assumptions, summary) and `<name>.gif`

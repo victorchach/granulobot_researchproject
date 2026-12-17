@@ -7,7 +7,7 @@ import json
 import math
 from pathlib import Path
 
-from granulobot.simulation.layout import MAX_UNITS, ring_radius
+from granulobot.simulation.layout import MAX_UNITS, unit_centres
 
 
 # Inertia of the two 1D shafts that bind the armature to the shell and the
@@ -120,6 +120,13 @@ class Parameters:
     # Dipoles assumed rigidly attached to their rotor; the magnet's own spin is omitted.
     # Ring of independent motors; no permanent link between neighbours.
     initial_gap: float = 5e-5                    # m between the shells
+    # Spec 011: given unit centres [[x, y], ...] in m, in ring order (A's active
+    # magnet couples B's free one, ..., the last back to A); empty: regular ring.
+    # Snapped to a nearby coupled ring; a coupled pair off by more than
+    # layout_tolerance (relative, numerical), or a unit moved by more than
+    # layout_tolerance times the side, is refused.
+    initial_centres: tuple = ()
+    layout_tolerance: float = 0.10
     dt: float = 1e-5                            # s, resolves the stiff motor braking
     duration: float = 3.0
     fps: int = 25                               # 40 ms: exact in the GIF format
@@ -196,9 +203,19 @@ class Parameters:
                      "max_voltage", "max_current", "max_torque", "ground_width"):
             if not math.isfinite(getattr(self, name)) or getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive and finite")
-        if self.ground_enabled and self.n_units >= 3 and (
-                ring_radius(self.n_units, 2 * self.R + self.initial_gap) + self.R
-                > self.ground_width / 2):
+        if not math.isfinite(self.layout_tolerance) or not 0 < self.layout_tolerance < 1:
+            raise ValueError("layout_tolerance must be between 0 and 1 (relative)")
+        if self.initial_centres:
+            if len(self.initial_centres) != self.n_units:
+                raise ValueError(f"initial_centres has {len(self.initial_centres)} points "
+                                 f"for {self.n_units} units")
+            for c in self.initial_centres:
+                if (not isinstance(c, (list, tuple)) or len(c) != 2
+                        or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in c)):
+                    raise ValueError(f"initial_centres: each point is [x, y] in m, got {c!r}")
+        centres, _ = unit_centres(self)  # raises if the given centres cannot be snapped
+        if self.ground_enabled and (max(math.hypot(x, y) for x, y in centres) + self.R
+                                    > self.ground_width / 2):
             raise ValueError("The ring does not fit on the ground: increase ground_width")
         if self.body_mass <= 0 or self.magnet_radius <= 0:
             raise ValueError("Impossible mass split or magnet geometry")
@@ -278,4 +295,19 @@ class Parameters:
                 if key not in known:
                     raise ValueError(f"Unknown parameter: {key}")
                 setattr(self, key, value)
+        return self
+
+    def load_layout(self, path):
+        """Spec 011 (--layout): unit centres from a JSON file {"centres": [[x, y], ...]}.
+
+        Sets initial_centres and n_units; other keys (origin, source) are
+        documentation and ignored.
+        """
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or "centres" not in data:
+            raise ValueError(f"{path}: a layout file holds {{\"centres\": [[x, y], ...]}}")
+        if not isinstance(data["centres"], list) or len(data["centres"]) < 2:
+            raise ValueError(f"{path}: \"centres\" must be a list of at least 2 [x, y] points")
+        self.initial_centres = tuple(tuple(c) if isinstance(c, list) else c for c in data["centres"])
+        self.n_units = len(self.initial_centres)
         return self

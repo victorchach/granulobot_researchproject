@@ -25,6 +25,25 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
   points at unit i+1 and its free magnet at unit i-1, so the ring closes on
   A. In a hexagon the two magnets of a unit are 120 degrees apart, compared
   with 60 degrees in the triangle.
+- Given layout (spec 011): `--layout file.json` (`{"centres": [[x, y],
+  ...]}`, metres, in ring order A, B, ...) or `initial_centres` in a
+  `--params` file replaces the regular polygon. The magnets are oriented as
+  above, towards the coupled neighbours. Before the units are built, the
+  centres are projected onto a nearby coupled ring: each coupled pair at
+  exactly `2R + initial_gap`, no other pair closer, by symmetric moves along
+  each pair's line, so the centroid stays put. A coupled pair off by more
+  than `layout_tolerance` (10 %) is refused, which catches millimetres
+  instead of metres, a wrong scale or a wrong order; so is a correction
+  above 10 % of the side, which only large overlaps between non-neighbours
+  need. The run JSON records the corrected centres, each unit's correction
+  and the ring's orientation (`summary.layout`); a clockwise ring, the mirror
+  image of the regular one, gets a console warning.
+  To take centres from a top-view video (image coordinates u to the right,
+  v down, in pixels), pick an origin (u0, v0) and a scale in m/px (for
+  example from the 48 mm shell diameter), then x = (u − u0)·scale and
+  y = −(v − v0)·scale. The sign flip keeps z up and rotations
+  counterclockwise, as in the rest of the simulator. Seen from below, the
+  image must be mirrored first.
 - Unit axes are vertical (top view). A guide blocks tipping (Rx/Ry) only, never
   X, Y, Z or the rotation about Z.
 - Planar projection: centres of mass and side contacts sit in a common plane.

@@ -24,6 +24,7 @@ Examples (conda env chrono, from the repo root):
     PYTHONPATH=src python -m granulobot --params configs/ring6_alternating.json
     PYTHONPATH=src python -m granulobot --units 4 --voltages 1 -1 1 -1
     PYTHONPATH=src python -m granulobot --params configs/ring6_oscillating.json
+    PYTHONPATH=src python -m granulobot --params configs/ring6_alternating.json --layout configs/layout_ring6_irregular.json
 
 Outputs: GIF in real time, CSV of measurements, JSON of parameters/summary.
 Without --output, they go to runs/sim at the repo root.
@@ -50,6 +51,9 @@ def main():
     parser.add_argument("--params", type=Path, action="append",
                         help="JSON file of measured/estimated parameters; repeat it to apply "
                              "several files, a later one overriding an earlier one")
+    parser.add_argument("--layout", type=Path,
+                        help='JSON file {"centres": [[x, y], ...]} in m, in ring order: start from '
+                             "these unit centres (sets the number of units; spec 011)")
     parser.add_argument("--duration", type=float, help="simulated time (s)")
     parser.add_argument("--dt", type=float, help="time step (s)")
     parser.add_argument("--mode", choices=("voltage", "speed", "torque", "oscillator"),
@@ -80,6 +84,8 @@ def main():
     p = PARAMETERS
     if args.params:
         p.update_from_files(args.params)
+    if args.layout:
+        p.load_layout(args.layout)
     if args.units is not None:
         p.n_units = args.units
     p.ideal_link = p.ideal_link or args.ideal_link

@@ -8,12 +8,20 @@ from granulobot.model.motor import apply_motor
 from granulobot.model.unit import unit_names, unit_pairs
 from granulobot.output.analysis import analyze
 from granulobot.output.animation import animate
+from granulobot.simulation.layout import unit_centres
 from granulobot.simulation.recording import measure, write_outputs
 from granulobot.simulation.world import create_system
 
 
 def simulate(p, output, gif=True, verbose=True):
     p.check()
+    _, layout = unit_centres(p)  # the same centres create_system uses
+    if verbose and layout["source"] == "centres":
+        print(f"Layout from {p.n_units} given centres; largest correction "
+              f"{layout['max_correction_m'] * 1e3:.3f} mm", flush=True)
+        if layout["orientation"] == "clockwise":
+            print("Warning: the ring A, B, C, ... runs clockwise, the mirror image of the "
+                  "regular ring (from image coordinates, was y flipped?)", flush=True)
     sys, units, references = create_system(p)
     NAMES = unit_names(units)
     rows, min_distances = [], {pair: 2 * p.R for pair in unit_pairs(units)}
@@ -58,6 +66,7 @@ def simulate(p, output, gif=True, verbose=True):
                                 for n, u, pos in zip(NAMES, units, initial_positions)},
         "final_active_rel_omega_rad_s": {n: omega(u.active) - omega(u.body) for n, u in zip(unit_names(units), units)},
         "simulated_duration_s": sys.GetChTime(),
+        "layout": layout,
     }
     summary["attachment"] = analyze(rows, p)
     write_outputs(rows, p, summary, output)

@@ -1,13 +1,19 @@
 """Physical checks of the laws, without PyChrono dynamics (fast)."""
 import json
 import math
+import random
+import tempfile
 import unittest
 from pathlib import Path
 from granulobot.parameters import Parameters
 from granulobot.model.magnets import cross, dipoles, for_parameters, AxialCylinders
 from granulobot.model.motor import friction, dc_motor, oscillator_voltage, update_sign
 from granulobot.output.analysis import analyze, oscillation
-from granulobot.simulation.layout import coupled_pairs, ring_positions
+from granulobot.simulation.layout import (coupled_pairs, orientation, ring_positions,
+                                          snap_centres, unit_centres)
+
+CONFIGS = Path(__file__).resolve().parent.parent / 'configs'
+SIX = (3.25, -3.25, 3.25, -3.25, 3.25, -3.25)
 
 
 class PhysicsLaws(unittest.TestCase):
@@ -189,6 +195,114 @@ class RingLayout(unittest.TestCase):
         self.assertEqual(len(pairs), 6)
         self.assertIn('F_active/A_free', pairs)
         self.assertEqual(len(analyze(rows, p)['units']), 6)
+
+
+class InitialLayout(unittest.TestCase):
+    """Spec 011: given unit centres, snapped to a nearby coupled ring."""
+    side = 2 * Parameters().R + Parameters().initial_gap
+    example = tuple(tuple(c) for c in json.loads(
+        (CONFIGS / 'layout_ring6_irregular.json').read_text(encoding='utf-8'))['centres'])
+
+    def assert_valid(self, centres, pairs):
+        coupled = {frozenset(pair) for pair in pairs}
+        n = len(centres)
+        for i in range(n):
+            for j in range(i + 1, n):
+                d = math.dist(centres[i], centres[j])
+                if frozenset((i, j)) in coupled:
+                    self.assertAlmostEqual(d, self.side, delta=1e-9)
+                else:
+                    self.assertGreaterEqual(d, self.side - 1e-9)
+
+    def test_default_is_the_regular_ring(self):
+        for n in (2, 3, 6):
+            p = Parameters(n_units=n, target_voltages=(1,) * n)
+            p.check()
+            self.assertEqual(unit_centres(p), (ring_positions(n, self.side), {"source": "regular"}))
+
+    def test_regular_ring_given_as_centres_is_unchanged(self):
+        centres, corrections = snap_centres(ring_positions(6, self.side), coupled_pairs(6), self.side, 0.1)
+        self.assertLess(max(corrections), 1e-12)
+
+    def test_noisy_irregular_ring_is_snapped(self):
+        rng = random.Random(11)
+        noisy = [(x + rng.uniform(-1e-3, 1e-3), y + rng.uniform(-1e-3, 1e-3)) for x, y in self.example]
+        centres, corrections = snap_centres(noisy, coupled_pairs(6), self.side, 0.1)
+        self.assert_valid(centres, coupled_pairs(6))
+        for k in (0, 1):  # the projection keeps the centroid
+            self.assertAlmostEqual(sum(c[k] for c in centres), sum(c[k] for c in noisy), delta=1e-12)
+        self.assertLess(max(corrections), 3e-3)
+        self.assertGreater(max(corrections), 1e-5)
+
+    def rhombus(self, degrees):
+        s, a = self.side, math.radians(degrees)
+        return ((0, 0), (s, 0), (s + s * math.cos(a), s * math.sin(a)), (s * math.cos(a), s * math.sin(a)))
+
+    def test_overlapping_non_neighbours_are_pushed_apart(self):
+        # A rhombus of 4 with a 50 degree angle: its short diagonal is 0.85 side.
+        rhombus = self.rhombus(50)
+        self.assertLess(math.dist(rhombus[1], rhombus[3]), self.side)
+        centres, corrections = snap_centres(rhombus, coupled_pairs(4), self.side, 0.1)
+        self.assert_valid(centres, coupled_pairs(4))
+        self.assertLess(max(corrections), 0.1 * self.side)
+
+    def test_orientation(self):
+        self.assertEqual(orientation(self.example), 'counterclockwise')
+        self.assertEqual(orientation(ring_positions(6, self.side)), 'counterclockwise')
+        self.assertIsNone(orientation(ring_positions(2, self.side)))
+        mirrored = tuple((x, -y) for x, y in self.example)  # y not flipped from image rows
+        p = Parameters(n_units=6, target_voltages=SIX, initial_centres=mirrored)
+        p.check()
+        self.assertEqual(unit_centres(p)[1]["orientation"], 'clockwise')
+
+    def test_two_units_one_pair(self):
+        centres, _ = snap_centres(((0, 0), (0, 1.03 * self.side)), coupled_pairs(2), self.side, 0.1)
+        self.assertAlmostEqual(math.dist(*centres), self.side, delta=1e-9)
+        self.assertAlmostEqual(centres[0][0], 0, delta=1e-15)  # along y, as given
+
+    def test_refusals(self):
+        pairs = coupled_pairs(6)
+        swapped = (self.example[0], self.example[2], self.example[1]) + self.example[3:]
+        for bad in ([(1000 * x, 1000 * y) for x, y in self.example], swapped):  # mm, wrong order
+            with self.subTest(bad=bad[:2]), self.assertRaises(ValueError):
+                snap_centres(bad, pairs, self.side, 0.1)
+        with self.assertRaises(ValueError):  # does not converge
+            noisy = [(x + 1e-3, y) if i % 2 else (x, y) for i, (x, y) in enumerate(self.example)]
+            snap_centres(noisy, pairs, self.side, 0.1, sweeps=1)
+        with self.assertRaises(ValueError):  # a 10 degree rhombus: B and D would move 0.41 side
+            snap_centres(self.rhombus(10), coupled_pairs(4), self.side, 0.1)
+        with self.assertRaises(ValueError):  # NaN reaches the projection when called directly
+            snap_centres(((0, 0), (math.nan, 0)), coupled_pairs(2), self.side, 0.1)
+        for centres in (self.example[:5], self.example[:5] + ((math.nan, 0),),
+                        self.example[:5] + ((0, 0, 0),)):
+            with self.subTest(centres=centres[-1]), self.assertRaises(ValueError):
+                Parameters(n_units=6, target_voltages=SIX, initial_centres=centres).check()
+        far = tuple((x + 0.95, y) for x, y in self.example)  # off the 2 m ground
+        with self.assertRaises(ValueError):
+            Parameters(n_units=6, target_voltages=SIX, initial_centres=far).check()
+        Parameters(n_units=6, target_voltages=SIX, initial_centres=far, ground_enabled=False).check()
+
+    def test_layout_file_and_params_file_agree(self):
+        a = Parameters(target_voltages=SIX).load_layout(CONFIGS / 'layout_ring6_irregular.json')
+        a.check()
+        self.assertEqual(a.n_units, 6)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'params.json'
+            path.write_text(json.dumps({"parameters": {"n_units": 6, "initial_centres":
+                                                       [list(c) for c in self.example]}}))
+            b = Parameters(target_voltages=SIX).update_from_files([path])
+            b.check()
+            self.assertEqual(unit_centres(a), unit_centres(b))
+            with self.assertRaises(ValueError):
+                Parameters().load_layout(path)  # no "centres" key
+            for centres in (5, []):
+                path.write_text(json.dumps({"centres": centres}))
+                with self.subTest(centres=centres), self.assertRaises(ValueError):
+                    Parameters().load_layout(path)
+        centres, report = unit_centres(a)
+        self.assertEqual(report["source"], "centres")
+        self.assertLess(report["max_correction_m"], 1e-4)  # rounded to 0.1 mm
+        self.assert_valid(centres, coupled_pairs(6))
 
 
 class Oscillator(unittest.TestCase):

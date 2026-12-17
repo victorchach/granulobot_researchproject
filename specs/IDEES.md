@@ -180,6 +180,24 @@ is not lost when the idea leaves this list.
   - **Next.** Wait for the measurement (decided 2026-12-15); meanwhile
     roadmap step 2 starts with the liquid state.
 
+## Numerical issues
+
+- Drift on the ground at dt = 1e-5 with the paper unit (found 2026-12-16,
+  while testing spec 011). Without motors, the regular 6-unit ring slides as
+  a block in +y at a steady ~11 mm/s from ~0.02 s: 0.9 mm in 0.1 s (3 units:
+  2.1 mm). The shells turn about -1 deg and the free rotors about +1.7 deg.
+  It does not happen at dt = 5e-5 or 2.5e-5 (under 0.05 mm, just the gap
+  closing), nor at dt = 1e-4 over 0.5 s. With the prototype dimensions
+  (`configs/prototype_hugo.json`) it is only 0.056 mm, so spec 009 made it
+  visible. It comes from the ground contact: 0.14 mm with no ground, 0.33 mm
+  with `contact_recovery_speed = 0.1` instead of 10 m/s, 53 mm with
+  `ground_model = 'bullet'`; a tighter solver tolerance (1e-12, 5000
+  iterations) changes nothing. The ring scenarios run at dt = 1e-4, so
+  they are not affected, but the default dt is 1e-5. Next: look at the
+  central ground contact and the ground clutch at small dt (recovery speed,
+  compliance, contact point under the eccentric free rotor); then decide
+  whether to lower the recovery speed or change the default dt.
+
 ## Running many configurations
 
 - Batch runs: give several parameter files (or a sweep over one parameter)

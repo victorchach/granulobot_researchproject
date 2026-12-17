@@ -131,6 +131,45 @@ class Dynamics(unittest.TestCase):
         for g in hexagon:
             self.assertAlmostEqual(g, triangle[0], delta=1e-12)
 
+    def test_given_layout_holds_without_motors(self):
+        # Spec 011: from the irregular example the units stay put and coupled.
+        # dt = 1e-4 as in the ring scenarios: at 1e-5 the paper unit drifts on
+        # the ground even from the regular ring (open issue, specs/IDEES.md).
+        p = Parameters(duration=0.05, motors_enabled=False, target_voltages=(0,) * 6,
+                       dt=1e-4)
+        p.load_layout(REPO_ROOT / 'configs' / 'layout_ring6_irregular.json')
+        sys, units, refs = create_system(p)
+        for i, u in enumerate(units):  # each active magnet on the line towards unit i+1
+            _, _, a, _ = u.magnet(True, p)
+            c, c_next = u.body.GetPos(), units[(i + 1) % 6].body.GetPos()
+            to_next, to_magnet = (c_next.x - c.x, c_next.y - c.y), (a[0] - c.x, a[1] - c.y)
+            self.assertAlmostEqual(to_next[0] * to_magnet[1] - to_next[1] * to_magnet[0], 0, delta=1e-12)
+            self.assertGreater(to_next[0] * to_magnet[0] + to_next[1] * to_magnet[1], 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, summary = simulate(p, Path(tmp) / 'layout', gif=False, verbose=False)
+        self.assertEqual(summary['layout']['source'], 'centres')
+        self.assertLess(max(summary['max_overlap_m'].values()), 0.001 * p.R)
+        # The magnets close the 0.05 mm initial gap (about 0.06 mm), then nothing moves.
+        self.assertLess(max(summary['final_displacement_m'].values()), 0.005 * p.R)
+        pairs = summary['attachment']['pairs']
+        self.assertEqual(len(pairs), 6)
+        self.assertTrue(all(pair['stays_close'] for pair in pairs.values()))
+
+    def test_two_units_face_each_other_along_given_centres(self):
+        # Spec 011: A's active magnet points at B and B's free magnet at A,
+        # also when the pair is not along x.
+        p = Parameters(n_units=2, target_voltages=(0, 0))
+        s = 2 * p.R + p.initial_gap
+        p.initial_centres = ((0.0, 0.0), (s * math.cos(1.0), s * math.sin(1.0)))
+        p.check()
+        sys, units, refs = create_system(p)
+        for u, active, other in ((units[0], True, units[1]), (units[1], False, units[0])):
+            _, _, m, _ = u.magnet(active, p)
+            c, o = u.body.GetPos(), other.body.GetPos()
+            to_other, to_magnet = (o.x - c.x, o.y - c.y), (m[0] - c.x, m[1] - c.y)
+            self.assertAlmostEqual(to_other[0] * to_magnet[1] - to_other[1] * to_magnet[0], 0, delta=1e-12)
+            self.assertGreater(to_other[0] * to_magnet[0] + to_other[1] * to_magnet[1], 0)
+
     def test_hexagon_alternating_short_run(self):
         p = Parameters(n_units=6, target_voltages=(3.25, -3.25, 3.25, -3.25, 3.25, -3.25),
                        duration=0.003, startup_ramp=0)

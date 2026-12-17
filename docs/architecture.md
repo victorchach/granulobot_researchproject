@@ -23,7 +23,7 @@ src/granulobot/               the simulator package
 │
 ├── simulation/               HOW a run works
 │   ├── world.py              create_system: solver, ground, placement of the units
-│   ├── layout.py             ring_positions, coupled_pairs (no PyChrono)
+│   ├── layout.py             ring_positions, coupled_pairs, snap_centres, unit_centres (no PyChrono)
 │   ├── loop.py               simulate: the time loop, summary, outputs
 │   └── recording.py          measure (one CSV row), CSV and JSON writing
 │
@@ -35,7 +35,7 @@ tests/
 └── test_dynamics.py          short PyChrono runs                  (make validate)
 scripts/
 └── campaign.py               scenario sweeps and convergence campaigns
-configs/                      parameter files for --params
+configs/                      parameter files for --params, layout files for --layout
 ```
 
 Where future work goes: a new layout in `simulation/layout.py` (the N-unit
@@ -58,6 +58,7 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
    PARAMETERS = Parameters()  all defaults                 [parameters.py]
    parse the CLI options (argparse)
    p = PARAMETERS, then each --params JSON in order (Parameters.update_from_files),
+   then --layout (Parameters.load_layout: initial_centres, n_units),
    then the flags override it
    │
    ▼
@@ -70,8 +71,11 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
    │     ├─ ChSystemNSC(), solver PSOR or APGD             [PyChrono]
    │     ├─ fixed reference body (ChBody), the guides' anchor
    │     ├─ the ground, if ground_enabled: ChBodyEasyBox        [PyChrono]
-   │     ├─ positions: ring_positions(n_units, side)   [simulation/layout.py]
-   │     │    2 units face to face, or a ring of N on a regular polygon
+   │     ├─ positions: unit_centres(p)                 [simulation/layout.py]
+   │     │    no initial_centres: ring_positions(n_units, side),
+   │     │    2 units face to face, or a ring of N on a regular polygon;
+   │     │    else snap_centres: the given centres projected onto a ring
+   │     │    with coupled pairs at side (spec 011)
    │     ├─ per unit: create_unit(...)                       [model/unit.py]
    │     │    shell, active rotor, free rotor, free wheel
    │     │    ├─ ChLinkMateGeneric  guide: blocks tipping only
