@@ -79,9 +79,20 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
     (`docs/model.md`); each unit's starting sign is the sign of its entry
     in `--voltages`. So starts with non-alternating signs (all the same,
     random patterns) need no code change.
-  - What does not exist yet: random initial rotor angles, speeds or
-    positions. They need a spec (`feature` workflow). A metric and the
-    criterion for "converged" are also to choose.
+  - Initial positions: spec 011 (2026-12-16) starts the units from a
+    file of centres (`--layout`), for example taken from a top-view video
+    of the real robots.
+  - What does not exist yet: random initial rotor angles or speeds. They
+    need a spec (`feature` workflow).
+  - Finding (2026-12-16, journal entry 11): from a deformed start, the
+    liquid ring of 6 does not return to the regular hexagon. It settles,
+    with a time constant of 30 to 40 s, into a shape where A, C, E and
+    B, D, F form two equilateral triangles whose sizes depend on the
+    start; these shapes are neutral equilibria and the regular hexagon is
+    one of them. So the "converged" criterion of the liquid state must
+    allow for that family (proposed: the distance to the two-triangle
+    shapes, `results/README.md`), and a top-view video of the real ring
+    should show which shape it ends in.
 
 ## Step 3: match reality
 

@@ -53,8 +53,13 @@ when stated.
 | Change of distance to the centroid | r_i(t) − r_i(0.6 s). The reference is taken just after the start ramp, during which the initial 50 µm gap between the shells closes. |
 | Shape spread | max_i − min_i of the change of distance to the centroid, at one instant. 0 for a ring that keeps its shape. |
 | Neighbour distance | \|P_{i+1}(t) − P_i(t)\|, the last unit paired with the first. |
-| Neighbour gap | Neighbour distance minus 2R (R = 35 mm): 0 when the two shells touch, 0.05 mm at t = 0 (the initial gap). |
+| Neighbour gap | Neighbour distance minus 2R (R = 35 mm up to journal entry 10, 24 mm since spec 009): 0 when the two shells touch, 0.05 mm at t = 0 (the initial gap). |
 | Interior angle at unit i | Angle between P_{i−1} − P_i and P_{i+1} − P_i. 120° for every unit of a regular hexagon. |
+| Signed interior angle | The same angle for a counterclockwise ring, measured so that it can exceed 180° at a concave corner: 180° minus the turn from P_i − P_{i−1} to P_{i+1} − P_i, in (−180°, 180°]. Equal to the interior angle at a convex corner (journal entry 11 on). |
+| Distance to the regular hexagon | max_i \|signed interior angle at unit i − 120°\|, at one instant, in degrees. 0 for a regular hexagon. |
+| Distance to the two-triangle shapes | max_i \|a_i + a_{i+1} − 240°\|, with a_i the signed interior angle at unit i, at one instant, in degrees. 0 when the units A, C, E and B, D, F each form an equilateral triangle (of any two sizes) in a ring of 6 with equal sides; the regular hexagon is the case of two equal triangles. |
+| Triangle mean side and spread | For a ring of 6, the triangles A-C-E and B-D-F: the mean of their three side lengths, and max − min of these three lengths (0 for an equilateral triangle). |
+| Relaxation time τ | −1 / slope of a straight-line fit of ln(distance) against t, over a stated window that starts after the fast transient of the first seconds. The distance is the distance to the two-triangle shapes (journal entry 11), unless stated. |
 | Exaggerated shape (`shape_exaggerated.png`) | Positions at 0.6 s and at the end, each taken relative to its own centroid. The rigid rotation is removed by the best-fit rotation (least squares, SVD) that maps the late shape onto the early one. The remaining displacement is multiplied by a stated factor (30). |
 | Alternation of the rotor directions | Share of samples, after the start ramp, where the signs of `<X>_active_rel_omega_rad_s` alternate around the ring. |
 | Opposite directions at a pair | For two neighbours, the share of samples after the start ramp where their `<X>_active_rel_omega_rad_s` have opposite signs. 1 at every pair when the directions alternate. |

@@ -40,4 +40,13 @@ Nothing pending.
 
 ## 4-results
 
-Nothing pending.
+- **Journal entry 11: from a deformed start, the liquid ring settles into
+  two triangles.** Folder `results/2026-12-16-layout-convergence/`:
+  `convergence.png` (shapes of the four runs, distance to the regular
+  hexagon and to the two-triangle shapes) and the ×20 GIFs
+  `converge_squashed_x20.gif`, `converge_messy_x20.gif`,
+  `converge_messy2_x20.gif`. Tell it in the order it happened: the
+  squashed start seems to show the ring regularising, the random starts
+  show it does not, the hold run shows the family is neutral. End on what
+  it changes for step 2 (the convergence criterion, what to look for in
+  the video of the real ring). Added 2026-12-17.
