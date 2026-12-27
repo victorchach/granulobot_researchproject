@@ -195,10 +195,39 @@ is not lost when the idea leaves this list.
 
 ## Later steps
 
-- Self-organizing control u_i = |u| sgn(dθ_i/dt) (eq. 7) for step 2.
-- Full feedback law U = u - (αη0/k)dθ/dt - (G/k)θ (eq. 2) for the
-  self-oscillating solid.
+- Test self-organization from different starts with the existing oscillator
+  controller (eq. 7 with G = α = 0, eq. 2 with feedback). Set the voltage
+  limit explicitly. A bias of 1.7 V alone does not bound the feedback term.
 - Static vs kinetic friction (stick-slip) on steric contacts.
 - Performance for 2 to 5 min runs at dt = 1e-5 s: magnetism computed in pure
   Python over all magnet pairs at every step (vectorize, or use a neighbour
   cutoff).
+
+## Can each unit use its own motion to choose a drive?
+
+[Wang and Li (2025), Eq. 1 and Fig. 7](https://doi.org/10.1002/advs.202509389)
+use the motion of a flexible arm to identify tools and hammer orientations.
+The arm transforms the input mechanically. A weighted sum of measured
+displacements gives a score. Try the same principle on the ring.
+
+- **Which unit landed?** Start with the [rolling trials](../results/2026-12-17-floor-rolling/).
+  Fit a linear score to recent local acceleration, integrated shell rate,
+  relative rotor speed and applied voltage. Label the unit's own first
+  arrival +1 and transmitted shocks −1. Use rim clearance only to label
+  examples. Keep entire trials and drive patterns aside for testing.
+  Count missed arrivals, extra triggers and delay. Compare with the
+  acceleration-only rule. A separate test must include gentle landings
+  below 3 g and quiet intervals.
+- **How much grip is available?** Use the same short probe on floors with
+  different `mu_floor`. Include trials with and without slip. Check whether
+  the on-board signals distinguish surfaces when the probe barely slips.
+- **Which drive works?** Compare a fixed schedule with periodic drives
+  at opposite phase lags (try ±120° for six units). Repeat each drive
+  from matched starts on each surface. Record forward speed and pair
+  separation. If the best drive changes with grip, test whether the
+  sensor score can select it on unseen runs. Compare with the best
+  single fixed drive across all surfaces.
+
+Keep the motor limit at ±1.7 V. The controller can adjust a forced drive's
+phase or frequency, or the oscillator's gains G and α. The floor friction
+belongs to the environment. No classifier or adaptive drive has been tested.

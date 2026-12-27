@@ -79,9 +79,15 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
     (`docs/model.md`); each unit's starting sign is the sign of its entry
     in `--voltages`. So starts with non-alternating signs (all the same,
     random patterns) need no code change.
-  - What does not exist yet: random initial rotor angles, speeds or
-    positions. They need a spec (`feature` workflow). A metric and the
-    criterion for "converged" are also to choose.
+  - The CLI on this branch does not initialise random rotor angles or
+    speeds. The general convergence criterion remains open.
+- [One initial draw](../results/2026-12-22-ring6-phases/) reached alternating
+  phases with local feedback. The start of the two-second window shifted
+  from 11.680 to 17.395 s when the step doubled. This API experiment leaves
+  convergence from arbitrary initial states open.
+- [The vertical ring](../results/2026-12-17-floor-rolling/) rolled half a
+  turn under timed commands. The next question is whether each unit can
+  detect its own landing from on-board measurements.
 
 ## Step 3: match reality
 

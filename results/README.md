@@ -60,7 +60,11 @@ when stated.
 | Opposite directions at a pair | For two neighbours, the share of samples after the start ramp where their `<X>_active_rel_omega_rad_s` have opposite signs. 1 at every pair when the directions alternate. |
 | Mean body speed | Mean over time of `<X>_body_omega_rad_s` after the start ramp, or of its absolute value over a stated window. |
 | Sum of the rotor speeds | Σ_i `<X>_active_rel_omega_rad_s` at each sample, given as its mean over time and its largest absolute value. |
-| Rotor angle θ_i | `<X>_active_rel_angle_rad`: angle of the active rotor relative to the shell, counting whole turns, 0 at t = 0 (spec 007). |
+| Rotor angle θ_i | `<X>_active_rel_angle_rad` measures the active rotor angle relative to the shell, counting whole turns. It starts at zero unless the experiment sets initial phases. |
+| Horizontal travel | Final minus initial `com_x_m` in the side view. The centre of mass includes all moving bodies. Positive X points right. |
+| First arrival | First sample with shell centre height minus R at most 20 µm for an initially raised unit. This measures proximity. A load measurement would need the individual floor force. |
+| Estimated specific force | Acceleration at a shell-fixed point minus gravity, expressed in shell axes. Magnitudes in g use 9.81 m/s². |
+| Alternating phase spread | Shortest arc containing the fundamental phases of all relative angles after subtracting 180° from every second unit. Zero means perfect alternation. |
 | Bias sign s_i | `<X>_bias_sign`: the remembered sgn(θ̇_i) of the `oscillator` mode, +1 or −1; 0 in the other modes. |
 | Oscillation frequency and amplitude | `oscillator` mode, after the start ramp: frequency of the largest peak of the amplitude spectrum of θ_i (Hz, resolution 1 / window), and (max θ_i − min θ_i) / 2. The summary also gives the linear trend of θ_i over the window (`angle_trend_rad`, slope of a straight-line fit times the window length): when it is not small against the amplitude, θ_i drifts (a rotor left its notch) and the three oscillation measures do not apply. |
 | S_max, ⟨S_max⟩ | S_max: largest value, above zero frequency, of the single-sided FFT amplitude spectrum of θ_i (mean removed), in rad. ⟨S_max⟩: its mean over the units (paper eq. 19). |

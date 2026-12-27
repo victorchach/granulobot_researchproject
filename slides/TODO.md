@@ -47,4 +47,11 @@ Nothing pending.
 
 ## 4-results
 
-Nothing pending.
+- **Entry 12. Rolling on a level floor.** Show support transfers, then the
+  shock in units still above the floor. Use `rolling_summary.png` and
+  `accelerometer/first_impact.png` in `results/2026-12-17-floor-rolling/`.
+  The drive was timed. Added 2026-12-27.
+- **Entry 13. Random phases with two drive laws.** Show the difference
+  between matching frequency and alternating phase on the table.
+  Use `forced_1hz/phase_comparison.png` and `synchronised/synchronisation.png`
+  in `results/2026-12-22-ring6-phases/`. Added 2026-12-27.

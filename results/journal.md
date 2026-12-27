@@ -261,3 +261,32 @@ Folder: [`2026-12-05-ground-torsion-clutch/`](2026-12-05-ground-torsion-clutch/)
   measured before it is added (`specs/IDEES.md`, step 1b; question for the
   supervisor). Next comes a pass on the slides to explain the work of this
   week, then the entry 5 recheck.
+
+Entry 11 covers the 2026-12-16 layout experiment on `main`.
+
+## 12. Rolling on a level floor, 2026-12-17
+
+[Measurements and sensor checks](2026-12-17-floor-rolling/)
+
+- **Why** Driving two units can shift the centre of mass while both stay
+  on the floor. Can the ring transfer support to successive neighbours?
+- **What we saw** A timed sequence moved the ring 227.8 mm in 6 s.
+  C, D and E reached the floor in order. When C landed, D and E also
+  exceeded an estimated 3 g while more than 40 mm above the floor.
+- **Limits** Half a turn on one surface. The sensor traces come from stored
+  positions. They did not trigger any motor.
+- **Next** Test landing detection on unseen trials before using it to
+  change the timing. See [the sensor idea](../specs/IDEES.md#can-each-unit-use-its-own-motion-to-choose-a-drive).
+
+## 13. Random phases with two drive laws, 2026-12-22
+
+[Measurements and phase comparison](2026-12-22-ring6-phases/)
+
+- **Why** Before coordinating the rolling sequence, check whether a common
+  frequency produces alternating phases in the top-view ring.
+- **What we saw** Local feedback reached the target from 11.68 to 13.68 s.
+  With 1 Hz forcing, B led A by 24.5° in the final cycle. The six rotors
+  never met the alternating phase criterion in 20 s.
+- **Limits** One draw of initial phases. Feedback allowed a temporary gap
+  at startup. The two drives differ in both control law and frequency.
+- **Next** Test several starts and deliberate phase lags on the floor.

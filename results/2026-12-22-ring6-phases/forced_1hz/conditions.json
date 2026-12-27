@@ -1,0 +1,36 @@
+{
+  "seed": 20261222,
+  "phases_deg": [
+    176.95742321707488,
+    208.39995365941718,
+    14.502033164488717,
+    298.782285497094,
+    167.51078093959234,
+    73.7567570765916
+  ],
+  "theta_rad": [
+    0.02653901418593298,
+    -0.23781174880704728,
+    0.12520717950858493,
+    -0.4382277925127755,
+    0.10812795371357535,
+    0.48004142442511566
+  ],
+  "omega_rad_s": [
+    -1.4978855518811673,
+    -1.3194734363237497,
+    1.452208132395472,
+    0.7222240766025585,
+    -1.4645050736106837,
+    0.41957368545126084
+  ],
+  "initialization": "theta=0.5*sin(phi), relative speed=1.5*cos(phi). Shell angle and speed are their negatives. Matched magnets at rest in world coordinates, compatible armature and clutch speeds. No ramp.",
+  "detection": "Sliding 1 Hz fundamental phase of relative angles over the last 1.000 s (one forcing period). Subtract 180 deg for B,D,F. Require spread <=15 deg, amplitudes >=0.05 rad, paired gaps <=3.05 mm continuously for 2 more seconds.",
+  "max_wait_for_sync_s": 20,
+  "max_spread_deg": 15.0,
+  "after_s": 2.0,
+  "stop_on_detachment": "Each integration step. First paired distance more than 3 mm above its initial value.",
+  "frequency_Hz": 1.0,
+  "peak_voltage_V": 1.7,
+  "drive": "Open loop. Voltage = 1.7 sin(2 pi t + initial phase). Feedback gain and alpha are unused in voltage mode. The parameter list stores the first commanded values. CSV voltage is from the preceding time step."
+}
