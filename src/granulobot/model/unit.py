@@ -163,8 +163,9 @@ def create_unit(sys, p, mat, frame, i, positions):
         p.body_inertia_factor * p.body_mass * p.R**2 - shaft_share))
     sys.AddBody(body)
     guide = chrono.ChLinkMateGeneric()
-    # With a ground: Z free, so the ground carries the weight, not the guide.
-    guide.SetConstrainedCoords(False, False, not p.ground_enabled, True, True, False)
+    # Only the horizontal setup needs Z travel to load its support.
+    lock_z = not p.ground_enabled or p.ground_model == 'floor'
+    guide.SetConstrainedCoords(False, False, lock_z, True, True, False)
     guide.Initialize(body, frame, chrono.ChFramed(pivot))
     sys.AddLink(guide)
     rotors = []

@@ -14,6 +14,7 @@ from granulobot.chrono_env import chrono, omega
 from granulobot.model.motor import apply_motor
 from granulobot.parameters import SHAFT_INERTIA, Parameters
 from granulobot.simulation.loop import simulate
+from granulobot.simulation.recording import measure
 from granulobot.simulation.world import create_system
 
 
@@ -238,6 +239,56 @@ class Armature(unittest.TestCase):
         self.assertTrue(all(r['A_bias_sign'] == 0 for r in rows))
 
 
+class Floor(unittest.TestCase):
+    def test_free_ring_on_smooth_floor(self):
+        p = Parameters()
+        p.update_from_files([REPO_ROOT / 'configs' / 'ring6_floor.json'])
+        p.mu_floor = 0
+        p.duration = 0.02
+        p.startup_ramp = 0.005
+        p.sample_rate = 100  # The ramp ends between two CSV samples.
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, summary = simulate(p, Path(tmp) / 'floor', gif=False, verbose=False)
+        for name in 'ABCDEF':
+            if name in 'AB':
+                self.assertAlmostEqual(rows[0][name + '_y_m'], p.R)
+            else:
+                self.assertGreater(rows[0][name + '_y_m'], p.R)
+            self.assertAlmostEqual(rows[-1][name + '_z_m'], rows[0][name + '_z_m'])
+        self.assertLess(max(abs(r['floor_Fx_N']) for r in rows), 1e-8)
+        self.assertLess(max(abs(r['com_x_m'] - rows[0]['com_x_m']) for r in rows), 1e-8)
+        self.assertAlmostEqual(summary['post_ramp']['start_s'], p.startup_ramp)
+        self.assertLess(abs(summary['post_ramp']['mean_vx_m_s']), 1e-6)
+
+    def test_weight_slip_and_lift_off(self):
+        # Centre both rotors for a static load test. Eccentric rotors swing under gravity.
+        p = Parameters(n_units=2, ground_model='floor', mu_floor=0.4, dt=1e-4,
+                       active_rotor_eccentricity=0, free_rotor_eccentricity=0)
+        sys, units, refs = create_system(p)
+        for u in units:
+            self.assertFalse(u.body.IsFixed())
+            self.assertIsNone(u.ground_clutch)
+        for _ in range(40):
+            sys.DoStepDynamics(p.dt)
+        row = measure(sys.GetChTime(), sys, units, p, refs[1])
+        self.assertAlmostEqual(row['floor_Fy_N'], 2 * p.M * p.gravity, delta=1e-4)
+        for part in ('body', 'wheel'):
+            self.assertAlmostEqual(row[f'A_contact_{part}_Fy_N'], p.M * p.gravity / 2, delta=1e-4)
+        for u in units:
+            for b in u.dynamic_bodies():
+                b.SetPosDt(chrono.ChVector3d(0.01, 0, 0))
+        sys.DoStepDynamics(p.dt)
+        row = measure(sys.GetChTime(), sys, units, p, refs[1])
+        self.assertLess(row['floor_Fx_N'], 0)
+        self.assertAlmostEqual(-row['floor_Fx_N'], p.mu_floor * row['floor_Fy_N'], delta=1e-5)
+        for u in units:
+            for b in u.dynamic_bodies():
+                b.SetPos(b.GetPos() + chrono.ChVector3d(0, 0.01, 0))
+        sys.DoStepDynamics(p.dt)
+        row = measure(sys.GetChTime(), sys, units, p, refs[1])
+        self.assertEqual((row['floor_Fx_N'], row['floor_Fy_N']), (0, 0))
+
+
 class GroundTorsion(unittest.TestCase):
     """Spec 008: the ground torsion is an exact Coulomb limit that does not depend on dt."""
 
@@ -283,7 +334,7 @@ if __name__ == "__main__":
     parser.add_argument("--animation", action="store_true", help="make the final animation after the tests")
     args = parser.parse_args()
     suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(case)
-                               for case in (Dynamics, Armature, GroundTorsion))
+                               for case in (Dynamics, Armature, GroundTorsion, Floor))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():
         raise SystemExit(1)

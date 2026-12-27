@@ -25,8 +25,8 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
   points at unit i+1 and its free magnet at unit i-1, so the ring closes on
   A. In a hexagon the two magnets of a unit are 120 degrees apart, compared
   with 60 degrees in the triangle.
-- Unit axes are vertical (top view). A guide blocks tipping (Rx/Ry) only, never
-  X, Y, Z or the rotation about Z.
+- Unit axes stay parallel to Z. A guide blocks tipping (Rx/Ry) and leaves X,
+  Y and rotation about Z free. Z travel is allowed on the horizontal support.
 - Planar projection: centres of mass and side contacts sit in a common plane.
   XY forces and Z torques are kept; tipping moments are dropped. The collision
   shapes keep both heights for the Bullet ground contact.
@@ -90,6 +90,30 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
   available but set to zero by default, to avoid counting an unknown
   resistance twice. A non-zero NSC spinning resistance has the 1/dt
   artefact described above.
+
+### Side view on a level floor (spec 012)
+
+`--floor` sets `ground_model="floor"`. Gravity acts along −Y. A and B
+start at y = R. All units can roll, slide or lift off. The guide fixes Z.
+Each rim has its own contact with the infinite plane y = 0. At its lowest
+point the normal gap is y − R and the horizontal speed is vx + R ωz.
+Chrono solves for the reaction N and friction |Fx| ≤ μ N at each contact.
+The estimated rim compliance is `compliance_shells` against a rigid plane.
+Two equal-radius rims can share the load. Their actual load split depends
+on relative radii and stiffness, which still need measurements.
+
+`mu_floor` describes the rim and surface together. The trial value 0.3 is
+independent of `mu_ground` and the friction between units. The torque comes
+from the contact lever arm. The horizontal support clutch stays off.
+During rapid slip, check for brief unloading and reaction spikes as the
+time step changes. Compare against a run with `--mu-floor 0`.
+
+The CSV gives the mass-weighted centre and velocity along X, including
+the eccentric rotors. The floor forces are totals on the ring at the
+sampled steps. Bottom-point velocities indicate slip only during contact.
+The JSON reports signed travel and mean velocity from the first dynamics
+step at or after the motor ramp if a later step exists. At 0 V the motors
+still brake electrically. The drive stays with each named unit.
 
 ## Magnets
 

@@ -1,10 +1,10 @@
 """Granulobots (2 facing units, or a ring of 3 to 26): motorised wheel, two
-rotors and free wheel, top view.
+rotors and free wheel, top view or --floor side view.
 
 The SI parameters and their origins are in parameters.py.
 Voltage control by default; no imposed speed or displacement.
 The ground provides the reaction to the weight and the NSC friction. A guide
-only blocks tipping (Rx/Ry), never X, Y, Z or the rotation about Z.
+blocks tipping and holds Z fixed for --floor or --no-ground.
 The unit has the paper's dimensions (spec 009); configs/prototype_hugo.json
 gives back the earlier prototype. The flush hollow magnets (outer diameter
 12 mm, length 15.5 mm) have their poles on the flat faces. Their planar field is computed from surface charges, with
@@ -24,6 +24,7 @@ Examples (conda env chrono, from the repo root):
     PYTHONPATH=src python -m granulobot --params configs/ring6_alternating.json
     PYTHONPATH=src python -m granulobot --units 4 --voltages 1 -1 1 -1
     PYTHONPATH=src python -m granulobot --params configs/ring6_oscillating.json
+    PYTHONPATH=src python -m granulobot --params configs/ring6_floor.json --mu-floor 0.3
 
 Outputs: GIF in real time, CSV of measurements, JSON of parameters/summary.
 Without --output, they go to runs/sim at the repo root.
@@ -65,6 +66,8 @@ def main():
     parser.add_argument("--no-motors", action="store_true")
     parser.add_argument("--no-magnetism", action="store_true")
     parser.add_argument("--no-ground", action="store_true")
+    parser.add_argument("--floor", action="store_true", help="side view with gravity along -Y and a floor at y = 0")
+    parser.add_argument("--mu-floor", type=float, help="rim/floor Coulomb coefficient in side view")
     parser.add_argument("--no-gif", action="store_true")
     parser.add_argument("--replay", type=Path, help="rebuild the GIF of a CSV without rerunning the dynamics")
     parser.add_argument("--output", type=Path, help="output path without extension (default: runs/sim)")
@@ -83,7 +86,10 @@ def main():
     if args.units is not None:
         p.n_units = args.units
     p.ideal_link = p.ideal_link or args.ideal_link
+    if args.floor:
+        p.ground_model = 'floor'
     for option, attribute in ((args.duration, "duration"), (args.dt, "dt"), (args.mode, "motor_mode"),
+                              (args.mu_floor, "mu_floor"),
                               (args.voltages, "target_voltages"), (args.speeds, "target_speeds"),
                               (args.gain, "feedback_gain"), (args.alpha, "damping_parameter")):
         if option is not None:

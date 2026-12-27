@@ -2,6 +2,17 @@
 
 Newest first. Each entry gives the decision and the reason for it.
 
+## 2026-12-17 — Free ring on a floor (spec 012)
+
+Hugo wants to test translation under gravity. The side view leaves every
+unit free in the plane, including D. Each rim contacts the floor through
+its own NSC constraint. The solver distributes the weight over the rims
+in contact, so a fixed load of M g per unit would give the wrong traction.
+Use a separate `mu_floor` (0.3 for exploration) to change the surface
+without changing interactions between neighbours. A and B start at the
+bottom and ramp to +1.7 V. Compare signed centre-of-mass travel against
+zero voltage, zero friction, reversed drives and alternating voltages.
+
 ## 2026-12-16: the defaults are the paper's unit (spec 009)
 
 - **What.** R = 24 mm, H = 62 mm, hollow N54 magnets Ø 12/3 × 15.5 mm,

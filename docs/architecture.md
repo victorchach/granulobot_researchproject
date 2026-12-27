@@ -74,7 +74,7 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
    │     │    2 units face to face, or a ring of N on a regular polygon
    │     ├─ per unit: create_unit(...)                       [model/unit.py]
    │     │    shell, active rotor, free rotor, free wheel
-   │     │    ├─ ChLinkMateGeneric  guide: blocks tipping only
+   │     │    ├─ ChLinkMateGeneric  guide: blocks tipping, also Z for floor or no ground
    │     │    ├─ ChLinkMotorRotationTorque  motor, active rotor <-> shell
    │     │    └─ ChLinkLockRevolute  pivots of free rotor and free wheel
    │     ├─ per unit, ground on with equivalent_disc: add_ground_torsion
@@ -86,7 +86,7 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
    │
    ├─ 2. LOOP: duration / dt steps (20 000 for 0.2 s at 1e-5 s) ───────────
    │   each step:
-   │   ├─ every 1/200 s: measure(t, sys, units, p) -> one CSV row
+   │   ├─ every 1/200 s: measure(t, sys, units, p, ground) -> one CSV row
    │   │                                         [simulation/recording.py]
    │   │    ├─ ComputeContactForces, GetPos, ...       [PyChrono]
    │   │    └─ angle(), omega()                           [chrono_env.py]
@@ -105,8 +105,8 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
    │   │    └─ AccumulateForce / AccumulateTorque      [PyChrono]
    │   └─ sys.DoStepDynamics(dt)                       [PyChrono]
    │        ├─ calls CircularContacts.OnCustomCollision:
-   │        │  contact points, normals, distances, and each unit's
-   │        │  ground clutch engaged only while it is on the ground
+   │        │  contact points, normals, distances, and, for equivalent_disc,
+   │        │  the ground clutch engaged only while the unit is supported
    │        │                                          [model/contacts.py]
    │        ├─ solves contact forces + Coulomb friction [PyChrono]
    │        └─ integrates velocities and positions     [PyChrono]
@@ -124,6 +124,15 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
 In short: `simulation/loop.py` drives a run, `model/` holds the physics we
 compute ourselves, PyChrono does the heavy work inside `DoStepDynamics`, and
 `output/` only runs at the end.
+
+## Floor mode (spec 012)
+
+`world.py` shifts the layout onto y = 0 and points gravity along −Y.
+`unit.py` locks Z. `CircularContacts.floor_contact` adds a contact at
+each rim near the plane. The fixed box supplies the collision model,
+with Bullet detection disabled. `recording.py` negates the force on that
+box to isolate the reaction on the ring. `loop.py` summarises travel
+after startup. The GIF and replay use the same floor line.
 
 ## Other entry points
 

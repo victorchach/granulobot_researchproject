@@ -1,0 +1,11 @@
+{
+  "parameters": {
+    "n_units": 6,
+    "ground_model": "floor",
+    "mu_floor": 0.3,
+    "target_voltages": [1.7, 1.7, 0, 0, 0, 0],
+    "duration": 2.0,
+    "dt": 0.0001
+  },
+  "origin": "Spec 012. A and B start on the floor. Both ramp to +1.7 V over 0.5 s. C to F retain electrical braking at 0 V. The floor coefficient is exploratory."
+}

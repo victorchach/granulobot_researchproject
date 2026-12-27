@@ -62,6 +62,7 @@ class Parameters:
     ground_friction_radius_factor: float = 2/3    # uniform-pressure disc: R_eff=2R/3
     gravity: float = 9.81
     mu_ground: float = 0.10                         # estimate, support to be specified
+    mu_floor: float = 0.30             # side view only, exploratory rim/floor pair (spec 012)
     ground_width: float = 2.0                     # m
     ground_thickness: float = 0.05
     # Extra resistances, off so that Coulomb is not counted twice.
@@ -178,8 +179,10 @@ class Parameters:
             raise ValueError(f"n_units must be an integer from 2 to {MAX_UNITS}")
         if self.solver not in ('PSOR', 'APGD'):
             raise ValueError('solver: PSOR or APGD')
-        if self.ground_model not in ('equivalent_disc', 'bullet'):
-            raise ValueError('ground_model: equivalent_disc or bullet')
+        if self.ground_model not in ('equivalent_disc', 'bullet', 'floor'):
+            raise ValueError('ground_model: equivalent_disc, bullet or floor')
+        if self.ground_model == 'floor' and not self.ground_enabled:
+            raise ValueError('The side-view floor requires ground contact')
         if self.magnet_orientation not in ('radial', 'axial'):
             raise ValueError('magnet_orientation: radial or axial')
         if self.magnet_model not in ('cylinders', 'dipoles'):
@@ -196,7 +199,7 @@ class Parameters:
                      "max_voltage", "max_current", "max_torque", "ground_width"):
             if not math.isfinite(getattr(self, name)) or getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive and finite")
-        if self.ground_enabled and self.n_units >= 3 and (
+        if self.ground_enabled and self.ground_model != 'floor' and self.n_units >= 3 and (
                 ring_radius(self.n_units, 2 * self.R + self.initial_gap) + self.R
                 > self.ground_width / 2):
             raise ValueError("The ring does not fit on the ground: increase ground_width")
@@ -245,7 +248,7 @@ class Parameters:
         if len(getattr(self, name)) < self.n_units:
             raise ValueError(f"{self.motor_mode} mode needs at least {self.n_units} "
                              f"{name}, got {len(getattr(self, name))}")
-        for name in ("mu_shells", "mu_ground", "gravity", "translation_damping",
+        for name in ("mu_shells", "mu_ground", "mu_floor", "gravity", "translation_damping",
                      "rotation_damping", "active_friction_torque",
                      "free_friction_torque", "free_viscosity", "initial_gap",
                      "startup_ramp", "moment_factor", "rolling_resistance",

@@ -16,6 +16,11 @@ Nothing pending.
 
 ## 2-model
 
+- **Spec 012.** Extend “What acts between two units, and with the ground”
+  with gravity along −Y, two rim contacts and the independent floor
+  coefficient. Explain the load split and the zero-friction control.
+  See `docs/model.md`. Added 2026-12-17.
+
 - **Condense the deck if it proves too long.** The 2026-12-08 update added
   nine slides on specs 007 and 008, at the level of detail asked for.
   Victor (2026-12-08): if we want to condense, it will be the next update.
@@ -36,7 +41,9 @@ Nothing pending.
 
 ## 3-architecture
 
-Nothing pending.
+- **Spec 012.** Update “What happens in one run” with the floor callback,
+  floor reaction and assembly centre of mass. See `docs/architecture.md`.
+  Added 2026-12-17.
 
 ## 4-results
 

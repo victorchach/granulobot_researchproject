@@ -27,6 +27,9 @@ def animate(rows, p, output):
     lim = max(max(xs) - min(xs), max(ys) - min(ys)) / 2 + 1.5 * p.R
     ax.set(xlim=(xc - lim, xc + lim), ylim=(yc - lim, yc + lim),
            xlabel="x (m)", ylabel="y (m)", aspect="equal")
+    if p.ground_model == 'floor':
+        ax.axhspan(yc - lim, 0, color="0.92")
+        ax.axhline(0, color="0.25", lw=1.5)
     circles, markers, trails, actives, frees, labels = [], [], [], [], [], []
     for i, n in enumerate(NAMES):
         c = f"C{i}"
@@ -59,7 +62,8 @@ def animate(rows, p, output):
                 artist.center = (r[f"{n}_{prefix}_magnet_x_m"],
                                  r[f"{n}_{prefix}_magnet_y_m"])
             labels[i].set_position((x, y))
-        title.set_text(f"{p.n_units} granulobots — {p.motor_mode} control\nt = {r['t_s']:.2f} s")
+        floor = f" — floor μ = {p.mu_floor:g}" if p.ground_model == 'floor' else ""
+        title.set_text(f"{p.n_units} granulobots — {p.motor_mode} control{floor}\nt = {r['t_s']:.2f} s")
         return (*circles, *markers, *trails, *actives, *frees, *labels, title)
 
     anim = FuncAnimation(fig, update, frames=len(rows), interval=1000 / p.fps)

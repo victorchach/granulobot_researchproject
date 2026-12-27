@@ -162,6 +162,23 @@ class RingLayout(unittest.TestCase):
             with self.subTest(**changes), self.assertRaises(ValueError):
                 Parameters(**changes).check()
 
+    def test_floor_config_and_friction(self):
+        p = Parameters()
+        self.assertEqual(p.ground_model, 'equivalent_disc')
+        path = Path(__file__).resolve().parent.parent / 'configs' / 'ring6_floor.json'
+        p.update_from_files([path])
+        p.check()
+        self.assertEqual((p.ground_model, p.n_units, p.mu_floor), ('floor', 6, 0.3))
+        self.assertFalse(p.ground_torsion)
+        self.assertEqual(list(p.target_voltages), [1.7, 1.7, 0, 0, 0, 0])
+        p.mu_floor = 0
+        p.check()
+        for mu in (-0.1, math.inf, math.nan):
+            with self.assertRaisesRegex(ValueError, 'mu_floor'):
+                Parameters(ground_model='floor', mu_floor=mu).check()
+        with self.assertRaisesRegex(ValueError, 'requires ground'):
+            Parameters(ground_model='floor', ground_enabled=False).check()
+
     def test_ring6_config_loads(self):
         path = Path(__file__).resolve().parent.parent / 'configs' / 'ring6_alternating.json'
         values = json.loads(path.read_text(encoding='utf-8'))['parameters']

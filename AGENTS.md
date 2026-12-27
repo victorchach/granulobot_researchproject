@@ -114,7 +114,7 @@ Useful simulator flags: `--units N` (2 to 26), `--duration`, `--dt`,
 `--mode {voltage,speed,torque,oscillator}`, `--voltages V ...`, `--speeds W ...` (one
 value per unit, in order A, B, ...; in `oscillator` mode the sign of each
 voltage sets the initial direction), `--gain G`, `--alpha A` (eq. 2),
-`--no-motors`, `--no-magnetism`, `--no-ground`, `--no-gif`,
+`--no-motors`, `--no-magnetism`, `--no-ground`, `--no-gif`, `--floor`, `--mu-floor MU`,
 `--ideal-link`, `--params file.json` (repeatable: later files override
 earlier ones, e.g. `--params configs/prototype_hugo.json --params
 configs/ring6_oscillating.json` for the prototype dimensions). Run a short probe first
@@ -137,6 +137,12 @@ at `dt = 1e-4 s`.
 The 6-unit ring in the self-oscillating state (roadmap step 1b, paper eq. 2,
 spec 007):
 `make sim NAME=ring6_osc ARGS="--params configs/ring6_oscillating.json --dt 1e-4"`.
+
+The free ring on a level floor (spec 012) uses
+`make sim NAME=ring6_floor ARGS="--params configs/ring6_floor.json"`.
+A and B start on the floor and ramp to +1.7 V. C through F stay at 0 V.
+Use `--mu-floor 0` for the frictionless control or `--voltages` for a new
+drive pattern. The side view (`--floor`) needs ground contact.
 
 ## Architecture (src/granulobot/)
 
@@ -205,8 +211,8 @@ the known limitations.
 
 ## Conventions
 
-- SI units everywhere. z points up; unit axes are vertical (top view, flat on
-  the support); units are named A, B, C, ...
+- SI units everywhere. Unit axes point along Z. Up is Z in the top view
+  and Y in the floor experiment. Units are named A, B, C, ...
 - Every parameter default records its origin: measured, from the paper, or an
   estimate. Never change a physical default without a source, and record the
   change in `docs/decisions.md`.

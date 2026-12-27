@@ -10,15 +10,18 @@ class CircularContacts(chrono.CustomCollisionCallback):
     """Exact geometry of the side contact for cylinders parallel to Z.
 
     Only the detection changes: the normal and Coulomb constraints are still
-    computed by Chrono NSC. Bullet still detects the ground contacts.
-    This model suits imposed vertical axes, not tilted cylinders.
+    computed by Chrono NSC. Only the Bullet support uses box detection.
+    All unit axes stay parallel to Z.
     """
     def __init__(self, units, mat, p, ground=None):
         super().__init__()
         self.units, self.mat, self.p = units, mat, p
         self.ground = ground
         self.mat_support = chrono.ChContactMaterialNSC()
-        self.mat_support.SetFriction(p.mu_ground)
+        self.mat_support.SetFriction(p.mu_floor if p.ground_model == 'floor' else p.mu_ground)
+        if p.ground_model == 'floor':
+            # One compliant rim against a rigid plane. Chrono sums both materials.
+            self.mat_support.SetCompliance(p.compliance_shells / 2)
         self.mat_support.SetRestitution(p.restitution)
         # No NSC spinning friction: the torsion is each unit's ground clutch
         # (spec 008), engaged below while the unit rests on the ground.
@@ -29,6 +32,11 @@ class CircularContacts(chrono.CustomCollisionCallback):
 
     def OnCustomCollision(self, sys):
         p = self.p
+        if p.ground_model == 'floor':
+            for u in self.units:
+                self.floor_contact(sys, u.body)
+                if u.wheel is not None:
+                    self.floor_contact(sys, u.wheel)
         if self.ground is not None and p.ground_model == 'equivalent_disc':
             for u in self.units:
                 support = u.support(p)
@@ -56,6 +64,21 @@ class CircularContacts(chrono.CustomCollisionCallback):
                                  True, p)
         if p.magnet_contact and not p.ideal_link:
             self.magnet_contact(sys, p)
+
+    def floor_contact(self, sys, rim):
+        # Infinite plane. The contact arm gives vx + R*omega_z at each rim.
+        pos = rim.GetPos()
+        gap = pos.y - self.p.R
+        if gap > 2 * self.p.collision_envelope:
+            return
+        info = chrono.ChCollisionInfo()
+        info.modelA, info.modelB = self.ground.GetCollisionModel(), rim.GetCollisionModel()
+        info.vN = chrono.ChVector3d(0, 1, 0)
+        info.vpA = chrono.ChVector3d(pos.x, 0, pos.z)
+        info.vpB = chrono.ChVector3d(pos.x, gap, pos.z)
+        info.distance = gap
+        info.eff_radius = self.p.R
+        sys.GetContactContainer().AddContact(info, self.mat_support, self.mat_support)
 
     def rim_contact(self, sys, a, b, free, p):
         # Two independent rim planes, not a single cylinder.

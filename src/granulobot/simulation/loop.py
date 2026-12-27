@@ -8,13 +8,15 @@ from granulobot.model.motor import apply_motor
 from granulobot.model.unit import unit_names, unit_pairs
 from granulobot.output.analysis import analyze
 from granulobot.output.animation import animate
-from granulobot.simulation.recording import measure, write_outputs
+from granulobot.simulation.recording import centre_x, measure, write_outputs
 from granulobot.simulation.world import create_system
 
 
 def simulate(p, output, gif=True, verbose=True):
     p.check()
     sys, units, references = create_system(p)
+    ground = references[1]
+    ramp_end = None
     NAMES = unit_names(units)
     rows, min_distances = [], {pair: 2 * p.R for pair in unit_pairs(units)}
     max_force, max_speed, electrical_energy = 0.0, 0.0, 0.0
@@ -26,8 +28,10 @@ def simulate(p, output, gif=True, verbose=True):
     initial_positions = [xyz(u.body.GetPos()) for u in units]
     for k in range(nsteps + 1):
         t = sys.GetChTime()
+        if p.ground_model == 'floor' and ramp_end is None and k * p.dt >= p.startup_ramp:
+            ramp_end = (t, centre_x(units)[0])
         if k % period == 0 or k == nsteps:
-            row = measure(t, sys, units, p)
+            row = measure(t, sys, units, p, ground)
             for n, u in zip(unit_names(units), units):
                 for active, prefix in ((True, "active"), (False, "free")):
                     _, _, pos, _ = u.magnet(active, p)
@@ -59,6 +63,15 @@ def simulate(p, output, gif=True, verbose=True):
         "final_active_rel_omega_rad_s": {n: omega(u.active) - omega(u.body) for n, u in zip(unit_names(units), units)},
         "simulated_duration_s": sys.GetChTime(),
     }
+    if p.ground_model == 'floor':
+        last = rows[-1]
+        summary["com_dx_m"] = last["com_x_m"] - rows[0]["com_x_m"]
+        summary["min_sampled_clearance_m"] = min(r["floor_clearance_m"] for r in rows)
+        if ramp_end is not None and ramp_end[0] < last["t_s"]:
+            start_s, start_x = ramp_end
+            dx = last["com_x_m"] - start_x
+            summary["post_ramp"] = {"start_s": start_s, "com_dx_m": dx,
+                                    "mean_vx_m_s": dx / (last["t_s"] - start_s)}
     summary["attachment"] = analyze(rows, p)
     write_outputs(rows, p, summary, output)
     if gif:
