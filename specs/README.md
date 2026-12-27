@@ -24,3 +24,4 @@ Status values: `draft` (waiting for approval), `approved` (being implemented),
 | 008 | ground-torsion | merged | Ground torsion as an exact Coulomb limit (1D clutch, N = M g) instead of NSC spinning friction, which grows as 1/dt (journal entry 9) |
 | 009 | paper-dimensions | merged | Paper's unit dimensions as the defaults (R = 24 mm, H = 62 mm, hollow magnets Ø 12/3 × 15.5 mm); old values kept in `configs/prototype_hugo.json` |
 | 011 | initial-layout | merged | Start from given unit centres (`--layout` JSON or `initial_centres`), snapped to a nearby coupled ring, with a scale check and the corrections reported (roadmap step 2) |
+| 013 | accelerometer | draft | Record the three components of specific force at a configurable point on each shell in the unit's own axes |
