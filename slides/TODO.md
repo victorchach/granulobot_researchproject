@@ -46,6 +46,19 @@ Nothing pending.
   paper's unit so video coordinates can be used as they are. Source:
   `specs/011-initial-layout/spec.md` (Results, Review). Added 2026-12-17.
 
+- **Spec 014: one vertical-plane scene (table, floor, suspended).** The
+  ring can now live in the vertical plane under gravity: on a level floor
+  (Hugo's spec 012, locomotion) or hanging from one pinned unit (Hugo's
+  spec 010, paper Fig. 4B). Show the three scenes side by side (frames
+  from `configs/ring6_floor.json` and `configs/ring6_suspended.json`), the
+  floor contact (normal +y, gap y − R, slip vx + R ωz, `mu_floor` = 0.3
+  exploratory), the pin, and the new physics of eccentric rotors as
+  pendulums. Choices worth presenting: one `scene` field instead of two
+  parallel implementations; `ground_model` kept for the table; the floor
+  port matching Hugo's numbers byte for byte (centre of mass −8.248 mm for
+  A and B at +1.7 V). Source: `specs/014-vertical-plane/spec.md` (Results,
+  Review), `docs/model.md` (Scenes). Added 2026-12-28.
+
 ## 3-architecture
 
 - **Spec 011: the `--layout` step in a run.** Where it sits in the call
@@ -56,6 +69,16 @@ Nothing pending.
   shows the ring always placed on a regular polygon. Source:
   `docs/architecture.md`, `specs/011-initial-layout/spec.md`. Added
   2026-12-17.
+
+- **Spec 014: the scene in a run.** Where `scene` acts in the call flow:
+  `unit_centres` (floor shift, suspended rotation and pinned unit, in every
+  case through the same function, so `--layout` works everywhere), gravity
+  in `create_system`, the guide in `create_unit`, the floor contacts in
+  `CircularContacts`, and the scene-only CSV columns (`com_x_m`,
+  `floor_*`, `pin_*`). Also how two branches were merged into one
+  implementation (audit, decisions 2026-12-28). Source:
+  `docs/architecture.md`, `specs/014-vertical-plane/spec.md`. Added
+  2026-12-28.
 
 ## 4-results
 

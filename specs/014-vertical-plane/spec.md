@@ -1,6 +1,6 @@
 # 014: One vertical-plane scene (table, floor, suspended)
 
-Status: review
+Status: merged (2026-12-28)
 Branch: `feature/014-vertical-plane`
 
 ## Need

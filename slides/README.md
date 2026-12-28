@@ -104,3 +104,4 @@ update keeps this table current.
 | Spec 008 | 2-model, 3-architecture | v1 Ground torsion: the spinning friction grows as 1/dt; v2 Ground torsion: one clutch per unit; v4 Specs 007 and 008 |
 | Spec 009 | 2-model | (none yet: item in `TODO.md`) |
 | Spec 011 | 2-model, 3-architecture | (none yet: item in `TODO.md`) |
+| Spec 014 | 2-model, 3-architecture | (none yet: item in `TODO.md`) |
