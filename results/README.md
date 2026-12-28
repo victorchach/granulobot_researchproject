@@ -27,6 +27,23 @@ first: `--params configs/prototype_hugo.json --params <the run's file>`
 (or `--params configs/prototype_hugo.json` alone if the run had no
 `--params`).
 
+## Archived results
+
+Results made on Hugo's branches that `main` cannot rerun: old code (before
+the reorganisation, or before the motor armature of spec 007, at the
+prototype dimensions) or a one-off driver that was not kept. They are kept
+whole on annotated tags (decisions 2026-12-28). Entries 12 and 13 of the
+journal tell their story; the older ones are listed here only.
+
+| Tag | Folders | Question | Why not on `main` |
+| --- | --- | --- | --- |
+| [`archive/hugo-granulobot-research`](https://github.com/victorchach/granulobot_researchproject/tree/archive/hugo-granulobot-research) | `2026-11-09-hexagone_dt_1e4`, `2026-11-10-reference_alternee` and its dt and 1°/11° kick variants | 6-unit ring with the contact-dependent rim friction | Old French code and columns, prototype, no armature (the 11° variant is a byte copy of the 1° one) |
+| [`archive/hugo-009-external-pulse`](https://github.com/victorchach/granulobot_researchproject/tree/archive/hugo-009-external-pulse) | `2026-11-27-ring12-alternating`, `2026-11-27-ring6-rectangle`, `2026-11-30-ring6-pulse` | 12-unit ring; return from a rectangle; response to a hit of 1 to 50 N | Before spec 007 (no armature), prototype; its journal entries 7 to 11 clash with `main`'s |
+| [`archive/hugo-012-floor-locomotion`](https://github.com/victorchach/granulobot_researchproject/tree/archive/hugo-012-floor-locomotion) | `2026-12-17-floor-rolling`, `2026-12-22-ring6-phases` | Journal entries 12 and 13 | One-off drivers (voltage sequence, random phases); come back once rerun (spec 015 for the roll) |
+
+To look at one: `git show archive/hugo-<name>:results/<folder>/README.md`,
+or check the tag out in a separate worktree.
+
 ## Measures
 
 The numbers and figures in these READMEs and in the journal use the

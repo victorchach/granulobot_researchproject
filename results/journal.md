@@ -296,3 +296,65 @@ Folder: [`2026-12-16-layout-convergence/`](2026-12-16-layout-convergence/)
   top-view video of the real liquid ring should tell whether it ends
   regular, as two triangles, or wanders. The step 2 starts with broken pairs or random
   rotor directions are still to come.
+
+## 12. 2026-12-17: rolling a six-unit ring on a level floor (Hugo)
+
+Folder: on the archive tag `archive/hugo-012-floor-locomotion`, not on
+`main`: [`2026-12-17-floor-rolling/`](https://github.com/victorchach/granulobot_researchproject/tree/archive/hugo-012-floor-locomotion/results/2026-12-17-floor-rolling)
+
+- **Status on `main`**: not rerunnable yet. The floor scene is on `main`
+  since spec 014, but the run drives the motors with a timed voltage
+  sequence that the CLI cannot give (it ran through a one-off Python
+  driver that was not kept); spec 015 adds it. Its run files do not replay
+  from `main` either (they say `"ground_model": "floor"`, before spec
+  014's `scene`). Hugo ran it on his branch, at the paper's dimensions.
+- **Why**: in the vertical plane, driving two units can shift the centre
+  of mass while both stay on the floor. Can the ring hand its support over
+  to the next neighbours, again and again, and travel?
+- **What we saw**:
+  - Constant drives do not roll the ring: A and B at +1.7 V mostly shear
+    it (centre of mass −8.2 mm in 2 s), and all six alternating ±1.7 V
+    gives a travel whose sign changes with dt.
+  - A timed sequence that switches the driven units about every second
+    (six phases, ±1.7 V) moves the ring **+227.8 mm in 6 s** at dt = 100 µs
+    (+232.4 mm at 200 µs, 2 % apart): C, D and E reach the floor in turn,
+    half a turn.
+  - When C lands, D and E also see more than 3 g while 40 mm above the
+    floor (estimated from positions, sensor 5 mm off centre): the shock
+    runs through the ring, so the size of a shock alone does not tell a
+    unit that it has landed. A gyro check (shell turned more than 30°
+    before the shock) removes most of the false detections, on the same
+    trials used to choose the rule.
+- **Limits**: half a turn, one surface (`mu_floor` = 0.3, an estimate),
+  open-loop timing. 28 of the 30 trials and the analysis scripts stayed on
+  Hugo's machine.
+- **Next**: spec 015 (voltage schedule) to rerun the roll from `main` and
+  keep it here; the landing detection waits for spec 013 (postponed).
+
+## 13. 2026-12-22: random initial phases with two drive laws (Hugo)
+
+Folder: on the archive tag `archive/hugo-012-floor-locomotion`, not on
+`main`: [`2026-12-22-ring6-phases/`](https://github.com/victorchach/granulobot_researchproject/tree/archive/hugo-012-floor-locomotion/results/2026-12-22-ring6-phases)
+
+- **Status on `main`**: not rerunnable yet. The runs set each rotor's
+  initial angle and speed from a seeded random phase, and one of them drives
+  the motors with a sine voltage, through a one-off Python driver that was
+  not kept; neither exists in the CLI. Table scene, paper's dimensions,
+  Hugo's branch.
+- **Why**: before coordinating the rolling sequence, check whether a
+  common frequency gives neighbouring rotors opposite phases on the table.
+- **What we saw**:
+  - Six phases drawn at random (seed 20261222): rotor angle 0.5 sin φ rad,
+    speed 1.5 cos φ rad/s, the shell given the opposite so that the paired
+    magnets start at rest; no ramp, voltage capped at 1.7 V.
+  - With the eq. 2 oscillator (G = 1 N·m/rad, α = −0.9), the neighbours
+    reach opposite phases (all within 15° for 2 s) from **11.7 s**, at
+    0.62 Hz (17.4 s at dt = 200 µs: the lock time depends on the step). The
+    F/A gap opens to 10.4 mm near the start before closing again.
+  - With a 1 Hz sine voltage at the same phases, each rotor follows the
+    frequency but keeps its imposed offset: no alternation in 20 s.
+- **Limits**: one draw of phases; the two drives differ in both law and
+  frequency; the large CSVs stayed on Hugo's machine.
+- **Next**: a spec for seeded initial rotor phases would make it
+  rerunnable from `main`, and would serve roadmap step 2 for the
+  self-oscillating state.

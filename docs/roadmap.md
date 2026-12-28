@@ -94,6 +94,26 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
     shapes, `results/README.md`), and a top-view video of the real ring
     should show which shape it ends in.
 
+- Sign patterns of the rotor directions (2026-12-28, scratch runs in
+  `runs/step2_signs*`, not kept yet): in the liquid state (eq. 7, 3.25 V),
+  starts with one or two wrong units return to alternation within 0.5 s
+  and the ring holds, but some starts break pairs (`separate2`) or the whole
+  ring (all units the same sign). In the self-oscillating state
+  (provisional), only the synchronised start holds. Controls without the
+  start ramp and at dt = 5e-5 s were run on the breaking liquid cases.
+- Hugo's journal entry 13 (2026-12-22): the eq. 2 oscillator locks into
+  alternation in 11.7 s from one draw of random phases at 1.7 V. Not
+  rerunnable from `main` until seeded initial phases exist (a spec).
+
+## Locomotion on a floor (Hugo, official since 2026-12-28)
+
+- The floor scene is on `main` since spec 014 (`--scene floor`). Constant
+  drives shear the ring; a timed voltage sequence rolls it 227.8 mm in 6 s
+  (journal entry 12). Next: spec 015, a voltage schedule, to rerun and keep
+  that roll from `main`. How the locomotion is driven will change later to
+  match the real robots; on-board landing detection waits for spec 013
+  (postponed).
+
 ## Step 3: match reality
 
 - Compare with experiments on the real robots to calibrate the constants:

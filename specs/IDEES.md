@@ -10,6 +10,7 @@ is not lost when the idea leaves this list.
 - Long-run metrics for step 1: ring shape, alternation of rotor directions,
   sum of rotor speeds.
 - Differentiated rim friction from Hugo's branch `origin/granulobot-research`
+  (kept as the tag `archive/hugo-granulobot-research`)
   (`frottement_jantes` in `granulobot_physics.py`): low steric friction
   (0.05), high friction (1.0) when facing magnets are engaged, blended by an
   engagement weight. Exploratory values, no source yet. Was pencilled in
@@ -229,7 +230,8 @@ is not lost when the idea leaves this list.
 ## Later steps
 
 - An external hit to switch the ring between states (Hugo's specs 008
-  and 009, branch `feature/009-external-pulse`, not merged: decisions
+  and 009, branch `feature/009-external-pulse`, kept as the tag
+  `archive/hugo-009-external-pulse`, not merged: decisions
   2026-12-04). Hugo's next experiment there (2026-11-30): vary the
   alternating voltage amplitude while keeping the same pulse, layout and
   numerical settings, and compare shape error, attachment gaps and rotor
@@ -243,8 +245,9 @@ is not lost when the idea leaves this list.
 
 ## Locomotion on a floor (Hugo, spec 012 branch)
 
-Brought over from `feature/012-floor-locomotion` (2026-12-27) on
-2026-12-28; the floor model itself comes to `main` with spec 014. Hugo keeps
+Brought over from `feature/012-floor-locomotion` (2026-12-27, kept as the
+tag `archive/hugo-012-floor-locomotion`) on 2026-12-28; the floor model
+itself is on `main` since spec 014. Hugo keeps
 the motor limit at ±1.7 V for these ideas. No classifier or adaptive drive
 has been tested.
 
