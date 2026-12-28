@@ -227,6 +227,21 @@ is not lost when the idea leaves this list.
   does batches, but its scenarios are hard-coded in Python. Victor wants this
   after spec 005 (2026-11-24).
 
+## Roadmap step 2 (realistic starts, decisions 2026-12-28)
+
+- **Unequal α per unit.** The paper's Fig. 6E uses αi in [−0.9, −0.6]:
+  the units still self-organise but lose synchronisation. Today
+  `damping_parameter` is a single value; a per-unit list (like
+  `target_voltages`) is a small spec.
+- **Staggered switch-on.** Switch the units on at slightly different
+  times, as a real global command may do. The voltage schedule of spec 015
+  can already hold a unit at 0 V, but a unit at 0 V in the first entry
+  always takes the + sign in `oscillator` mode, and the start ramp is
+  global. A small spec: a per-unit switch-on time with its own sign.
+- **Unequal motors.** Unequal |u| per unit works today through
+  `target_voltages` (entry 6 tried ±15 % on the liquid ring); unequal
+  friction Γf per unit would need a spec.
+
 ## Later steps
 
 - An external hit to switch the ring between states (Hugo's specs 008

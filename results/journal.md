@@ -358,7 +358,9 @@ Folder: on the archive tag `archive/hugo-012-floor-locomotion`, not on
   frequency; the large CSVs stayed on Hugo's machine.
 - **Next**: a spec for seeded initial rotor phases would make it
   rerunnable from `main`, and would serve roadmap step 2 for the
-  self-oscillating state.
+  self-oscillating state. (Superseded on 2026-12-28: random phases are no
+  longer a step 2 start, since a real rotor starts at rest; see entry 15
+  and `docs/decisions.md`.)
 
 ## 14. 2026-12-28: the floor roll rerun from `main` with a voltage schedule
 
@@ -413,7 +415,10 @@ Folder: [`2026-12-28-step2-sign-patterns/`](2026-12-28-step2-sign-patterns/)
 - **Limits**: 3.25 V, not the paper's 1 to 2 V; the solid state is
   provisional; rotors start at rest, only the signs change; five
   hand-picked patterns, one run each.
-- **Next**: random initial rotor phases (a spec), which Hugo's entry 13
-  needs too, and the solid state at a lower voltage, before deciding the
-  convergence criterion of step 2.
+- **Next**: step 2 is reworded (decisions 2026-12-28): from which
+  realistic starts, and at which voltage, does the ring converge? Random
+  rotor phases are dropped as a start, since a real rotor starts at rest.
+  Which sign pattern is realistic depends on the firmware's first sign at
+  rest (a question for the supervisor, with the drive voltage); then the
+  same patterns at 1.7 V.
 

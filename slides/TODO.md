@@ -12,7 +12,13 @@ added, and notes (requests on the content, figures to use).
 
 ## 1-context
 
-Nothing pending.
+- **Step 2 reworded (decisions 2026-12-28).** The roadmap slides say
+  "convergence to these states from any start" (line 63) and "Reach each
+  state from random starts" (the roadmap table, step 2). Fix them in
+  place: step 2 asks from which realistic starts (at rest, switched on by
+  a global command, with real imperfections), and at which voltage, the
+  ring reaches each state. The results deck's "random starts" (step 1a
+  where-we-stand slide) is history and stays. Added 2026-12-28.
 
 ## 2-model
 

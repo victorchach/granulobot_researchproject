@@ -45,9 +45,11 @@ Open questions, in the order they block the work:
   2 V. If the real robots cannot run at 3.25 V, the step 2 answers may
   change: entry 13 locks into antiphase at 1.7 V, while no wrong start
   recovers at 3.25 V in entry 15. To ask the supervisor.
-- **Step 2**: random initial rotor phases (a spec, which also makes entry
-  13 rerunnable), a convergence criterion that allows the two-triangle
-  family, and the video of the real ring.
+- **Step 2**, reworded on 2026-12-28: from which realistic starts, and at
+  which voltage, does the ring converge? Next: the questions for the
+  supervisor (voltage, the firmware's first sign at rest, how the units
+  are switched on), the sign patterns at 1.7 V, a convergence criterion
+  that allows the two-triangle family, and the video of the real ring.
 - **Step 1b**: the gyro measurement of the pair vibration.
 - **The suspended ring against Fig. 4B**: the scene exists (`suspended`,
   spec 014), but the question of spec 010 has no analysed result yet.
@@ -116,8 +118,25 @@ Open questions, in the order they block the work:
 
 ## Step 2: from a transient regime to the synchronized state
 
-- Start from random initial states. The ring must converge from any of them,
-  however long it takes. Applies to both regimes of step 1.
+- **The question (reworded 2026-12-28, `decisions.md`).** Starting the way
+  the real robots start (at rest, switched on by a global command) and
+  with the imperfections of a real start, which state does the ring reach,
+  and how does that depend on the drive voltage? The answer is a map,
+  start × voltage → converges, stays broken or falls apart, to compare with
+  the paper's hysteresis (Fig. 6D) and with a video of the real ring. The
+  earlier wording ("the ring must converge from any start") was stronger
+  than the paper: in the solid state the paper reports two coexisting
+  states over a range of |u|. Applies to both regimes of step 1.
+- **Start ingredients**, from the cheapest: initial positions (done, spec
+  011); initial signs (done at 3.25 V, entry 15); the drive voltage, 1 to
+  2 V (no code); unequal |u| per unit (no code); unequal α per unit, as in
+  Fig. 6E (small spec); staggered switch-on times (small spec); a hit after
+  synchronisation (spec). Random initial rotor angles and speeds are
+  dropped as a start: a real rotor starts at rest in its magnetic notch.
+- **Next, when the work resumes**: ask the supervisor (the voltage the
+  real robots can take, what the firmware does at switch-on, how the units
+  are switched on); then the sign patterns at 1.7 V, liquid and solid, and
+  one run with unequal |u|; then the small specs.
 - Liquid state: the paper's self-organizing control, u_i = |u| sgn(dθ_i/dt)
   (eq. 7). Self-oscillating state: eq. 2, all units switched on at t = 0
   (paper Fig. 6B).
@@ -134,8 +153,6 @@ Open questions, in the order they block the work:
   - Initial positions: spec 011 (2026-12-16) starts the units from a
     file of centres (`--layout`), for example taken from a top-view video
     of the real robots.
-  - What does not exist yet: random initial rotor angles or speeds. They
-    need a spec (`feature` workflow).
   - Finding (2026-12-16, journal entry 11): from a deformed start, the
     liquid ring of 6 does not return to the regular hexagon. It settles,
     with a time constant of 30 to 40 s, into a shape where A, C, E and
@@ -153,11 +170,13 @@ Open questions, in the order they block the work:
   all units the same break the whole ring. In the self-oscillating state
   (provisional, 3.25 V), eq. 2 keeps each unit's initial phase and only
   the synchronised start holds. Controls without the ramp and at
-  dt = 5e-5 s give the same breaks. Open: the solid state at a lower
-  voltage, and random initial phases.
+  dt = 5e-5 s give the same breaks. Open: which pattern is realistic (it
+  depends on the first sign the firmware takes at rest), and the same
+  patterns at a lower voltage.
 - Hugo's journal entry 13 (2026-12-22): the eq. 2 oscillator locks into
-  alternation in 11.7 s from one draw of random phases at 1.7 V. Not
-  rerunnable from `main` until seeded initial phases exist (a spec).
+  alternation in 11.7 s from one draw of random phases at 1.7 V. Archived:
+  random phases are no longer a step 2 start (decisions 2026-12-28), but
+  the result hints that the voltage matters.
 
 ## Locomotion on a floor (Hugo, official since 2026-12-28)
 

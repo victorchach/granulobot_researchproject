@@ -2,6 +2,66 @@
 
 Newest first. Each entry gives the decision and the reason for it.
 
+## 2026-12-28: step 2 asks from which realistic starts the ring converges, not whether it converges from any start
+
+- **What (Victor's choice; the work itself is for later).** Step 2 no
+  longer assumes that "the ring must converge from any start, however long
+  it takes" (roadmap wording since the late-October meeting, with no source
+  behind it). The question becomes: *starting the way the real robots
+  start (at rest, switched on by a global command) and with the
+  imperfections of a real start, which state does the ring reach, and how
+  does that depend on the drive voltage?* The answer is a map, start ×
+  voltage → converges, stays broken or falls apart, to compare with the
+  paper's hysteresis (Fig. 6D) and with a video of the real ring.
+- **What the paper says** (Saintyves et al. 2024, `references/`):
+  - Liquid state, eq. 7: "the mechanical coupling then drives a
+    self-organization process that, after a brief transient regime,
+    converges to a state with bias voltages of opposite sign on
+    neighboring units" (Fig. 4A, movie S2). An experimental observation;
+    the starts are not specified, and it is about the signs, not the shape.
+  - Solid state, eq. 2: synchronisation is observed "in a closed loop of
+    an even number of units that all have the same parameters and that
+    remain unperturbed", all units turned on at t = 0 with the rotors "at
+    rest with θ = 0 and θ̇ = 0" (Fig. 6B, Materials and Methods). The
+    transition between disordered and synchronised dynamics is "strongly
+    hysteretic" (Fig. 6D): "for a certain range of bias values |u|, the
+    Granulobot aggregate can be in two states, with and without a limit
+    cycle", and a mechanical perturbation can switch between them. With
+    different damping parameters the units still self-organise but lose
+    synchronisation (Fig. 6E).
+  - So convergence is not guaranteed in either state, and in the solid
+    state it depends on |u|.
+- **Consequences.**
+  - Random initial rotor angles and speeds (Hugo's entry 13, and the
+    "seeded initial rotor phases" of the integration entry below) are
+    dropped as a start: a real rotor starts at rest in its magnetic notch.
+    Entry 13 stays archived; at most such a start could serve as a
+    numerical perturbation test.
+  - The sign patterns of entry 15 stay a valid start, but which pattern is
+    realistic depends on what the firmware does at switch-on, when
+    sgn(θ̇) = 0. If the real units all start in the same direction,
+    `same6` is the realistic liquid start, and it breaks in the model while
+    the paper reports convergence: that would be a model discrepancy to
+    look at first.
+- **The start ingredients, from the cheapest:** initial positions (done,
+  spec 011); initial signs (done, entry 15, at 3.25 V); the drive voltage,
+  1 to 2 V (no code); unequal |u| per unit (no code, `target_voltages`);
+  unequal α per unit, as in Fig. 6E (a small spec: α is a single value
+  today); staggered switch-on times (a small spec: with the voltage
+  schedule, a unit at 0 V in the first entry always takes the + sign);
+  a hit after synchronisation (a spec, `specs/IDEES.md`).
+- **Order, when the work resumes.**
+  1. Ask the supervisor: the drive voltage the real robots can take, what
+     the firmware does at switch-on (the first sign of eq. 7 and eq. 2),
+     and how the units are switched on in the experiments (all at once?).
+  2. With no code: the five sign patterns of entry 15 at 1.7 V, liquid and
+     solid, and one run with unequal |u|.
+  3. Then the small specs (α per unit, staggered switch-on).
+- **Why.** The roadmap wording was stronger than the paper, and a start
+  that the real robots cannot have (rotors already moving) cannot be
+  compared with them. Entry 15 also showed that the outcome depends on the
+  pattern, and entry 13 suggests it depends on the voltage.
+
 ## 2026-12-28: integrate Hugo's branches into `main`, one implementation per feature
 
 - **What (Victor's choice; Hugo agreed on 2026-12-28 and leaves the repo
@@ -13,7 +73,9 @@ Newest first. Each entry gives the decision and the reason for it.
   1. spec 014, one vertical-plane mode with gravity, rebuilt on top of
      `main` and spec 011 from the code of 012, with 010 folded in;
   2. later, what makes Hugo's results rerunnable (a voltage schedule, seeded
-     initial rotor phases), when it is needed;
+     initial rotor phases), when it is needed (the voltage schedule is spec
+     015; seeded phases were dropped as a step 2 start, see the entry
+     above);
   3. spec 013 (accelerometer) is postponed, not dropped (see below).
 - **Design choices for spec 014 (Victor, 2026-12-28).**
   - A new field `scene` = `table` (the current flat support, default),

@@ -108,10 +108,16 @@ the order the next slide updates should tell it (the items are in
 6. **Step 2, initial directions (Victor).** Five sign patterns: eq. 7
    corrects a wrong sign, eq. 2 does not correct a wrong phase at 3.25 V
    (entry 15).
-7. **Where we stand and the questions for the supervisor.** The drive
+7. **Step 2 reworded (decisions 2026-12-28).** Not "does the ring
+   converge from any start" but "from which realistic starts, and at which
+   voltage": quote the paper (eq. 7 converges after a brief transient; the
+   solid state is hysteretic, Fig. 6D) and say why random rotor phases are
+   dropped (a real rotor starts at rest).
+8. **Where we stand and the questions for the supervisor.** The drive
    voltage (3.25 V in our table runs, 1.7 V in Hugo's scenes, at most
-   3 V for the real motors, 1 or 2 V in the paper); random initial phases;
-   the convergence criterion; the video; the gyro measurement; the
+   3 V for the real motors, 1 or 2 V in the paper); what the firmware does
+   at switch-on (the first sign at rest) and how the units are switched
+   on; the convergence criterion; the video; the gyro measurement; the
    suspended ring against Fig. 4B.
 
 When an update tells part of this thread, it moves that part into the
