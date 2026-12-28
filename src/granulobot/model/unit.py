@@ -13,6 +13,7 @@ from itertools import combinations
 import math
 
 from granulobot.chrono_env import chrono, xyz
+from granulobot.model.motor import target_voltages_at
 from granulobot.parameters import SHAFT_INERTIA
 
 
@@ -222,7 +223,7 @@ def create_unit(sys, p, mat, frame, i, positions, pinned=False):
                 rotors[0].AddAccumulator(), rotors[1].AddAccumulator(),
                 motor, torque_function, free_pivot, guide, pinned=pinned)
     if p.motor_mode == "oscillator":
-        unit.bias_sign = 1 if p.target_voltages[i] >= 0 else -1
+        unit.bias_sign = 1 if target_voltages_at(0.0, p)[i] >= 0 else -1
     if p.armature_inertia > 0:
         add_armature(sys, unit, p)
     if p.outer_free_wheel:

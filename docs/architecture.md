@@ -114,6 +114,8 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
    │   │    + magnet positions, from u.magnet(...)        [model/unit.py]
    │   ├─ u.clear_forces()  clear last step's forces      [model/unit.py]
    │   ├─ apply_motor(u, i, t, p)  per unit         [model/motor.py]
+   │   │    ├─ target_voltages_at(t, p): target_voltages or the
+   │   │    │  voltage_schedule in force (spec 015)
    │   │    ├─ command voltage of the mode: open_loop_voltage, speed_voltage,
    │   │    │  or update_sign + oscillator_voltage (theta from the motor link)
    │   │    ├─ dc_motor(...)  voltage -> current -> torque

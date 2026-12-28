@@ -28,6 +28,14 @@ def simulate(p, output, gif=True, verbose=True):
             if centres[pinned][1] < max(c[1] for c in centres):
                 print(f"Warning: the pinned unit {layout['pinned_unit']} is not the highest "
                       "centre, so the ring starts away from hanging below its pin", flush=True)
+    if verbose and p.voltage_schedule:
+        starts = [s for s, _ in p.voltage_schedule]
+        if starts[-1] >= p.duration:
+            print(f"Warning: voltage_schedule entries at or after the end of the run "
+                  f"({p.duration:g} s) are never applied", flush=True)
+        if any(b - a < p.dt for a, b in zip(starts, starts[1:])):
+            print("Warning: two voltage_schedule entries are less than dt apart; "
+                  "the first of them never applies", flush=True)
     sys, units, references = create_system(p)
     floor = references[1] if p.scene == 'floor' else None
     ramp_end = None  # floor scene: (t, centre x) at the first step at or after the motor ramp
@@ -78,6 +86,9 @@ def simulate(p, output, gif=True, verbose=True):
         "simulated_duration_s": sys.GetChTime(),
         "layout": layout,
     }
+    if p.voltage_schedule:
+        summary["voltage_schedule"] = {"entries": len(p.voltage_schedule),
+                                       "switch_times_s": [s for s, _ in p.voltage_schedule[1:]]}
     if p.scene == 'floor':
         # Spec 012: signed travel of the centre of mass, also from the end of the ramp.
         last = rows[-1]

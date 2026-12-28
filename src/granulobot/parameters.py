@@ -16,6 +16,11 @@ from granulobot.simulation.layout import MAX_UNITS, unit_centres
 SHAFT_INERTIA = 1e-6  # kg.m²
 
 
+def _is_number(x):
+    """A real number from a JSON file (bool is excluded)."""
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
 @dataclass
 class Parameters:
     n_units: int = 3                       # 2: test bench; N >= 3: ring (3: triangle), max 26
@@ -92,6 +97,9 @@ class Parameters:
     target_speeds: tuple = (math.pi, math.pi, math.pi)  # 1 turn/2 s, speed mode
     target_voltages: tuple = (3.25, 3.25, 3.25)  # estimate ~30 rpm without load
     target_torques: tuple = (5e-5, 5e-5, 5e-5)  # N.m, torque mode only
+    # Spec 015: ((t_s, (V_A, ..., V_N)), ...), targets that change during the run,
+    # piecewise constant, in voltage and oscillator mode. Empty: target_voltages.
+    voltage_schedule: tuple = ()
     speed_gain_p: float = 1.0                  # V / (rad/s), estimate
     speed_gain_i: float = 0.5                  # V / rad, estimate
     # Oscillator mode, paper eq. 2: U = s|u| - (alpha*eta0*dtheta + G*theta)/k.
@@ -290,7 +298,9 @@ class Parameters:
         # extra values are ignored (2-unit inputs keep an unused C value).
         name = {"speed": "target_speeds", "voltage": "target_voltages",
                 "torque": "target_torques", "oscillator": "target_voltages"}[self.motor_mode]
-        if len(getattr(self, name)) < self.n_units:
+        if self.voltage_schedule:
+            self.check_voltage_schedule()
+        elif len(getattr(self, name)) < self.n_units:
             raise ValueError(f"{self.motor_mode} mode needs at least {self.n_units} "
                              f"{name}, got {len(getattr(self, name))}")
         for name in ("mu_shells", "mu_ground", "mu_floor", "gravity", "translation_damping",
@@ -311,6 +321,34 @@ class Parameters:
 
     def to_dict(self):
         return asdict(self)
+
+    def check_voltage_schedule(self):
+        """Spec 015: [t_s, [V_A, ...]] entries, from t = 0, strictly increasing, one V per unit."""
+        if self.motor_mode not in ("voltage", "oscillator"):
+            raise ValueError("voltage_schedule needs voltage or oscillator mode "
+                             f"(it gives target voltages), not {self.motor_mode}")
+        if not isinstance(self.voltage_schedule, (list, tuple)):
+            raise ValueError("voltage_schedule: a list of [t_s, [V_A, ...]] entries, got "
+                             f"{self.voltage_schedule!r}")
+        previous = None
+        for k, entry in enumerate(self.voltage_schedule):
+            try:
+                start, volts = entry
+                volts = tuple(volts)
+            except (TypeError, ValueError):
+                raise ValueError(f"voltage_schedule entry {k}: expected [t_s, [V_A, ...]], "
+                                 f"got {entry!r}") from None
+            if not _is_number(start) or not math.isfinite(start):
+                raise ValueError(f"voltage_schedule entry {k}: the time must be a finite number")
+            if previous is None and start != 0:
+                raise ValueError("voltage_schedule: the first entry is at t = 0")
+            if previous is not None and start <= previous:
+                raise ValueError(f"voltage_schedule entry {k}: times must be strictly increasing")
+            if len(volts) != self.n_units or not all(_is_number(v) and math.isfinite(v)
+                                                     for v in volts):
+                raise ValueError(f"voltage_schedule entry {k}: {self.n_units} finite voltages "
+                                 f"(one per unit), got {list(volts)!r}")
+            previous = start
 
     def update_from_files(self, paths):
         """Apply JSON parameter files in order; a later file overrides an earlier one.

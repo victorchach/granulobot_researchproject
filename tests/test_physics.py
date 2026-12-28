@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 from granulobot.parameters import Parameters
 from granulobot.model.magnets import cross, dipoles, for_parameters, AxialCylinders
-from granulobot.model.motor import friction, dc_motor, oscillator_voltage, update_sign
+from granulobot.model.motor import (friction, dc_motor, oscillator_voltage, target_voltages_at,
+                                    update_sign)
 from granulobot.output.analysis import analyze, oscillation
 from granulobot.simulation.layout import (coupled_pairs, orientation, ring_positions,
                                           snap_centres, unit_centres)
@@ -415,6 +416,60 @@ class Scenes(unittest.TestCase):
         self.assertEqual((p.scene, p.n_units, p.suspended_unit), ('suspended', 6, 'auto'))
         self.assertEqual(list(p.target_voltages), [1.7 * (-1)**i for i in range(6)])
         self.assertEqual(unit_centres(p)[1]["pinned_unit"], 'D')
+
+
+class VoltageSchedule(unittest.TestCase):
+    """Spec 015: target voltages that change during a run."""
+
+    SCHEDULE = ((0, (1, 2, 3)), (0.5, (-1, -2, -3)), (1.0, (0, 0, 0)))
+
+    def test_targets_at_time(self):
+        p = Parameters(dt=1e-3, voltage_schedule=self.SCHEDULE)
+        for t, expected in ((0.0, (1, 2, 3)), (0.4, (1, 2, 3)), (0.4994, (1, 2, 3)),
+                            (0.4996, (-1, -2, -3)),  # within dt/2 of the switch: the new entry
+                            (0.5, (-1, -2, -3)), (0.9, (-1, -2, -3)), (1.0, (0, 0, 0)),
+                            (50.0, (0, 0, 0))):  # the last entry holds to the end
+            with self.subTest(t=t):
+                self.assertEqual(tuple(target_voltages_at(t, p)), expected)
+
+    def test_no_schedule_gives_target_voltages(self):
+        p = Parameters(target_voltages=(1.5, -1.5, 0.5))
+        for t in (0.0, 1.0, 100.0):
+            self.assertEqual(target_voltages_at(t, p), (1.5, -1.5, 0.5))
+
+    def test_validation(self):
+        good = [[0, [1, 2, 3]], [0.5, [0, 0, 0]]]
+        Parameters(voltage_schedule=good).check()
+        Parameters(voltage_schedule=good, motor_mode='oscillator').check()
+        for changes, message in (
+                ({'voltage_schedule': [[0.1, [1, 2, 3]]]}, 'first entry'),
+                ({'voltage_schedule': [[0, [1, 2, 3]], [0, [1, 2, 3]]]}, 'increasing'),
+                ({'voltage_schedule': [[0, [1, 2, 3]], [0.5, [1, 2, 3]], [0.2, [1, 2, 3]]]},
+                 'increasing'),
+                ({'voltage_schedule': [[0, [1, 2, 3]], [math.inf, [1, 2, 3]]]}, 'finite'),
+                ({'voltage_schedule': [[0, [1, 2]]]}, '3 finite voltages'),
+                ({'voltage_schedule': [[0, [1, 2, math.nan]]]}, '3 finite voltages'),
+                ({'voltage_schedule': [[0, [1, 2, True]]]}, '3 finite voltages'),
+                ({'voltage_schedule': [[0, 1]]}, 'expected'),
+                ({'voltage_schedule': 5}, 'a list of'),
+                ({'voltage_schedule': good, 'motor_mode': 'speed'}, 'voltage or oscillator'),
+                ({'voltage_schedule': good, 'motor_mode': 'torque'}, 'voltage or oscillator')):
+            with self.subTest(changes=changes):
+                with self.assertRaisesRegex(ValueError, message):
+                    Parameters(**changes).check()
+
+    def test_schedule_replaces_the_target_count_check(self):
+        # 6 units with a schedule: target_voltages (3 default values) is not used.
+        p = Parameters(n_units=6, voltage_schedule=[[0, [1] * 6]])
+        p.check()
+
+    def test_rolling_config(self):
+        p = Parameters()
+        p.update_from_files([CONFIGS / 'ring6_floor_rolling.json'])
+        p.check()
+        self.assertEqual((p.scene, p.n_units, len(p.voltage_schedule)), ('floor', 6, 6))
+        self.assertEqual([s for s, _ in p.voltage_schedule],
+                         [0.0, 0.85, 1.90, 2.95, 4.00, 5.05])
 
 
 class Oscillator(unittest.TestCase):

@@ -152,6 +152,14 @@ start on the floor and ramp to +1.7 V; C to F stay at 0 V. Add
 `--mu-floor 0` for the frictionless control or `--voltages` for another
 drive pattern.
 
+The timed roll on the floor (spec 015, Hugo's journal entry 12): `make sim
+NAME=ring6_roll ARGS="--params configs/ring6_floor_rolling.json"` (6 s at
+dt = 1e-4 s, about 3 min). Its `voltage_schedule` switches the driven units
+at 0.85, 1.90, 2.95, 4.00 and 5.05 s; the ring rolls about 228 mm to the
+right. A `voltage_schedule` (a key in a `--params` file, `[[t_s, [V_A,
+...]], ...]`, voltage and oscillator modes) replaces `--voltages`, which is
+then refused.
+
 The ring held by one pinned unit, in the vertical plane (spec 014, from
 Hugo's spec 010, paper Fig. 4B): `make sim NAME=ring6_suspended
 ARGS="--params configs/ring6_suspended.json"` (2 s at dt = 1e-4 s,
@@ -192,8 +200,9 @@ units: a facing pair for 2, a closed ring on a regular polygon for 3 or more
   - `motor.py`: the DC motor law (`dc_motor`), the smoothed dry friction
     (`friction`), one command-voltage function per mode
     (`open_loop_voltage`, `speed_voltage`, `oscillator_voltage` with
-    `update_sign`, paper eq. 2) and `apply_motor`, which applies them at
-    each step.
+    `update_sign`, paper eq. 2), `target_voltages_at`, the targets in force
+    at time t (`target_voltages` or the `voltage_schedule` of spec 015), and
+    `apply_motor`, which applies them at each step.
   - `magnets.py`: the field of axially magnetised finite cylinders, computed
     by surface-charge quadrature (the energy is Hermite-interpolated so that
     F = -dU/dd holds exactly), point dipoles (`dipoles`), and
@@ -237,6 +246,8 @@ Outside the package:
   +1.7 V, `mu_floor` 0.3 (spec 014, from 012).
 - `configs/ring6_suspended.json`: the 6-unit ring hanging from D,
   alternating ±1.7 V (spec 014, from 010).
+- `configs/ring6_floor_rolling.json`: the floor ring driven by Hugo's
+  six-phase voltage schedule, 6 s (spec 015, journal entry 12).
 
 Outputs of a run: `<name>.csv` (200 Hz measurements, including contact
 forces), `<name>.json` (parameters, assumptions, summary) and `<name>.gif`

@@ -1,0 +1,18 @@
+{
+  "parameters": {
+    "n_units": 6,
+    "scene": "floor",
+    "mu_floor": 0.3,
+    "duration": 6.0,
+    "dt": 0.0001,
+    "voltage_schedule": [
+      [0.00, [0, -1.7, 1.7, 0, -1.7, 1.7]],
+      [0.85, [0, 1.7, -1.7, 0, 1.7, -1.7]],
+      [1.90, [1.7, 0, -1.7, 1.7, 0, -1.7]],
+      [2.95, [-1.7, 0, 1.7, -1.7, 0, 1.7]],
+      [4.00, [-1.7, 1.7, 0, -1.7, 1.7, 0]],
+      [5.05, [1.7, -1.7, 0, 1.7, -1.7, 0]]
+    ]
+  },
+  "origin": "Spec 015. Hugo's timed roll on the floor scene (journal entry 12, 2026-12-17; table in results/2026-12-17-floor-rolling/README.md on the tag archive/hugo-012-floor-locomotion). Each phase drives four units at 1.7 V and leaves two at 0 V (electrical braking); every switch inverts the pattern or rotates it one unit, so that the support passes from A/B to B/C and on. The 0.5 s start ramp acts once. mu_floor 0.3 is exploratory; 1.7 V is Hugo's choice, below the reported 3 V risk for the real motors. A test drive, not a calibrated gait."
+}

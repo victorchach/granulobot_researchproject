@@ -237,13 +237,29 @@ What the two vertical scenes share:
   speed, limited in voltage and torque), `torque` and `oscillator`. Each has
   its own command-voltage function in `model/motor.py`. Voltages ramp up over
   `startup_ramp`.
+- Voltage schedule (spec 015): in `voltage` and `oscillator` mode the
+  targets can change during the run. `voltage_schedule` =
+  `[[t_s, [V_A, ...]], ...]`, from t = 0, strictly increasing, one voltage
+  per unit; the targets are piecewise constant, and entry k holds from the
+  first step at or after t_k − dt/2 (Chrono's clock accumulates rounding:
+  with a plain t ≥ t_k test, the switches at 0.85 s and 1.90 s land one step
+  late at dt = 1e-4 s). The start ramp acts once, at the start; in
+  `oscillator` mode the schedule sets |u_i| and the signs of its first entry
+  set the initial directions. Without a schedule, `target_voltages` holds
+  for the whole run; with one, `target_voltages` is not used, even when a
+  `--params` file sets it (the CLI refuses `--voltages` with a schedule).
+  The schedule needs exactly one voltage per unit (`target_voltages` may
+  have extra values). Entries at or after the end of the run, or less than
+  dt apart, never apply: the run prints a warning. A switch is a step of the target voltage; nothing
+  else in the motor law changes.
 - `oscillator` is the paper's feedback law, eq. 2:
   U_i = s_i |u_i| − (α η0 θ̇_i + G θ_i) / k, with θ_i the rotor angle
   relative to the shell (0 at t = 0), k = η_g β Kt / R and
   η0 = η_g β² Kt Ke / R (η_g = `gear_efficiency`, 1 as in the paper).
   s_i = sgn(θ̇_i) with memory: it only changes when |θ̇_i| exceeds
   `sign_threshold` (10⁻³ rad/s), and starts from the sign of
-  `target_voltages[i]`, which it keeps during the start ramp (a
+  `target_voltages[i]` (or of the schedule's first entry), which it keeps
+  during the start ramp (a
   synchronised start). G = α = 0 gives eq. 7. With |u| above
   u* = Γf / k ≈ 0.105 V an isolated rotor has a limit cycle; at |u| = 1 V,
   G = 1 N·m/rad, α = −0.5 it gives 7.29 rad/s and 0.295 rad, the paper's
