@@ -99,6 +99,9 @@ def main():
         p.load_layout(args.layout)
     if args.units is not None:
         p.n_units = args.units
+    if args.voltages and p.voltage_schedule:
+        parser.error("--voltages and a voltage_schedule (spec 015) cannot be combined: "
+                     "the schedule gives the target voltages")
     p.ideal_link = p.ideal_link or args.ideal_link
     for option, attribute in ((args.duration, "duration"), (args.dt, "dt"), (args.mode, "motor_mode"),
                               (args.scene, "scene"), (args.mu_floor, "mu_floor"),

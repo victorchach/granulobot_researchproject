@@ -1,5 +1,5 @@
 """PyChrono dynamics checks: motor reaction, no drift, armature and oscillator (spec 007), ground torsion (spec 008),
-the scenes (spec 014: table regression, floor, suspended).
+the scenes (spec 014: table regression, floor, suspended), the voltage schedule (spec 015).
 
 Run in conda chrono, from the repo root:
     PYTHONPATH=src python tests/test_dynamics.py   (or make validate)
@@ -484,13 +484,69 @@ class Suspended(unittest.TestCase):
         self.assertAlmostEqual(row['pin_Fx_N'], 0, delta=1e-3 * weight)
 
 
+class VoltageSchedule(unittest.TestCase):
+    """Spec 015: target voltages that change during a run."""
+
+    @staticmethod
+    def row_at(rows, t):
+        return min(rows, key=lambda r: abs(r['t_s'] - t))
+
+    def test_voltage_mode_switches_at_the_scheduled_sample(self):
+        p = Parameters(dt=1e-4, duration=0.1, startup_ramp=0.01,
+                       voltage_schedule=[[0, [1, 1, 1]], [0.05, [-2, -2, -2]]])
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, summary = simulate(p, Path(tmp) / 'schedule', gif=False, verbose=False)
+        # A row holds the voltage applied at the step before it.
+        self.assertAlmostEqual(self.row_at(rows, 0.005)['A_voltage_V'], 0.49, delta=0.011)  # ramp
+        for t, expected in ((0.02, 1), (0.045, 1), (0.05, 1), (0.055, -2), (0.1, -2)):
+            with self.subTest(t=t):
+                for name in 'ABC':
+                    self.assertAlmostEqual(self.row_at(rows, t)[name + '_voltage_V'], expected,
+                                           places=9)
+        self.assertEqual(summary['voltage_schedule'], {'entries': 2, 'switch_times_s': [0.05]})
+
+    def test_cli_refuses_voltages_with_a_schedule(self):
+        import contextlib
+        import io
+        import sys
+        from unittest import mock
+        import granulobot.__main__ as cli
+        argv = ['granulobot', '--params', str(REPO_ROOT / 'configs' / 'ring6_floor_rolling.json'),
+                '--voltages', '1', '1', '1', '1', '1', '1', '--no-gif']
+        err = io.StringIO()
+        with mock.patch.object(sys, 'argv', argv), mock.patch.object(cli, 'PARAMETERS', Parameters()), \
+                mock.patch.object(cli, 'simulate') as run, contextlib.redirect_stderr(err):
+            with self.assertRaises(SystemExit):
+                cli.main()
+        run.assert_not_called()
+        self.assertIn('cannot be combined', err.getvalue())
+
+    def test_oscillator_signs_and_bias_follow_the_schedule(self):
+        # G = alpha = 0 (eq. 7): the voltage is the signed bias, so its size shows |V(t)|.
+        # The second entry has the opposite signs: only its size may act, the sign
+        # stays with each rotor's sign memory (2-unit bench, no reversal in 0.05 s).
+        p = Parameters(n_units=2, motor_mode='oscillator', feedback_gain=0, damping_parameter=0,
+                       dt=1e-4, duration=0.05, startup_ramp=0.01,
+                       voltage_schedule=[[0, [1, -1]], [0.03, [-2, 2]]])
+        p.check()
+        _, units, _ = create_system(p)
+        self.assertEqual([u.bias_sign for u in units], [1, -1])
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, _ = simulate(p, Path(tmp) / 'oscillator', gif=False, verbose=False)
+        for t, size in ((0.02, 1), (0.025, 1), (0.04, 2), (0.05, 2)):
+            with self.subTest(t=t):
+                for name, sign in (('A', 1), ('B', -1)):
+                    self.assertAlmostEqual(self.row_at(rows, t)[name + '_voltage_V'], sign * size,
+                                           places=9)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--animation", action="store_true", help="make the final animation after the tests")
     args = parser.parse_args()
     suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(case)
                                for case in (Dynamics, Armature, GroundTorsion, TableRegression,
-                                            Floor, Suspended))
+                                            Floor, Suspended, VoltageSchedule))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():
         raise SystemExit(1)

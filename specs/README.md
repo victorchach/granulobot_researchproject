@@ -29,3 +29,4 @@ not implemented on purpose, to be taken up later; the row says when).
 | 012 | floor-locomotion | dropped | Hugo's free vertical ring on a frictional floor (branch `feature/012-floor-locomotion`), folded into spec 014 as `scene = floor`; its timed voltage sequence comes back as spec 015 |
 | 013 | accelerometer | postponed | Specific force at a point of each shell, in the shell's axes (Hugo). Taken up once the floor locomotion is driven by on-board sensing and the real sensor is known (decisions 2026-12-28) |
 | 014 | vertical-plane | merged | One `scene` parameter (`table`, `floor`, `suspended`) with in-plane gravity, rebuilt on `main` from Hugo's 012 with his 010 folded in; placement through `unit_centres` (decisions 2026-12-28) |
+| 015 | voltage-schedule | review | Targets that change during a run (`voltage_schedule`, piecewise constant, voltage and oscillator modes), to rerun Hugo's floor roll (journal entry 12) from `main` |

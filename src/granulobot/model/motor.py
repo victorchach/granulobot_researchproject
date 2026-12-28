@@ -30,9 +30,25 @@ def dc_motor(voltage, relative_speed, p):
     return torque, torque / gain, u
 
 
-def open_loop_voltage(i, ramp, p):
-    """Voltage mode: constant set point (continuous rotation in a ring)."""
-    return p.target_voltages[i] * ramp
+def target_voltages_at(t, p):
+    """Target voltages in force at time t: p.target_voltages, or the voltage schedule (spec 015).
+
+    Schedule entry k holds from the first step at or after t_k - dt/2, so that a
+    switch lands on the step nearest t_k despite the rounding of Chrono's clock.
+    """
+    if not p.voltage_schedule:
+        return p.target_voltages
+    current = p.voltage_schedule[0][1]
+    for start, volts in p.voltage_schedule:
+        if t < start - p.dt / 2:
+            break
+        current = volts
+    return current
+
+
+def open_loop_voltage(target, ramp):
+    """Voltage mode: the set point in force (continuous rotation in a ring)."""
+    return target * ramp
 
 
 def speed_voltage(u, i, w, ramp, p):
@@ -73,14 +89,14 @@ def apply_motor(u, i, t, p):
     if p.motor_mode == "speed":
         voltage = speed_voltage(u, i, w, ramp, p)
     elif p.motor_mode == "voltage":
-        voltage = open_loop_voltage(i, ramp, p)
+        voltage = open_loop_voltage(target_voltages_at(t, p)[i], ramp)
     elif p.motor_mode == "oscillator":
         # The initial signs hold during the start ramp (a synchronised start): the
         # magnets snapping shut would otherwise set them all alike (spec 007).
         if t >= p.startup_ramp:
             u.bias_sign = update_sign(u.bias_sign, w, p.sign_threshold)
         voltage = oscillator_voltage(u.motor.GetMotorAngle(), w, u.bias_sign,
-                                     abs(p.target_voltages[i]) * ramp, p)
+                                     abs(target_voltages_at(t, p)[i]) * ramp, p)
     else:
         voltage = 0.0  # Torque mode: no electrical model, target_voltages unused.
     if p.motors_enabled:
