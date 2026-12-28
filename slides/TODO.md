@@ -59,6 +59,18 @@ Nothing pending.
   A and B at +1.7 V). Source: `specs/014-vertical-plane/spec.md` (Results,
   Review), `docs/model.md` (Scenes). Added 2026-12-28.
 
+- **Spec 015: targets that change during a run.** The `voltage_schedule`
+  (a `--params` key, `[[t_s, [V_A, ...]], ...]`): piecewise-constant
+  targets, the start ramp multiplying the scheduled value, and in
+  oscillator mode the schedule setting |u| while the sign memory stays
+  with the rotor. Choices worth presenting: the switch rule t ≥ t_k − dt/2
+  (Chrono's clock reads 0.84999… at step 8500, so a plain t ≥ t_k switches
+  one step late); `--voltages` refused with a schedule; a schedule in a
+  file wins over `target_voltages`. Out of date: any slide that says the
+  targets are constant for a run. Source:
+  `specs/015-voltage-schedule/spec.md` (Results, Review), `docs/model.md`.
+  Added 2026-12-28.
+
 ## 3-architecture
 
 - **Spec 011: the `--layout` step in a run.** Where it sits in the call
@@ -80,6 +92,14 @@ Nothing pending.
   `docs/architecture.md`, `specs/014-vertical-plane/spec.md`. Added
   2026-12-28.
 
+- **Spec 015: the schedule in a run.** Where the targets are read at each
+  step (`target_voltages_at` in `model/motor.py`, called by `apply_motor`
+  and, at t = 0, by `create_unit` for the bias sign), the validation in
+  `Parameters.check_voltage_schedule`, the CLI refusal and the
+  `voltage_schedule` block of the JSON summary. Source:
+  `docs/architecture.md`, `specs/015-voltage-schedule/spec.md`. Added
+  2026-12-28.
+
 ## 4-results
 
 - **Journal entry 11: from a deformed start, the liquid ring settles into
@@ -92,3 +112,13 @@ Nothing pending.
   show it does not, the hold run shows the family is neutral. End on what
   it changes for step 2 (the convergence criterion, what to look for in
   the video of the real ring). Added 2026-12-17.
+
+- **Journal entry 14: the floor roll rerun from `main`.** Folder
+  `results/2026-12-28-floor-rolling-schedule/`: `ring6_roll.gif` (the
+  roll, 6 s) and `roll.png` (centre-of-mass travel, drive pattern, units
+  on the floor). Tell it as the continuation of Hugo's entry 12 (credit
+  him for the sequence): +228.5 mm in 6 s, Hugo's number at 200 µs, the
+  support handed from A-B to D-E (half a turn), and the standstills after
+  each landing that point to switching on the landing (spec 013). Entries
+  12 and 13 (Hugo) have no slide item yet: decide whether entry 12 is told
+  here too. Added 2026-12-28.

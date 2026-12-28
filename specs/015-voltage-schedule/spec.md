@@ -1,6 +1,6 @@
 # 015: Voltage schedule (targets that change during a run)
 
-Status: review
+Status: merged (2026-12-28)
 Branch: `feature/015-voltage-schedule`
 
 ## Need

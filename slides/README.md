@@ -98,6 +98,7 @@ update keeps this table current.
 | Journal entry 9 | 4-results | The magnet pairs move a little: how we measure it; 9. What drags the pairs? |
 | Journal entry 10 | 4-results | 10. With the clutch, the offset converges; 10. The pairs now ring at about 17.5 Hz; Where the ringing comes from: the controls |
 | Journal entry 11 | 4-results | (none yet: item in `TODO.md`) |
+| Journal entry 14 | 4-results | (none yet: item in `TODO.md`) |
 | Specs 001 to 005 | 3-architecture | v2 November 2026: a Python package |
 | Spec 006 | 3-architecture | v3 Spec 006: a ring of N units |
 | Spec 007 | 2-model, 3-architecture | A closed-loop motor mode: eq. 2; v2 The motor gets its armature inertia; How the armature is built; What the armature changed, in every mode; Making eq. 2 run in a ring: the sign; Voltage, current and torque limits; How spec 007 was checked; v4 Specs 007 and 008 |
@@ -105,3 +106,4 @@ update keeps this table current.
 | Spec 009 | 2-model | (none yet: item in `TODO.md`) |
 | Spec 011 | 2-model, 3-architecture | (none yet: item in `TODO.md`) |
 | Spec 014 | 2-model, 3-architecture | (none yet: item in `TODO.md`) |
+| Spec 015 | 2-model, 3-architecture | (none yet: item in `TODO.md`) |
