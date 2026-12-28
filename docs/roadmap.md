@@ -3,6 +3,58 @@
 Agreed at the team meeting that reviewed `test_3_granulobots.gif`
 (late October 2026). The reasons are in `decisions.md`.
 
+## Where we stand (2026-12-28)
+
+The path so far, in order (details in the sections below, the journal and
+`decisions.md`):
+
+1. **Step 1a, liquid state: validated** (meeting of 2026-12-01). The ring
+   of 6 keeps its synchronised state for 300 s; the supervisor accepted
+   the small drift and flattening (entries 2 to 7).
+2. **Step 1b, solid state: holds, with one open model question.** Eq. 2
+   and the armature (spec 007) reproduce fig. 6 at 2 V (entry 8). The
+   magnet pairs first moved because of a numerical artefact, the ground
+   spinning friction, which did not converge in dt (entry 9; fixed by the
+   clutch of spec 008). Then they rang at 17.5 Hz, because nothing in the
+   model damps their rocking (entry 10). With the paper's unit instead of
+   the approximate prototype dimensions (spec 009) the ringing is half as
+   large. It is accepted for now. A gyro measurement on the real robots,
+   asked of the supervisor's student (also named Hugo) on 2026-12-15,
+   should say which loss to add.
+3. **Two tracks from the meeting of 2026-12-11.**
+   - Victor: step 2, liquid state first. Spec 011 starts the ring from
+     given centres, so that a top-view video of the real robots can be
+     compared; from deformed starts the ring settles into two triangles,
+     not the regular hexagon (entry 11).
+   - Hugo: the suspended vertical ring, deformed by its weight (spec 010,
+     paper Fig. 4B). Spec 010 stopped at review on 2026-12-11 with no kept
+     result. Hugo then worked on floor locomotion (spec 012, entry 12),
+     landing detection (spec 013) and random initial phases on the table
+     (entry 13), on one branch, with one-off drivers that were not kept.
+4. **Integration (2026-12-28).** Spec 014 turned 010 and 012 into one
+   `scene` with a single gravity; spec 015 added the voltage schedule;
+   the floor roll reruns from `main` (entry 14); the first step 2 runs on
+   the rotor directions are kept (entry 15: eq. 7 corrects a wrong sign,
+   eq. 2 does not correct a wrong phase at 3.25 V).
+
+Open questions, in the order they block the work:
+
+- **Drive voltage.** The table runs use 3.25 V (decided 2026-12-01: more
+  dynamics, realism not needed). Hugo's scenes use 1.7 V because the real
+  motors risk damage above 3 V (spec 010), and the paper drives at 1 or
+  2 V. If the real robots cannot run at 3.25 V, the step 2 answers may
+  change: entry 13 locks into antiphase at 1.7 V, while no wrong start
+  recovers at 3.25 V in entry 15. To ask the supervisor.
+- **Step 2**: random initial rotor phases (a spec, which also makes entry
+  13 rerunnable), a convergence criterion that allows the two-triangle
+  family, and the video of the real ring.
+- **Step 1b**: the gyro measurement of the pair vibration.
+- **The suspended ring against Fig. 4B**: the scene exists (`suspended`,
+  spec 014), but the question of spec 010 has no analysed result yet.
+- **Locomotion**: official, but open-loop with hand-tuned timing; the ring
+  stands still after each landing (entry 14). Driving it from a landing
+  signal waits for spec 013 and for the real sensor.
+
 ## Step 1: start from a synchronized state and keep it
 
 - Ring of 6 units laid out as a regular hexagon. Each unit's active magnet

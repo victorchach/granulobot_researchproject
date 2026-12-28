@@ -79,6 +79,44 @@ either reframed or left out.
   → the pairs now ring at 17.5 Hz → the controls → where we stand, the next
   steps and the questions for the supervisor.
 
+### The thread still to tell (2026-12-28)
+
+The decks stop at journal entry 10 and spec 008. What happened since, in
+the order the next slide updates should tell it (the items are in
+[`TODO.md`](TODO.md); the project summary is in
+[`docs/roadmap.md`](../docs/roadmap.md), "Where we stand"):
+
+1. **Step 1b closes for now.** The paper's unit replaces the approximate
+   prototype dimensions (spec 009): the 17.5 Hz pair ringing is about half
+   as large. It is accepted while a gyro measurement on the real robots is
+   pending (asked of the supervisor's student on 2026-12-15).
+2. **Two tracks (meeting of 2026-12-11).** Victor takes step 2, Hugo the
+   suspended ring (paper Fig. 4B). Say this once, so that the two lines
+   that follow are not read as one story.
+3. **Step 2, initial positions (Victor).** Spec 011 starts the ring from
+   given centres, for the comparison with a video of the real robots; the
+   liquid ring settles into two triangles, not the regular hexagon
+   (entry 11).
+4. **Hugo's line.** The suspended ring was set up (spec 010) but not
+   analysed; Hugo moved on to rolling the ring on a floor with a timed
+   drive (entry 12), and tried random initial phases on the table (entry
+   13). Tell it as exploratory work: say what is rerunnable (the roll, since
+   entry 14) and what is not yet (entry 13).
+5. **One code base again (2026-12-28).** Specs 014 and 015: one `scene`
+   with one gravity (table, floor, suspended), and a voltage schedule; the
+   roll reruns from `main` and matches Hugo's numbers (entry 14).
+6. **Step 2, initial directions (Victor).** Five sign patterns: eq. 7
+   corrects a wrong sign, eq. 2 does not correct a wrong phase at 3.25 V
+   (entry 15).
+7. **Where we stand and the questions for the supervisor.** The drive
+   voltage (3.25 V in our table runs, 1.7 V in Hugo's scenes, at most
+   3 V for the real motors, 1 or 2 V in the paper); random initial phases;
+   the convergence criterion; the video; the gyro measurement; the
+   suspended ring against Fig. 4B.
+
+When an update tells part of this thread, it moves that part into the
+storyline above and removes it here.
+
 ## Coverage
 
 Which slides present each journal entry and each merged spec. A row with no
