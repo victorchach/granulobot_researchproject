@@ -1,0 +1,10 @@
+{
+  "parameters": {
+    "n_units": 6,
+    "scene": "suspended",
+    "duration": 2.0,
+    "dt": 0.0001,
+    "target_voltages": [1.7, -1.7, 1.7, -1.7, 1.7, -1.7]
+  },
+  "origin": "Spec 010 (Hugo), ported to the scene parameter by spec 014. Suspended collapse probe, following paper Fig. 4B, in the vertical plane. D (suspended_unit auto) is pinned at its centre, straight above the ring's centroid, and remains powered. Hugo chose alternating 1.7 V biases, below the reported 3 V risk for the real motors."
+}

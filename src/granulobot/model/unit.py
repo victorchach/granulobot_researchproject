@@ -2,7 +2,8 @@
 
 Body (shell), active rotor (active magnet, driven by the motor), free rotor
 (free magnet, on a pivot) and outer free wheel (on a pivot). The motor acts
-between the active rotor and the body; a guide only blocks tipping. The motor
+between the active rotor and the body; a guide blocks tipping (and z in the
+vertical-plane scenes, and x, y for the pinned unit, spec 014). The motor
 armature is a 1D shaft geared to the active rotor and the body (spec 007).
 The ground torsion is a 1D clutch between the support body and the ground
 (spec 008).
@@ -48,6 +49,7 @@ class Unit:
     armature_links: tuple = ()  # its shafts and constraints, kept alive
     ground_clutch: object = None  # ground torsion clutch (spec 008), if any
     ground_links: tuple = ()      # its shaft and binding, kept alive
+    pinned: bool = False          # suspended scene (spec 014): the guide holds the centre
 
     def support(self, p):
         """The body that rests on the ground: the shell, or the outer wheel if it is at the bottom."""
@@ -137,8 +139,11 @@ def add_ground_torsion(sys, unit, p, ground_shaft):
     unit.ground_clutch, unit.ground_links = clutch, (shaft, binding)
 
 
-def create_unit(sys, p, mat, frame, i, positions):
-    """Create unit i at positions[i] and add it to the system; body order unchanged."""
+def create_unit(sys, p, mat, frame, i, positions, pinned=False):
+    """Create unit i at positions[i] and add it to the system; body order unchanged.
+
+    pinned (suspended scene, spec 014): the guide also locks the shell's centre.
+    """
     x, y = positions[i]
     pivot = chrono.ChVector3d(x, y, p.H / 2 + p.collision_envelope)
     rho = p.body_mass / (math.pi * p.R**2 * p.H)
@@ -163,8 +168,13 @@ def create_unit(sys, p, mat, frame, i, positions):
         p.body_inertia_factor * p.body_mass * p.R**2 - shaft_share))
     sys.AddBody(body)
     guide = chrono.ChLinkMateGeneric()
-    # With a ground: Z free, so the ground carries the weight, not the guide.
-    guide.SetConstrainedCoords(False, False, not p.ground_enabled, True, True, False)
+    if p.vertical_plane:
+        # Spec 014: in the vertical plane z is locked; x, y stay free, except
+        # for the pinned unit of the suspended scene (an ideal pin at its centre).
+        guide.SetConstrainedCoords(pinned, pinned, True, True, True, False)
+    else:
+        # With a ground: Z free, so the ground carries the weight, not the guide.
+        guide.SetConstrainedCoords(False, False, not p.ground_enabled, True, True, False)
     guide.Initialize(body, frame, chrono.ChFramed(pivot))
     sys.AddLink(guide)
     rotors = []
@@ -210,7 +220,7 @@ def create_unit(sys, p, mat, frame, i, positions):
     sys.AddLink(free_pivot)
     unit = Unit(body, *rotors, body.AddAccumulator(),
                 rotors[0].AddAccumulator(), rotors[1].AddAccumulator(),
-                motor, torque_function, free_pivot, guide)
+                motor, torque_function, free_pivot, guide, pinned=pinned)
     if p.motor_mode == "oscillator":
         unit.bias_sign = 1 if p.target_voltages[i] >= 0 else -1
     if p.armature_inertia > 0:

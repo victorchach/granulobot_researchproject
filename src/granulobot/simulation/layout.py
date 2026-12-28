@@ -5,6 +5,8 @@ N >= 3: a closed ring on a regular N-gon, active magnet of unit i facing the
 free magnet of unit i+1, and the last unit coupled back to A.
 Spec 011: given centres (p.initial_centres) replace the regular layout,
 snapped to a nearby coupled ring (unit_centres).
+Spec 014: unit_centres also places the ring for the scene (on the floor, or
+with the pinned unit on top).
 """
 import math
 
@@ -99,19 +101,70 @@ def orientation(centres):
     return 'counterclockwise' if area > 0 else 'clockwise'
 
 
+HIGHEST_TIE = 1e-6  # m: two given centres this close in height are a tie for the top
+
+
+def pinned_index(p, centres):
+    """Index of the pinned unit of the suspended scene (spec 014), None in other scenes.
+
+    A letter in p.suspended_unit names it. 'auto' gives unit N // 2 for the
+    regular ring (D for 6, as in spec 010) and the highest of the given
+    centres for a layout; a tie within HIGHEST_TIE is refused.
+    """
+    if p.scene != 'suspended':
+        return None
+    if p.suspended_unit != 'auto':
+        return ord(p.suspended_unit) - 65
+    if not p.initial_centres:
+        return p.n_units // 2
+    order = sorted(range(len(centres)), key=lambda i: centres[i][1], reverse=True)
+    if centres[order[0]][1] - centres[order[1]][1] <= HIGHEST_TIE:
+        raise ValueError(f"Units {chr(65 + order[0])} and {chr(65 + order[1])} are both the "
+                         "highest of the given centres: name the pinned unit with "
+                         "suspended_unit (a letter)")
+    return order[0]
+
+
 def unit_centres(p):
     """Unit centres for parameters p, and a report for the run summary.
 
     Without p.initial_centres: the regular ring (ring_positions). With them:
-    the given centres, snapped by snap_centres.
+    the given centres, snapped by snap_centres. Then, per scene (spec 014):
+    'table' keeps them; 'floor' translates them in y so that the lowest
+    centre is at y = R (its rim on the floor y = 0); 'suspended' rotates the
+    regular ring about its centroid so that the pinned unit is straight above
+    it (a given layout is kept as given). The report gives the centres the
+    run really starts from.
     """
     side = 2 * p.R + p.initial_gap
     if not p.initial_centres:
-        return ring_positions(p.n_units, side), {"source": "regular"}
-    centres, corrections = snap_centres(p.initial_centres, coupled_pairs(p.n_units),
-                                        side, p.layout_tolerance)
-    return centres, {"source": "centres",
-                     "centres_m": [list(c) for c in centres],
-                     "orientation": orientation(centres),
-                     "corrections_m": {chr(65 + i): c for i, c in enumerate(corrections)},
-                     "max_correction_m": max(corrections)}
+        centres, report = ring_positions(p.n_units, side), {"source": "regular"}
+    else:
+        centres, corrections = snap_centres(p.initial_centres, coupled_pairs(p.n_units),
+                                            side, p.layout_tolerance)
+        report = {"source": "centres",
+                  "centres_m": [list(c) for c in centres],
+                  "orientation": orientation(centres),
+                  "corrections_m": {chr(65 + i): c for i, c in enumerate(corrections)},
+                  "max_correction_m": max(corrections)}
+    if p.scene == 'table':
+        return centres, report
+    report["scene"] = p.scene
+    if p.scene == 'floor':
+        lowest = min(y for _, y in centres)
+        centres = tuple((x, y - lowest + p.R) for x, y in centres)  # as spec 012
+        report["floor_shift_m"] = p.R - lowest
+    else:
+        pinned = pinned_index(p, centres)
+        if not p.initial_centres:
+            cx = sum(x for x, _ in centres) / len(centres)
+            cy = sum(y for _, y in centres) / len(centres)
+            x, y = centres[pinned]
+            turn = math.pi / 2 - math.atan2(y - cy, x - cx)
+            c, s = math.cos(turn), math.sin(turn)
+            centres = tuple((cx + c * (x - cx) - s * (y - cy), cy + s * (x - cx) + c * (y - cy))
+                            for x, y in centres)
+            report["rotation_rad"] = turn
+        report["pinned_unit"] = chr(65 + pinned)
+    report["centres_m"] = [list(c) for c in centres]
+    return centres, report

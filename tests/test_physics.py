@@ -305,6 +305,118 @@ class InitialLayout(unittest.TestCase):
         self.assert_valid(centres, coupled_pairs(6))
 
 
+class Scenes(unittest.TestCase):
+    """Spec 014: one scene parameter (table, floor, suspended), placed by unit_centres."""
+    side = InitialLayout.side
+    example = InitialLayout.example
+
+    def test_validation(self):
+        p = Parameters()
+        self.assertEqual((p.scene, p.mu_floor, p.suspended_unit), ('table', 0.30, 'auto'))
+        self.assertFalse(p.vertical_plane)
+        self.assertTrue(Parameters(scene='floor').vertical_plane)
+        self.assertTrue(Parameters(scene='suspended').vertical_plane)
+        for scene in ('floor', 'suspended'):
+            Parameters(scene=scene).check()
+            with self.subTest(scene=scene), self.assertRaisesRegex(ValueError, 'no-ground'):
+                Parameters(scene=scene, ground_enabled=False).check()
+        for changes in ({'scene': 'vertical'}, {'scene': 'Floor'},
+                        {'scene': 'suspended', 'suspended_unit': 'D'},  # 3 units: A to C
+                        {'suspended_unit': 'd'}, {'suspended_unit': 'AB'}, {'suspended_unit': 3},
+                        {'scene': 'suspended', 'n_units': 2, 'target_voltages': (1, 1)}):
+            with self.subTest(**changes), self.assertRaises(ValueError):
+                Parameters(**changes).check()
+        for mu in (-0.1, math.inf, math.nan):
+            with self.subTest(mu=mu), self.assertRaisesRegex(ValueError, 'mu_floor'):
+                Parameters(scene='floor', mu_floor=mu).check()
+        Parameters(scene='floor', mu_floor=0).check()
+        # The table fit check only runs on the table.
+        Parameters(scene='floor', ground_width=0.01).check()
+        with self.assertRaises(ValueError):
+            Parameters(ground_width=0.01).check()
+        self.assertFalse(Parameters(scene='floor').ground_torsion)
+        self.assertFalse(Parameters(scene='suspended').ground_torsion)
+        self.assertTrue(Parameters().ground_torsion)
+
+    def test_table_centres_unchanged(self):
+        for n in (2, 3, 6):
+            p = Parameters(n_units=n, target_voltages=(1,) * n)
+            self.assertEqual(unit_centres(p), (ring_positions(n, self.side), {"source": "regular"}))
+        p = Parameters(n_units=6, target_voltages=SIX, initial_centres=self.example)
+        self.assertNotIn("scene", unit_centres(p)[1])
+
+    def test_floor_placement(self):
+        R = Parameters().R
+        for n, given in ((2, ()), (3, ()), (6, ()), (6, self.example)):
+            p = Parameters(scene='floor', n_units=n, target_voltages=(1,) * n,
+                           initial_centres=given)
+            p.check()
+            centres, report = unit_centres(p)
+            with self.subTest(n=n, layout=bool(given)):
+                self.assertAlmostEqual(min(y for _, y in centres), R, delta=1e-15)
+                self.assertTrue(all(y - R >= -1e-15 for _, y in centres))  # every rim on or above
+                self.assertEqual(report["scene"], 'floor')
+                self.assertEqual(report["centres_m"], [list(c) for c in centres])
+                flat = Parameters(n_units=n, target_voltages=(1,) * n, initial_centres=given)
+                for (x, y), (x0, y0) in zip(centres, unit_centres(flat)[0]):
+                    self.assertEqual(x, x0)  # a translation in y only
+                    self.assertAlmostEqual(y - y0, report["floor_shift_m"], delta=1e-15)
+        centres, _ = unit_centres(Parameters(scene='floor', n_units=6, target_voltages=SIX))
+        self.assertAlmostEqual(centres[0][1], R, delta=1e-15)  # A and B on the floor (spec 012)
+        self.assertAlmostEqual(centres[1][1], R, delta=1e-15)
+
+    def test_suspended_placement(self):
+        for n in range(3, 9):
+            p = Parameters(scene='suspended', n_units=n, target_voltages=(1,) * n)
+            p.check()
+            centres, report = unit_centres(p)
+            pinned = n // 2
+            cx = sum(x for x, _ in centres) / n
+            cy = sum(y for _, y in centres) / n
+            with self.subTest(n=n):
+                self.assertEqual(report["pinned_unit"], chr(65 + pinned))
+                self.assertAlmostEqual(centres[pinned][0], cx, delta=1e-15)
+                self.assertEqual(max(range(n), key=lambda i: centres[i][1]), pinned)
+                self.assertGreater(centres[pinned][1], cy)
+                for i, j in coupled_pairs(n):
+                    self.assertAlmostEqual(math.dist(centres[i], centres[j]), self.side, delta=1e-15)
+        self.assertEqual(unit_centres(Parameters(scene='suspended', n_units=6,
+                                                 target_voltages=SIX))[1]["pinned_unit"], 'D')
+        # A letter with the regular ring: that unit goes on top.
+        p = Parameters(scene='suspended', n_units=6, target_voltages=SIX, suspended_unit='A')
+        centres, report = unit_centres(p)
+        self.assertEqual((report["pinned_unit"], max(range(6), key=lambda i: centres[i][1])), ('A', 0))
+        # A layout is kept as given; auto pins the highest centre.
+        p = Parameters(scene='suspended', n_units=6, target_voltages=SIX, initial_centres=self.example)
+        p.check()
+        centres, report = unit_centres(p)
+        table = unit_centres(Parameters(n_units=6, target_voltages=SIX, initial_centres=self.example))[0]
+        self.assertEqual(centres, table)
+        self.assertEqual(report["pinned_unit"], chr(65 + max(range(6), key=lambda i: centres[i][1])))
+        p.suspended_unit = 'B'
+        self.assertEqual(unit_centres(p)[1]["pinned_unit"], 'B')
+        # A tie of highest centres is refused: the regular hexagon given as
+        # centres has its edge D-E at the top.
+        flat_top = ring_positions(6, self.side)
+        tie = Parameters(scene='suspended', n_units=6, target_voltages=SIX, initial_centres=flat_top)
+        with self.assertRaisesRegex(ValueError, 'suspended_unit'):
+            tie.check()
+        tie.suspended_unit = 'D'
+        tie.check()
+
+    def test_scene_configs_load(self):
+        p = Parameters().update_from_files([CONFIGS / 'ring6_floor.json'])
+        p.check()
+        self.assertEqual((p.scene, p.n_units, p.mu_floor), ('floor', 6, 0.3))
+        self.assertEqual(list(p.target_voltages), [1.7, 1.7, 0, 0, 0, 0])
+        self.assertEqual(p.ground_model, 'equivalent_disc')  # untouched, table only
+        p = Parameters().update_from_files([CONFIGS / 'ring6_suspended.json'])
+        p.check()
+        self.assertEqual((p.scene, p.n_units, p.suspended_unit), ('suspended', 6, 'auto'))
+        self.assertEqual(list(p.target_voltages), [1.7 * (-1)**i for i in range(6)])
+        self.assertEqual(unit_centres(p)[1]["pinned_unit"], 'D')
+
+
 class Oscillator(unittest.TestCase):
     """Spec 007: paper eq. 2 controller, sign memory, oscillation summary."""
 

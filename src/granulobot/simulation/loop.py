@@ -9,20 +9,28 @@ from granulobot.model.unit import unit_names, unit_pairs
 from granulobot.output.analysis import analyze
 from granulobot.output.animation import animate
 from granulobot.simulation.layout import unit_centres
-from granulobot.simulation.recording import measure, write_outputs
+from granulobot.simulation.recording import centre_x, measure, write_outputs
 from granulobot.simulation.world import create_system
 
 
 def simulate(p, output, gif=True, verbose=True):
     p.check()
-    _, layout = unit_centres(p)  # the same centres create_system uses
+    centres, layout = unit_centres(p)  # the same centres create_system uses
     if verbose and layout["source"] == "centres":
         print(f"Layout from {p.n_units} given centres; largest correction "
               f"{layout['max_correction_m'] * 1e3:.3f} mm", flush=True)
         if layout["orientation"] == "clockwise":
             print("Warning: the ring A, B, C, ... runs clockwise, the mirror image of the "
                   "regular ring (from image coordinates, was y flipped?)", flush=True)
+        if p.scene == 'suspended':
+            # A letter can pin a unit below others (a regular ring is turned so it is on top).
+            pinned = ord(layout["pinned_unit"]) - 65
+            if centres[pinned][1] < max(c[1] for c in centres):
+                print(f"Warning: the pinned unit {layout['pinned_unit']} is not the highest "
+                      "centre, so the ring starts away from hanging below its pin", flush=True)
     sys, units, references = create_system(p)
+    floor = references[1] if p.scene == 'floor' else None
+    ramp_end = None  # floor scene: (t, centre x) at the first step at or after the motor ramp
     NAMES = unit_names(units)
     rows, min_distances = [], {pair: 2 * p.R for pair in unit_pairs(units)}
     max_force, max_speed, electrical_energy = 0.0, 0.0, 0.0
@@ -34,8 +42,10 @@ def simulate(p, output, gif=True, verbose=True):
     initial_positions = [xyz(u.body.GetPos()) for u in units]
     for k in range(nsteps + 1):
         t = sys.GetChTime()
+        if floor is not None and ramp_end is None and k * p.dt >= p.startup_ramp:
+            ramp_end = (t, centre_x(units)[0])
         if k % period == 0 or k == nsteps:
-            row = measure(t, sys, units, p)
+            row = measure(t, sys, units, p, floor)
             for n, u in zip(unit_names(units), units):
                 for active, prefix in ((True, "active"), (False, "free")):
                     _, _, pos, _ = u.magnet(active, p)
@@ -68,6 +78,16 @@ def simulate(p, output, gif=True, verbose=True):
         "simulated_duration_s": sys.GetChTime(),
         "layout": layout,
     }
+    if p.scene == 'floor':
+        # Spec 012: signed travel of the centre of mass, also from the end of the ramp.
+        last = rows[-1]
+        summary["com_dx_m"] = last["com_x_m"] - rows[0]["com_x_m"]
+        summary["min_sampled_clearance_m"] = min(r["floor_clearance_m"] for r in rows)
+        if ramp_end is not None and ramp_end[0] < last["t_s"]:
+            start_s, start_x = ramp_end
+            dx = last["com_x_m"] - start_x
+            summary["post_ramp"] = {"start_s": start_s, "com_dx_m": dx,
+                                    "mean_vx_m_s": dx / (last["t_s"] - start_s)}
     summary["attachment"] = analyze(rows, p)
     write_outputs(rows, p, summary, output)
     if gif:

@@ -114,8 +114,9 @@ Useful simulator flags: `--units N` (2 to 26), `--duration`, `--dt`,
 `--mode {voltage,speed,torque,oscillator}`, `--voltages V ...`, `--speeds W ...` (one
 value per unit, in order A, B, ...; in `oscillator` mode the sign of each
 voltage sets the initial direction), `--gain G`, `--alpha A` (eq. 2),
-`--no-motors`, `--no-magnetism`, `--no-ground`, `--no-gif`,
-`--ideal-link`, `--params file.json` (repeatable: later files override
+`--no-motors`, `--no-magnetism`, `--no-ground` (table only), `--no-gif`,
+`--scene {table,floor,suspended}` (spec 014, default `table`), `--mu-floor MU`
+(floor scene), `--ideal-link`, `--params file.json` (repeatable: later files override
 earlier ones, e.g. `--params configs/prototype_hugo.json --params
 configs/ring6_oscillating.json` for the prototype dimensions), `--layout
 file.json` (initial unit centres, spec 011; applied after `--params`, sets
@@ -144,6 +145,23 @@ The liquid ring from given unit centres (roadmap step 2, spec 011):
 `make sim NAME=ring6_layout ARGS="--params configs/ring6_alternating.json
 --layout configs/layout_ring6_irregular.json --dt 1e-4"`.
 
+The free ring on a level floor, in the vertical plane (spec 014, from
+Hugo's spec 012): `make sim NAME=ring6_floor ARGS="--params
+configs/ring6_floor.json"` (2 s at dt = 1e-4 s, 1 to 2 min). A and B
+start on the floor and ramp to +1.7 V; C to F stay at 0 V. Add
+`--mu-floor 0` for the frictionless control or `--voltages` for another
+drive pattern.
+
+The ring held by one pinned unit, in the vertical plane (spec 014, from
+Hugo's spec 010, paper Fig. 4B): `make sim NAME=ring6_suspended
+ARGS="--params configs/ring6_suspended.json"` (2 s at dt = 1e-4 s,
+alternating ±1.7 V). D, straight above the centroid, is pinned at its
+centre and stays powered; `suspended_unit` names another unit (a key in
+a `--params` file; there is no CLI flag).
+
+`--layout` works in every scene. `--no-ground` is refused in `floor` and
+`suspended`, which have no table.
+
 ## Architecture (src/granulobot/)
 
 `docs/architecture.md` has the file map and the call flow of a run, from the
@@ -157,7 +175,8 @@ units: a facing pair for 2, a closed ring on a regular polygon for 3 or more
 - `__init__.py`: `REPO_ROOT`, the repo root, for default outputs in `runs/`.
 - `parameters.py`: the `Parameters` dataclass, which holds every
   physical and numerical parameter together with a comment on where it comes
-  from.
+  from, including `scene` (`table`, `floor`, `suspended`; spec 014) and its
+  property `vertical_plane`.
 - `chrono_env.py`: imports the PyChrono core without the graphics
   extensions, which fail to load (vsg3d/SDL2). Always import chrono through it
   (`from granulobot.chrono_env import chrono`). Also `vect`, `xyz`, `angle`,
@@ -167,7 +186,9 @@ units: a facing pair for 2, a closed ring on a regular polygon for 3 or more
     (shell, active rotor, free rotor, outer free wheel) and their links,
     `add_armature`, the motor armature as a 1D shaft (spec 007), and
     `add_ground_torsion`, the ground torsion friction as a 1D clutch
-    (spec 008); `unit_names` and `unit_pairs`.
+    (spec 008); `unit_names` and `unit_pairs`. The guide of each shell
+    depends on the scene (spec 014): it also locks z in the vertical plane,
+    and x, y for the pinned unit of `suspended`.
   - `motor.py`: the DC motor law (`dc_motor`), the smoothed dry friction
     (`friction`), one command-voltage function per mode
     (`open_loop_voltage`, `speed_voltage`, `oscillator_voltage` with
@@ -178,22 +199,27 @@ units: a facing pair for 2, a closed ring on a regular polygon for 3 or more
     F = -dU/dd holds exactly), point dipoles (`dipoles`), and
     `apply_magnetism`, which applies them at each step.
   - `contacts.py`: `CircularContacts`, a custom collision callback with
-    analytic contacts between the shells, between the magnets and with the
-    ground, passed to the NSC solver.
+    analytic contacts between the shells, between the magnets, with the
+    table and, in `floor`, between each rim and the floor y = 0, passed to
+    the NSC solver.
 - `simulation/`, how a run works:
-  - `world.py`: `create_system` (solver, ground, placement of the units,
-    ideal link, contact callback).
+  - `world.py`: `create_system` (solver, gravity along −z on the table or
+    −y in the vertical plane, the table or the floor body, placement of the
+    units, ideal link, contact callback).
   - `layout.py`: `ring_positions` and `coupled_pairs`, the layout of the
     units (no PyChrono, also used by the analysis); `snap_centres` and
     `unit_centres`, the regular ring or given centres projected onto a
-    coupled ring (spec 011).
+    coupled ring (spec 011), then placed for the scene (spec 014: on the
+    floor, or rotated so that the pinned unit is on top); `pinned_index`.
   - `loop.py`: `simulate`, the time loop, the summary and the outputs.
-  - `recording.py`: `measure` (one CSV row) and the CSV/JSON writing.
+  - `recording.py`: `measure` (one CSV row; floor and pin columns in the
+    vertical scenes) and the CSV/JSON writing.
 - `output/`, what we get out of a run (no PyChrono needed):
   - `analysis.py`: `analyze`, post-analysis of a CSV (rotations, distances,
     detachment events; in `oscillator` mode, `oscillation`: frequency,
     amplitude, S_max, antiphase).
-  - `animation.py`: `animate`, the GIF.
+  - `animation.py`: `animate`, the GIF (face-on in the vertical plane, with
+    the floor or the pin drawn).
 
 Outside the package:
 
@@ -207,16 +233,24 @@ Outside the package:
   state, eq. 2 with G = 1 N·m/rad, α = −0.9 (roadmap step 1b).
 - `configs/layout_ring6_irregular.json`: an example `--layout` file, a
   hexagon of paper units deformed by hand (spec 011).
+- `configs/ring6_floor.json`: the 6-unit ring on the floor, A and B at
+  +1.7 V, `mu_floor` 0.3 (spec 014, from 012).
+- `configs/ring6_suspended.json`: the 6-unit ring hanging from D,
+  alternating ±1.7 V (spec 014, from 010).
 
 Outputs of a run: `<name>.csv` (200 Hz measurements, including contact
 forces), `<name>.json` (parameters, assumptions, summary) and `<name>.gif`
-(25 fps, physical time). See `docs/model.md` for the modelling assumptions and
-the known limitations.
+(25 fps, physical time). The `floor` scene adds the centre of mass, the floor
+reaction, the rim clearance and the rim slip speeds to the CSV; `suspended`
+adds the pin reaction (spec 014). See `docs/model.md` for the modelling
+assumptions and the known limitations.
 
 ## Conventions
 
-- SI units everywhere. z points up; unit axes are vertical (top view, flat on
-  the support); units are named A, B, C, ...
+- SI units everywhere. Unit axes are along z; units are named A, B, C, ...
+  In the `table` scene z points up (top view, flat on the support). In the
+  vertical-plane scenes (`floor`, `suspended`, spec 014) y points up:
+  gravity is along −y, the floor is y = 0, and the GIF is face-on.
 - Every parameter default records its origin: measured, from the paper, or an
   estimate. Never change a physical default without a source, and record the
   change in `docs/decisions.md`.

@@ -51,6 +51,20 @@ Newest first. Each entry gives the decision and the reason for it.
   put two implementations of the same physics in `main`, and every new spec
   on either side makes the gap larger.
 
+## 2026-12-17: a free ring on a floor, one contact per rim (spec 012, ported by spec 014)
+
+- **What (Hugo, on `feature/012-floor-locomotion`; brought to `main` by
+  spec 014 as the `floor` scene).** In the side view every unit stays free
+  in the plane, D included. Each rim (shell and outer free wheel) touches
+  the floor through its own NSC contact, and Chrono shares the weight
+  between the rims in contact. A separate `mu_floor` (0.3, exploratory)
+  changes the surface without changing the friction between neighbours.
+  A and B start on the floor and ramp to +1.7 V. The signed travel of the
+  centre of mass is compared with zero voltage, zero friction, reversed
+  drives and alternating voltages.
+- **Why.** A fixed load of M g per unit would give the wrong traction: the
+  real load on each rim depends on how the ring rests and deforms.
+
 ## 2026-12-16: the defaults are the paper's unit (spec 009)
 
 - **What.** R = 24 mm, H = 62 mm, hollow N54 magnets Ø 12/3 × 15.5 mm,

@@ -1,4 +1,4 @@
-"""Analytic contacts between units (rims, magnets) and with the ground."""
+"""Analytic contacts between units (rims, magnets), with the table and with the floor."""
 from itertools import combinations
 import math
 
@@ -10,8 +10,10 @@ class CircularContacts(chrono.CustomCollisionCallback):
     """Exact geometry of the side contact for cylinders parallel to Z.
 
     Only the detection changes: the normal and Coulomb constraints are still
-    computed by Chrono NSC. Bullet still detects the ground contacts.
-    This model suits imposed vertical axes, not tilted cylinders.
+    computed by Chrono NSC. Bullet still detects the table contacts of the
+    'bullet' ground model. This model suits unit axes held parallel to Z, not
+    tilted cylinders. `ground` is the support body: the table box, the floor
+    body (floor scene, spec 014) or None.
     """
     def __init__(self, units, mat, p, ground=None):
         super().__init__()
@@ -26,10 +28,22 @@ class CircularContacts(chrono.CustomCollisionCallback):
         self.mat_magnet.SetFriction(p.mu_magnets)
         self.mat_magnet.SetRestitution(p.restitution)
         self.mat_magnet.SetCompliance(p.compliance_magnets)
+        # Floor scene (spec 014, from 012): one compliant rim against a rigid
+        # plane. Chrono's composite compliance is the sum of the two materials,
+        # so each side gets half of compliance_shells.
+        self.mat_floor = chrono.ChContactMaterialNSC()
+        self.mat_floor.SetFriction(p.mu_floor)
+        self.mat_floor.SetRestitution(p.restitution)
+        self.mat_floor.SetCompliance(p.compliance_shells / 2)
 
     def OnCustomCollision(self, sys):
         p = self.p
-        if self.ground is not None and p.ground_model == 'equivalent_disc':
+        if p.scene == 'floor':
+            for u in self.units:
+                self.floor_contact(sys, u.body)
+                if u.wheel is not None:
+                    self.floor_contact(sys, u.wheel)
+        if p.scene == 'table' and self.ground is not None and p.ground_model == 'equivalent_disc':
             for u in self.units:
                 support = u.support(p)
                 pos = support.GetPos()
@@ -56,6 +70,25 @@ class CircularContacts(chrono.CustomCollisionCallback):
                                  True, p)
         if p.magnet_contact and not p.ideal_link:
             self.magnet_contact(sys, p)
+
+    def floor_contact(self, sys, rim):
+        """Contact of one rim (shell or outer wheel, radius R) with the floor y = 0.
+
+        The lowest point of the rim touches the infinite plane: normal +y,
+        gap y - R; its arm gives the slip speed vx + R * omega_z.
+        """
+        pos = rim.GetPos()
+        gap = pos.y - self.p.R
+        if gap > 2 * self.p.collision_envelope:
+            return
+        info = chrono.ChCollisionInfo()
+        info.modelA, info.modelB = self.ground.GetCollisionModel(), rim.GetCollisionModel()
+        info.vN = chrono.ChVector3d(0, 1, 0)
+        info.vpA = chrono.ChVector3d(pos.x, 0, pos.z)
+        info.vpB = chrono.ChVector3d(pos.x, gap, pos.z)
+        info.distance = gap
+        info.eff_radius = self.p.R
+        sys.GetContactContainer().AddContact(info, self.mat_floor, self.mat_floor)
 
     def rim_contact(self, sys, a, b, free, p):
         # Two independent rim planes, not a single cylinder.

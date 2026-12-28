@@ -1,4 +1,5 @@
-"""PyChrono dynamics checks: motor reaction, no drift, armature and oscillator (spec 007), ground torsion (spec 008).
+"""PyChrono dynamics checks: motor reaction, no drift, armature and oscillator (spec 007), ground torsion (spec 008),
+the scenes (spec 014: table regression, floor, suspended).
 
 Run in conda chrono, from the repo root:
     PYTHONPATH=src python tests/test_dynamics.py   (or make validate)
@@ -14,6 +15,7 @@ from granulobot.chrono_env import chrono, omega
 from granulobot.model.motor import apply_motor
 from granulobot.parameters import SHAFT_INERTIA, Parameters
 from granulobot.simulation.loop import simulate
+from granulobot.simulation.recording import measure
 from granulobot.simulation.world import create_system
 
 
@@ -317,12 +319,178 @@ class GroundTorsion(unittest.TestCase):
             self.assertIsNone(units[0].ground_clutch)
 
 
+class TableRegression(unittest.TestCase):
+    """Spec 014: the table scene gives main's outputs.
+
+    Reference values recorded from main d0907cc (before spec 014), macOS,
+    PyChrono 10.0.0. The full manual check (0.2 s, byte-identical CSV) is in
+    specs/014-vertical-plane/spec.md, Results.
+    """
+
+    def test_ring6_alternating_matches_main(self):
+        p = Parameters()
+        p.update_from_files([REPO_ROOT / 'configs' / 'ring6_alternating.json'])
+        p.dt, p.duration = 1e-4, 0.1
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, summary = simulate(p, Path(tmp) / 'table', gif=False, verbose=False)
+        self.assertEqual((len(rows), len(rows[-1])), (21, 245))
+        self.assertFalse([k for k in rows[0] if k.startswith(('com_', 'floor_', 'pin_'))
+                          or k.endswith('_bottom_vx_m_s')])
+        self.assertEqual(summary['layout'], {'source': 'regular'})
+        last = rows[-1]
+        # Tolerances leave room for another platform (Hugo's Ubuntu) and stay
+        # far below the effects of interest (shape changes of 0.1 mm or more).
+        for key, value, delta in (('A_x_m', -0.02399761352672404, 1e-7),
+                                  ('A_y_m', -0.04156981667682514, 1e-7),
+                                  ('D_x_m', 0.02399749075390474, 1e-7),
+                                  ('AB_distance_m', 0.04799951020164044, 1e-7),
+                                  ('A_body_angle_rad', -0.005609426915847785, 1e-5),
+                                  ('A_active_rel_angle_rad', 0.007687418285291104, 1e-5),
+                                  ('C_free_rel_omega_rad_s', 0.27606468861444544, 1e-3)):
+            with self.subTest(key=key):
+                self.assertAlmostEqual(last[key], value, delta=delta)
+        self.assertEqual(last['n_contacts_incl_ground'], 24)
+
+
+class Floor(unittest.TestCase):
+    """Spec 014, floor scene (from spec 012): a free ring on a level frictional floor."""
+
+    def test_free_ring_on_smooth_floor(self):
+        p = Parameters()
+        p.update_from_files([REPO_ROOT / 'configs' / 'ring6_floor.json'])
+        p.mu_floor = 0
+        p.duration = 0.02
+        p.startup_ramp = 0.005
+        p.sample_rate = 100  # The ramp ends between two CSV samples.
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, summary = simulate(p, Path(tmp) / 'floor', gif=False, verbose=False)
+        for name in 'ABCDEF':
+            if name in 'AB':
+                self.assertAlmostEqual(rows[0][name + '_y_m'], p.R)
+            else:
+                self.assertGreater(rows[0][name + '_y_m'], p.R)
+            self.assertAlmostEqual(rows[-1][name + '_z_m'], rows[0][name + '_z_m'])
+        self.assertLess(max(abs(r['floor_Fx_N']) for r in rows), 1e-8)
+        self.assertLess(max(abs(r['com_x_m'] - rows[0]['com_x_m']) for r in rows), 1e-8)
+        self.assertAlmostEqual(summary['post_ramp']['start_s'], p.startup_ramp)
+        self.assertLess(abs(summary['post_ramp']['mean_vx_m_s']), 1e-6)
+        self.assertEqual(summary['layout']['scene'], 'floor')
+        for (x, y), name in zip(summary['layout']['centres_m'], 'ABCDEF'):
+            self.assertEqual((x, y), (rows[0][name + '_x_m'], rows[0][name + '_y_m']))
+
+    def test_weight_slip_and_lift_off(self):
+        # Centre both rotors for a static load test. Eccentric rotors swing under gravity.
+        p = Parameters(n_units=2, scene='floor', mu_floor=0.4, dt=1e-4,
+                       active_rotor_eccentricity=0, free_rotor_eccentricity=0)
+        sys, units, refs = create_system(p)
+        floor = refs[1]
+        for u in units:
+            self.assertFalse(u.body.IsFixed())
+            self.assertIsNone(u.ground_clutch)
+        for _ in range(40):
+            sys.DoStepDynamics(p.dt)
+        row = measure(sys.GetChTime(), sys, units, p, floor)
+        self.assertAlmostEqual(row['floor_Fy_N'], 2 * p.M * p.gravity, delta=1e-4)
+        for part in ('body', 'wheel'):  # 50/50 with the rim compliance
+            self.assertAlmostEqual(row[f'A_contact_{part}_Fy_N'], p.M * p.gravity / 2, delta=1e-4)
+        for u in units:
+            for b in u.dynamic_bodies():
+                b.SetPosDt(chrono.ChVector3d(0.01, 0, 0))
+        sys.DoStepDynamics(p.dt)
+        row = measure(sys.GetChTime(), sys, units, p, floor)
+        self.assertLess(row['floor_Fx_N'], 0)  # friction opposes the slip
+        self.assertAlmostEqual(-row['floor_Fx_N'], p.mu_floor * row['floor_Fy_N'], delta=1e-5)
+        for u in units:
+            for b in u.dynamic_bodies():
+                b.SetPos(b.GetPos() + chrono.ChVector3d(0, 0.01, 0))
+        sys.DoStepDynamics(p.dt)
+        row = measure(sys.GetChTime(), sys, units, p, floor)
+        self.assertEqual((row['floor_Fx_N'], row['floor_Fy_N']), (0, 0))  # in flight
+
+
+class Suspended(unittest.TestCase):
+    """Spec 014, suspended scene (from spec 010): the ring held by one pinned unit."""
+
+    def test_pin_gravity_and_no_support(self):
+        p = Parameters(n_units=6, scene='suspended', initial_gap=0.05, dt=1e-4,
+                       target_voltages=(1.7,) * 6)
+        p.check()
+        sys, units, refs = create_system(p)
+        held = units[3]  # auto: D
+        self.assertEqual([u.pinned for u in units], [False, False, False, True, False, False])
+        self.assertIsNone(refs[1])  # no table, no floor
+        self.assertTrue(all(u.ground_clutch is None for u in units))
+        g = sys.GetGravitationalAcceleration()
+        self.assertEqual((g.x, g.y, g.z), (0, -p.gravity, 0))
+        self.assertGreater(held.body.GetPos().y,
+                           max(u.body.GetPos().y for u in units if u is not held))
+        pivot = held.body.GetPos()
+        initial_position = (pivot.x, pivot.y, pivot.z)
+        apply_motor(held, 3, 1, p)
+        self.assertAlmostEqual(held.voltage, 1.7)
+        self.assertGreater(held.motor_torque, 0)
+        # No magnetic forces are accumulated and the initial gaps prevent contacts.
+        sys.DoStepDynamics(p.dt)
+        self.assertEqual(sys.GetNumContacts(), 0)
+        self.assertAlmostEqual(units[0].body.GetPosDt().y, -p.gravity * p.dt, places=8)
+        pivot = held.body.GetPos()
+        for actual, expected in zip((pivot.x, pivot.y, pivot.z), initial_position):
+            self.assertAlmostEqual(actual, expected, places=10)
+        self.assertGreater(abs(omega(held.body)), 1e-6)
+        self.assertGreater(abs(omega(held.active) - omega(held.body)), 1e-6)
+
+    def test_layout_start_and_pin_match_the_report(self):
+        # Review of spec 014: with a layout, the run starts from the reported
+        # centres and pins the reported unit (auto = highest centre, E here).
+        p = Parameters()
+        p.update_from_files([REPO_ROOT / 'configs' / 'ring6_suspended.json'])
+        p.load_layout(REPO_ROOT / 'configs' / 'layout_ring6_irregular.json')
+        p.duration = 0.002
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, summary = simulate(p, Path(tmp) / 'suspended', gif=False, verbose=False)
+        layout = summary['layout']
+        self.assertEqual((layout['scene'], layout['pinned_unit']), ('suspended', 'E'))
+        for name, (x, y) in zip('ABCDEF', layout['centres_m']):
+            self.assertAlmostEqual(rows[0][name + '_x_m'], x, places=12)
+            self.assertAlmostEqual(rows[0][name + '_y_m'], y, places=12)
+        sys, units, _ = create_system(p)
+        self.assertEqual([u.pinned for u in units], [n == 'E' for n in 'ABCDEF'])
+
+    def test_pin_reaction_balances_the_weight_at_rest(self):
+        # A rigid triangle (ideal links, no gap contacts) hanging from B, its
+        # centroid straight below the pin; centred rotors, so nothing swings.
+        # No armature, so that the pinned shell alone can be spun below.
+        p = Parameters(n_units=3, scene='suspended', ideal_link=True, magnetism_enabled=False,
+                       motors_enabled=False, active_rotor_eccentricity=0,
+                       free_rotor_eccentricity=0, armature_inertia=0, dt=1e-4)
+        p.check()
+        sys, units, refs = create_system(p)
+        for _ in range(100):
+            for u in units:
+                u.clear_forces()
+            sys.DoStepDynamics(p.dt)
+        row = measure(sys.GetChTime(), sys, units, p)
+        weight = p.n_units * p.M * p.gravity
+        self.assertAlmostEqual(row['pin_Fy_N'], weight, delta=1e-6 * weight)
+        self.assertAlmostEqual(row['pin_Fx_N'], 0, delta=1e-6 * weight)
+        # The reaction stays in the world frame while the pinned shell turns.
+        held = next(u for u in units if u.pinned)
+        held.body.SetAngVelParent(chrono.ChVector3d(0, 0, 20.0))
+        for _ in range(500):
+            sys.DoStepDynamics(p.dt)
+        self.assertGreater(abs(held.body.GetRot().GetCardanAnglesXYZ().z), 0.5)
+        row = measure(sys.GetChTime(), sys, units, p)
+        self.assertAlmostEqual(row['pin_Fy_N'], weight, delta=1e-3 * weight)
+        self.assertAlmostEqual(row['pin_Fx_N'], 0, delta=1e-3 * weight)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--animation", action="store_true", help="make the final animation after the tests")
     args = parser.parse_args()
     suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(case)
-                               for case in (Dynamics, Armature, GroundTorsion))
+                               for case in (Dynamics, Armature, GroundTorsion, TableRegression,
+                                            Floor, Suspended))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():
         raise SystemExit(1)

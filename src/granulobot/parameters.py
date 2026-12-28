@@ -56,12 +56,23 @@ class Parameters:
     spinning_resistance: float = 0.0             # NSC spinning resistance, optional
     collision_envelope: float = 1e-5            # numerical parameter (m)
     collision_margin: float = 1e-5
+    # Spec 014: 'table' (flat support seen from above, gravity along -z),
+    # 'floor' (vertical plane, gravity along -y, free ring on a level floor at
+    # y = 0, Hugo's spec 012) or 'suspended' (vertical plane, ring held by one
+    # pinned unit, paper Fig. 4B, Hugo's spec 010).
+    scene: str = 'table'
     # Real ground: gravity + normal reaction + Coulomb computed by Chrono.
     ground_enabled: bool = True
-    ground_model: str = 'equivalent_disc'        # central NSC contact + torsion resistance
+    ground_model: str = 'equivalent_disc'        # table only: central NSC contact + torsion resistance
     ground_friction_radius_factor: float = 2/3    # uniform-pressure disc: R_eff=2R/3
     gravity: float = 9.81
     mu_ground: float = 0.10                         # estimate, support to be specified
+    # Floor scene only: rim/floor pair, exploratory estimate from Hugo's spec 012, no source.
+    mu_floor: float = 0.30
+    # Suspended scene only: the pinned unit, a letter, or 'auto' (unit N // 2,
+    # D for 6 as in spec 010, for the regular ring; the highest centre for a
+    # given layout). A choice of scenario, not a physical value.
+    suspended_unit: str = 'auto'
     ground_width: float = 2.0                     # m
     ground_thickness: float = 0.05
     # Extra resistances, off so that Coulomb is not counted twice.
@@ -171,9 +182,14 @@ class Parameters:
         return self.moment_factor * self.remanence * volume / (4 * math.pi * 1e-7)
 
     @property
+    def vertical_plane(self):
+        """True for the scenes seen face-on, with gravity along -y (floor, suspended)."""
+        return self.scene in ('floor', 'suspended')
+
+    @property
     def ground_torsion(self):
         """True when the ground torsion is the clutch of spec 008 (equivalent-disc support)."""
-        return self.ground_enabled and self.ground_model == 'equivalent_disc'
+        return self.scene == 'table' and self.ground_enabled and self.ground_model == 'equivalent_disc'
 
     @property
     def ground_torsion_limit(self):
@@ -185,6 +201,21 @@ class Parameters:
             raise ValueError(f"n_units must be an integer from 2 to {MAX_UNITS}")
         if self.solver not in ('PSOR', 'APGD'):
             raise ValueError('solver: PSOR or APGD')
+        if self.scene not in ('table', 'floor', 'suspended'):
+            raise ValueError('scene: table, floor or suspended')
+        if self.vertical_plane and not self.ground_enabled:
+            raise ValueError(f"The {self.scene} scene has no table to remove: drop --no-ground "
+                             "(ground_enabled = False)")
+        if self.scene == 'suspended' and self.n_units < 3:
+            raise ValueError('The suspended scene needs a ring of 3 or more units')
+        if self.suspended_unit != 'auto' and not (
+                isinstance(self.suspended_unit, str) and len(self.suspended_unit) == 1
+                and 'A' <= self.suspended_unit <= 'Z'):
+            raise ValueError(f"suspended_unit: 'auto' or a unit letter, got {self.suspended_unit!r}")
+        if (self.scene == 'suspended' and self.suspended_unit != 'auto'
+                and ord(self.suspended_unit) - 65 >= self.n_units):
+            raise ValueError(f"suspended_unit {self.suspended_unit} is not in the ring of "
+                             f"{self.n_units} units")
         if self.ground_model not in ('equivalent_disc', 'bullet'):
             raise ValueError('ground_model: equivalent_disc or bullet')
         if self.magnet_orientation not in ('radial', 'axial'):
@@ -214,8 +245,8 @@ class Parameters:
                         or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in c)):
                     raise ValueError(f"initial_centres: each point is [x, y] in m, got {c!r}")
         centres, _ = unit_centres(self)  # raises if the given centres cannot be snapped
-        if self.ground_enabled and (max(math.hypot(x, y) for x, y in centres) + self.R
-                                    > self.ground_width / 2):
+        if self.scene == 'table' and self.ground_enabled and (
+                max(math.hypot(x, y) for x, y in centres) + self.R > self.ground_width / 2):
             raise ValueError("The ring does not fit on the ground: increase ground_width")
         if self.body_mass <= 0 or self.magnet_radius <= 0:
             raise ValueError("Impossible mass split or magnet geometry")
@@ -262,7 +293,7 @@ class Parameters:
         if len(getattr(self, name)) < self.n_units:
             raise ValueError(f"{self.motor_mode} mode needs at least {self.n_units} "
                              f"{name}, got {len(getattr(self, name))}")
-        for name in ("mu_shells", "mu_ground", "gravity", "translation_damping",
+        for name in ("mu_shells", "mu_ground", "mu_floor", "gravity", "translation_damping",
                      "rotation_damping", "active_friction_torque",
                      "free_friction_torque", "free_viscosity", "initial_gap",
                      "startup_ramp", "moment_factor", "rolling_resistance",

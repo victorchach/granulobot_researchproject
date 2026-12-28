@@ -1,10 +1,13 @@
 """Granulobots (2 facing units, or a ring of 3 to 26): motorised wheel, two
-rotors and free wheel, top view.
+rotors and free wheel, top view on a table, or face-on in the vertical plane
+(--scene floor or suspended, spec 014).
 
 The SI parameters and their origins are in parameters.py.
 Voltage control by default; no imposed speed or displacement.
-The ground provides the reaction to the weight and the NSC friction. A guide
-only blocks tipping (Rx/Ry), never X, Y, Z or the rotation about Z.
+On the table, the ground provides the reaction to the weight and the NSC
+friction, and a guide only blocks tipping (Rx/Ry), never X, Y, Z or the
+rotation about Z. In the vertical plane, gravity is along -Y, the guide also
+holds Z, and the floor or the pinned unit carries the weight.
 The unit has the paper's dimensions (spec 009); configs/prototype_hugo.json
 gives back the earlier prototype. The flush hollow magnets (outer diameter
 12 mm, length 15.5 mm) have their poles on the flat faces. Their planar field is computed from surface charges, with
@@ -25,6 +28,8 @@ Examples (conda env chrono, from the repo root):
     PYTHONPATH=src python -m granulobot --units 4 --voltages 1 -1 1 -1
     PYTHONPATH=src python -m granulobot --params configs/ring6_oscillating.json
     PYTHONPATH=src python -m granulobot --params configs/ring6_alternating.json --layout configs/layout_ring6_irregular.json
+    PYTHONPATH=src python -m granulobot --params configs/ring6_floor.json --mu-floor 0
+    PYTHONPATH=src python -m granulobot --params configs/ring6_suspended.json
 
 Outputs: GIF in real time, CSV of measurements, JSON of parameters/summary.
 Without --output, they go to runs/sim at the repo root.
@@ -68,7 +73,13 @@ def main():
                         help="target speeds (rad/s), one per unit, speed mode")
     parser.add_argument("--no-motors", action="store_true")
     parser.add_argument("--no-magnetism", action="store_true")
-    parser.add_argument("--no-ground", action="store_true")
+    parser.add_argument("--no-ground", action="store_true", help="table scene only: no table")
+    parser.add_argument("--scene", choices=("table", "floor", "suspended"),
+                        help="table: flat support seen from above (default); floor: vertical "
+                             "plane, free ring on a level floor; suspended: vertical plane, ring "
+                             "held by one pinned unit (spec 014)")
+    parser.add_argument("--mu-floor", type=float, metavar="MU",
+                        help="rim/floor Coulomb coefficient, floor scene")
     parser.add_argument("--no-gif", action="store_true")
     parser.add_argument("--replay", type=Path, help="rebuild the GIF of a CSV without rerunning the dynamics")
     parser.add_argument("--output", type=Path, help="output path without extension (default: runs/sim)")
@@ -90,6 +101,7 @@ def main():
         p.n_units = args.units
     p.ideal_link = p.ideal_link or args.ideal_link
     for option, attribute in ((args.duration, "duration"), (args.dt, "dt"), (args.mode, "motor_mode"),
+                              (args.scene, "scene"), (args.mu_floor, "mu_floor"),
                               (args.voltages, "target_voltages"), (args.speeds, "target_speeds"),
                               (args.gain, "feedback_gain"), (args.alpha, "damping_parameter")):
         if option is not None:

@@ -1,0 +1,11 @@
+{
+  "parameters": {
+    "n_units": 6,
+    "scene": "floor",
+    "mu_floor": 0.3,
+    "target_voltages": [1.7, 1.7, 0, 0, 0, 0],
+    "duration": 2.0,
+    "dt": 0.0001
+  },
+  "origin": "Spec 012 (Hugo), ported to the scene parameter by spec 014. Free ring in the vertical plane on a level floor. A and B start on the floor. Both ramp to +1.7 V over 0.5 s. C to F retain electrical braking at 0 V. The floor coefficient is exploratory. 1.7 V: Hugo's choice, below the reported 3 V risk for the real motors."
+}
