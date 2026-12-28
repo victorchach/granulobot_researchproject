@@ -10,7 +10,8 @@ second renumbers their spec (folder, title, row below and branch). On a merge
 conflict in this table, keep both rows.
 
 Status values: `draft` (waiting for approval), `approved` (being implemented),
-`review`, `merged`, `dropped`.
+`review`, `merged`, `dropped`, `postponed` (written and reviewed as a spec,
+not implemented on purpose, to be taken up later; the row says when).
 
 | NNN | Name | Status | Summary |
 | --- | --- | --- | --- |
@@ -23,4 +24,7 @@ Status values: `draft` (waiting for approval), `approved` (being implemented),
 | 007 | self-oscillation | merged | Eq. 2 controller (`--mode oscillator`), one voltage function per motor mode, motor armature inertia in every mode (roadmap step 1b) |
 | 008 | ground-torsion | merged | Ground torsion as an exact Coulomb limit (1D clutch, N = M g) instead of NSC spinning friction, which grows as 1/dt (journal entry 9) |
 | 009 | paper-dimensions | merged | Paper's unit dimensions as the defaults (R = 24 mm, H = 62 mm, hollow magnets Ø 12/3 × 15.5 mm); old values kept in `configs/prototype_hugo.json` |
+| 010 | vertical-ring | review | Hugo's suspended vertical ring, on branch `feature/010-vertical-ring` only; to be folded into spec 014 as `scene = suspended` (decisions 2026-12-28) |
 | 011 | initial-layout | merged | Start from given unit centres (`--layout` JSON or `initial_centres`), snapped to a nearby coupled ring, with a scale check and the corrections reported (roadmap step 2) |
+| 012 | floor-locomotion | review | Hugo's free vertical ring on a frictional floor, on branch `feature/012-floor-locomotion` only; to be rebuilt on `main` as spec 014 (decisions 2026-12-28) |
+| 013 | accelerometer | postponed | Specific force at a point of each shell, in the shell's axes (Hugo). Taken up once the floor locomotion is driven by on-board sensing and the real sensor is known (decisions 2026-12-28) |

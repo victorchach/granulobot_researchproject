@@ -16,6 +16,21 @@ is not lost when the idea leaves this list.
   as spec 010, a number Hugo's vertical ring has since taken; compare against his `reference_alternee` run. On hold since
   2026-11-24: why, when to bring it back and how to test it are in
   `docs/decisions.md` ("Hugo's rim friction model on hold").
+  The exact law, so that it survives the branch (`frottement_jantes`,
+  `03_Simulation_PyChrono/granulobot_physics.py`, French names):
+  - per contact between shells a and b, μ = μ_s + w (μ_m − μ_s), with
+    μ_s = 0.05 (`mu_sterique`), μ_m = 1.0 (`mu_magnetique`), checked
+    μ_m ≥ μ_s;
+  - w = max over magnet pairs (one magnet of a on the side facing b, one
+    of b on the side facing a, axial overlap below the magnet thickness,
+    attracting each other) of s(lateral offset of a's magnet / magnet
+    radius) · s(same for b) · s(surface gap / 1 mm), where
+    s(x) = 1 − 3x² + 2x³ on x in [0, 1] (smoothstep, 1 at 0, 0 at 1);
+  - the 1 mm range is `portee_engagement_magnetique`, an estimate;
+  - w = 0 (so μ = μ_s) when the shells are farther apart than twice the
+    collision envelope, or when magnetism is off; with the option off, the
+    uniform `mu_robots` is used. Only the Coulomb limit changes: no extra
+    force, gear constraint or rolling resistance.
 - More than 26 units (spec 006 caps N at 26). The cap only comes from the
   names A..Z (`chr(65 + i)`). Lifting it needs names AA, AB, ... and a
   separator in the pair keys (`A-B_distance_m`, `max_overlap_m`): with plain
@@ -213,10 +228,46 @@ is not lost when the idea leaves this list.
 
 ## Later steps
 
-- Self-organizing control u_i = |u| sgn(dθ_i/dt) (eq. 7) for step 2.
-- Full feedback law U = u - (αη0/k)dθ/dt - (G/k)θ (eq. 2) for the
-  self-oscillating solid.
+- An external hit to switch the ring between states (Hugo's specs 008
+  and 009, branch `feature/009-external-pulse`, not merged: decisions
+  2026-12-04). Hugo's next experiment there (2026-11-30): vary the
+  alternating voltage amplitude while keeping the same pulse, layout and
+  numerical settings, and compare shape error, attachment gaps and rotor
+  speeds; voltage changes the motor torque and the contact loads as well as
+  the rotation speed. Separate the amplitude effects from the time-step
+  sensitivity.
 - Static vs kinetic friction (stick-slip) on steric contacts.
 - Performance for 2 to 5 min runs at dt = 1e-5 s: magnetism computed in pure
   Python over all magnet pairs at every step (vectorize, or use a neighbour
   cutoff).
+
+## Locomotion on a floor (Hugo, spec 012 branch)
+
+Brought over from `feature/012-floor-locomotion` (2026-12-27) on
+2026-12-28; the floor model itself comes to `main` with spec 014. Hugo keeps
+the motor limit at ±1.7 V for these ideas. No classifier or adaptive drive
+has been tested.
+
+- **Can each unit use its own motion to choose a drive?** Hugo cites Wang
+  and Li (2025), Eq. 1 and Fig. 7 (https://doi.org/10.1002/advs.202509389;
+  not checked on our side): a flexible arm transforms the input
+  mechanically, and a weighted sum of measured displacements identifies
+  tools and hammer orientations. Try the same principle on the ring.
+- **Which unit landed?** Start from the rolling trials (journal entry 12).
+  Fit a linear score to recent local acceleration, integrated shell rate,
+  relative rotor speed and applied voltage. Label the unit's own first
+  arrival +1 and transmitted shocks −1; use rim clearance only to label
+  the examples. Keep whole trials and drive patterns aside for testing.
+  Count missed arrivals, extra triggers and delay, and compare with the
+  acceleration-only rule. A separate test must include gentle landings
+  below 3 g and quiet intervals. Needs spec 013 (accelerometer, postponed).
+- **How much grip is available?** Run the same short probe on floors with
+  different `mu_floor`, with and without slip, and check whether the
+  on-board signals tell the surfaces apart when the probe barely slips.
+- **Which drive works?** Compare a fixed schedule with periodic drives at
+  opposite phase lags (try ±120° for six units), from matched starts on
+  each surface. Record forward speed and pair separation. If the best drive
+  changes with grip, test whether the sensor score can pick it on unseen
+  runs, against the best single fixed drive across all surfaces.
+- **Set the voltage limit explicitly** in feedback runs: a 1.7 V bias
+  alone does not bound the feedback term of eq. 2.

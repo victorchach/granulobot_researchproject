@@ -2,6 +2,55 @@
 
 Newest first. Each entry gives the decision and the reason for it.
 
+## 2026-12-28: integrate Hugo's branches into `main`, one implementation per feature
+
+- **What (Victor's choice; Hugo agreed on 2026-12-28 and leaves the repo
+  alone while it is done).** Hugo's open
+  branches (`feature/010-vertical-ring`, `feature/012-floor-locomotion`,
+  `feature/013-accelerometer`) are not merged as they are. Victor and
+  Claude Code integrate them, with Hugo's agreement, one `feature` spec at
+  a time:
+  1. spec 014, one vertical-plane mode with gravity, rebuilt on top of
+     `main` and spec 011 from the code of 012, with 010 folded in;
+  2. later, what makes Hugo's results rerunnable (a voltage schedule, seeded
+     initial rotor phases), when it is needed;
+  3. spec 013 (accelerometer) is postponed, not dropped (see below).
+- **Design choices for spec 014 (Victor, 2026-12-28).**
+  - A new field `scene` = `table` (the current flat support, default),
+    `floor` (spec 012) or `suspended` (spec 010). `ground_model` keeps its
+    meaning, the contact model of the table (`equivalent_disc` or
+    `bullet`): 42 kept result JSONs use it, and overloading it with the
+    scene would mix two independent choices.
+  - One CLI flag, `--scene`; no `--floor` or `--vertical`. The configs
+    cover the scenarios.
+  - In `suspended`, the pinned unit is the highest one by default
+    (`auto`) or a given letter, for any N ≥ 3 (010 hard-coded D and N = 6).
+  - All placement goes through `unit_centres`, so `--layout` works in every
+    scene and the `layout` report matches the real start.
+- **Results.** Option C: every result is kept, but `main` only holds what
+  can be rerun from `main`. The rest stays on archive tags
+  (`archive/hugo-<branch>`). Journal entries 12 and 13 (Hugo, 2026-12-17 and
+  2026-12-22) keep their text in `results/journal.md`, in the journal's
+  format and marked "not rerunnable yet", with links to their folders on the
+  tag; the folders come to `main` once they have been rerun from it.
+- **Spec 013 postponed.** Its text goes to `main` with the new status
+  `postponed`. The physics is sound, but the "3 g" thresholds scale with
+  the sample rate, and the signal is only useful once the floor locomotion
+  is driven by on-board sensing and the real sensor's mounting, rate and
+  filter are known.
+- **±1.7 V in Hugo's scenes.** Hugo runs the suspended and floor scenes
+  at ±1.7 V because of the reported risk of damaging the real motors above
+  3 V (spec 010). The table scenarios keep their own voltages.
+- **Locomotion.** The floor locomotion of spec 012 is an official line of
+  work; how it is driven will change later to match the real robots.
+- **Meanwhile.** Victor makes no code change that touches the same files
+  until the vertical-plane integration is merged. His code-free step 2 runs
+  (liquid state, random rotor directions through `--voltages`) go on.
+- **Why.** Spec 012 was branched before spec 011 and without spec 010, and
+  both 010 and 012 add gravity on their own. Merging them as they are would
+  put two implementations of the same physics in `main`, and every new spec
+  on either side makes the gap larger.
+
 ## 2026-12-16: the defaults are the paper's unit (spec 009)
 
 - **What.** R = 24 mm, H = 62 mm, hollow N54 magnets Ø 12/3 × 15.5 mm,
