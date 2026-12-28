@@ -2,6 +2,8 @@
 from bisect import bisect_left
 import math
 
+from granulobot.simulation.layout import unit_centres
+
 
 def animate(rows, p, output):
     import matplotlib
@@ -25,8 +27,17 @@ def animate(rows, p, output):
     ys = [r[f"{n}_y_m"] for r in rows for n in NAMES]
     xc, yc = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
     lim = max(max(xs) - min(xs), max(ys) - min(ys)) / 2 + 1.5 * p.R
+    # Vertical-plane scenes (spec 014): the same x, y axes, seen face-on with y up.
     ax.set(xlim=(xc - lim, xc + lim), ylim=(yc - lim, yc + lim),
-           xlabel="x (m)", ylabel="y (m)", aspect="equal")
+           xlabel="x (m)", ylabel="y (m, up)" if p.vertical_plane else "y (m)", aspect="equal")
+    if p.scene == 'floor':
+        ax.axhspan(yc - lim, 0, color="0.92")
+        ax.axhline(0, color="0.25", lw=1.5)
+    if p.scene == 'suspended':
+        # The pin holds the shell centre where it starts.
+        pinned = unit_centres(p)[1]["pinned_unit"]
+        ax.plot([rows[0][f"{pinned}_x_m"]], [rows[0][f"{pinned}_y_m"]], marker="^", ms=11,
+                color="black", ls="none", zorder=5, label=f"Pin ({pinned})")
     circles, markers, trails, actives, frees, labels = [], [], [], [], [], []
     for i, n in enumerate(NAMES):
         c = f"C{i}"
@@ -59,7 +70,9 @@ def animate(rows, p, output):
                 artist.center = (r[f"{n}_{prefix}_magnet_x_m"],
                                  r[f"{n}_{prefix}_magnet_y_m"])
             labels[i].set_position((x, y))
-        title.set_text(f"{p.n_units} granulobots — {p.motor_mode} control\nt = {r['t_s']:.2f} s")
+        scene = {"table": "", "floor": f" — floor μ = {p.mu_floor:g}",
+                 "suspended": " — suspended"}[p.scene]
+        title.set_text(f"{p.n_units} granulobots — {p.motor_mode} control{scene}\nt = {r['t_s']:.2f} s")
         return (*circles, *markers, *trails, *actives, *frees, *labels, title)
 
     anim = FuncAnimation(fig, update, frames=len(rows), interval=1000 / p.fps)

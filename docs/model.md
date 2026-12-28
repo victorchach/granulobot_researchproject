@@ -44,8 +44,9 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
   y = −(v − v0)·scale. The sign flip keeps z up and rotations
   counterclockwise, as in the rest of the simulator. Seen from below, the
   image must be mirrored first.
-- Unit axes are vertical (top view). A guide blocks tipping (Rx/Ry) only, never
-  X, Y, Z or the rotation about Z.
+- Unit axes are along z. On the table (top view) they are vertical, and a
+  guide blocks tipping (Rx/Ry) only, never X, Y, Z or the rotation about Z.
+  In the vertical-plane scenes the guide also locks z (see Scenes below).
 - Planar projection: centres of mass and side contacts sit in a common plane.
   XY forces and Z torques are kept; tipping moments are dropped. The collision
   shapes keep both heights for the Bullet ground contact.
@@ -109,6 +110,107 @@ for a one-off run, override them in `PARAMETERS = Parameters(...)`
   available but set to zero by default, to avoid counting an unknown
   resistance twice. A non-zero NSC spinning resistance has the 1/dt
   artefact described above.
+
+## Scenes (spec 014)
+
+`scene` picks where the ring lives. `table` is everything above: the flat
+support seen from above, gravity along −z. `floor` and `suspended` put the
+ring in the vertical plane, seen face-on: the axes stay along z, gravity is
+(0, −g, 0), each body with its own weight, and y points up. They come from
+Hugo's specs 012 and 010, rebuilt in one implementation on top of spec 011.
+
+What the two vertical scenes share:
+
+- There is no table body and no ground torsion clutch. `ground_model` and
+  `mu_ground` only act on the table; `ground_enabled = False`
+  (`--no-ground`) is refused instead of ignored.
+- The guide of each shell locks z and the two tipping rotations; x, y and
+  the rotation about z stay free. The planar guide stands for the real
+  robots lying in one plane. Their out-of-plane rocking is not modelled,
+  as on the table.
+- The centres come from `unit_centres` like on the table, so `--layout`
+  works, and the run JSON's `summary.layout` gives the centres the run
+  really starts from, with the scene (`centres_m`, `scene`). In a vertical
+  scene the layout's x, y are read face-on with y up (the same image
+  conversion as above, y = −(v − v0)·scale), so a layout taken from a
+  side-view video keeps its up direction. That y decides which unit is the
+  highest (`suspended_unit = auto`) and which rim touches the floor: with
+  `configs/layout_ring6_irregular.json`, `auto` pins E, whose y is 0.1 mm
+  above D's.
+- New physics compared with the table: under in-plane gravity the eccentric
+  active rotor (8 mm) and the free rotor (17.7 mm) are pendulums about their
+  pivots. Nothing like it acts on the table, where gravity is along the
+  axes. A ring at rest with its magnets facing the neighbours is therefore
+  not in equilibrium: the rotors start to swing, held back by the magnetic
+  coupling, the motor's electrical braking and the internal friction. The
+  static tests set both eccentricities to 0 to measure the loads without it.
+
+### Floor (from spec 012)
+
+- A free ring on a level floor y = 0. The regular ring keeps the
+  orientation of `ring_positions` (edge A–B at the bottom); the ring, or the
+  snapped layout, is translated in y so that its lowest centre is at y = R
+  (`summary.layout.floor_shift_m`). Every unit is free: the ring can roll,
+  slide, deform or lift off.
+- Each rim (the shell and the outer free wheel, same radius R) has its own
+  analytic NSC contact with the plane at its lowest point: normal +y, gap
+  y − R, horizontal slip speed vx + R ωz. Chrono solves N ≥ 0 and
+  |Ft| ≤ `mu_floor` N. The contact partner is a fixed body with an empty
+  collision model; no Bullet shape collides with it, so its size plays no
+  role. The torque on the rim comes from the contact lever arm.
+- `mu_floor` = 0.30 describes the rim and the floor together. It is an
+  exploratory estimate (Hugo, spec 012) with no source, independent of
+  `mu_ground`, `mu_shells` and `mu_magnets`.
+- Compliance: the rim is compliant, the floor rigid. Chrono's composite
+  compliance is the sum of the two materials, so the floor contact gives
+  half of `compliance_shells` to each; the sum is `compliance_shells`.
+- The load split between the two rims of a unit depends on the contact
+  model. With the estimated rim compliance (1e-7 m/N) each rim carries half
+  of M g (two units at rest: 1.923 N in total); with rigid rims the
+  motorised rim took 78 % in 012's check. The real split is unknown, and
+  it sets how much of the weight the motorised rim can push with.
+- Short force peaks depend on dt: a pair started at 10 mm/s on μ = 0.3
+  peaked at 4.70 N at dt = 100 µs and 5.16 N at 50 µs, for the same mean
+  (012). Compare a drive with the same run at `--mu-floor 0`, and check
+  the promising cases at a smaller dt.
+- A floor contact only exists once the rim's gap is below twice the
+  collision envelope (20 µm), as for the table's disc contact. A rim landing
+  faster than about 0.2 m/s at dt = 1e-4 s can therefore sink by up to v·dt
+  (50 µm at 0.5 m/s) before the contact appears, and is then pushed out at
+  `contact_recovery_speed`. The current runs stay far from it (smallest
+  clearance −0.2 µm); check it before studying hops or hard landings.
+- The CSV adds `com_x_m`, `com_vx_m_s` (mass-weighted horizontal centre and
+  speed of the whole ring, eccentric rotors included), `floor_Fx_N`,
+  `floor_Fy_N` (total reaction of the floor on the ring, at the sampled
+  step), `floor_clearance_m` (smallest rim clearance) and
+  `<X>_body_bottom_vx_m_s`, `<X>_wheel_bottom_vx_m_s` (slip speed at each
+  rim's lowest point, meaningful only in contact). The JSON summary adds
+  `com_dx_m`, `min_sampled_clearance_m` and `post_ramp`: the travel and
+  mean speed from the first dynamics step at or after the end of the motor
+  ramp. At 0 V the motors still brake electrically, and each voltage stays
+  with its named unit when it lifts off.
+
+### Suspended (from spec 010)
+
+- The ring hangs from one unit, as in the paper's Fig. 4B. The pinned
+  unit is `suspended_unit`: a letter, or `auto`. With the regular ring,
+  `auto` is unit N // 2 (D for 6, as in 010), and the ring is rotated about
+  its centroid so that the pinned unit is straight above it, for any
+  N ≥ 3 (`summary.layout.rotation_rad`). A given layout is kept as given:
+  `auto` pins the highest centre, and a tie within 1 µm asks for a letter.
+- The pinned unit's guide also locks x and y at its initial centre: an
+  ideal pin, rigid and without friction about z. Its shell still turns
+  about z, its rotors and wheel keep their relative rotations, and its
+  motor stays powered. The other units have the vertical-plane guide.
+- The CSV adds `pin_Fx_N`, `pin_Fy_N`: the force of the pin on the pinned
+  shell, in the world frame. It is read from the guide
+  (`GetReaction1`, expressed in the guide's frame on the shell, which turns
+  with it) at the sampled step, so the first row is 0. At rest it balances
+  the weight of the whole ring, N M g. The JSON has a `suspension` block
+  (pinned unit, constraint, gravity).
+- The config runs alternating ±1.7 V, Hugo's choice, below the reported
+  3 V risk for the real motors. 010 ran with the prototype dimensions
+  (before spec 009); the port has no number to match.
 
 ## Magnets
 

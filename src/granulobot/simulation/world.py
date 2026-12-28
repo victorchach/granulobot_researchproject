@@ -1,8 +1,10 @@
-"""The simulated world: NSC system, solver, ground, placement of the units.
+"""The simulated world: NSC system, solver, gravity, support, placement of the units.
 
-create_system returns the system, the units and the SWIG objects to keep.
-The layout (2 facing units, a regular ring of N, or given centres, spec 011)
-comes from simulation/layout.py.
+create_system returns the system, the units and the SWIG objects to keep
+(frame, support, contacts, links); the support is the table box, the floor
+body, or None (no table, or the suspended scene). The layout (2 facing units,
+a regular ring of N, or given centres, spec 011, placed for the scene, spec
+014) comes from simulation/layout.py.
 """
 from granulobot.chrono_env import chrono, vect
 from granulobot.model.contacts import CircularContacts
@@ -19,7 +21,9 @@ def create_system(p):
     solver.SetMaxIterations(p.solver_iterations)
     solver.SetTolerance(p.solver_tolerance)
     sys.SetMaxPenetrationRecoverySpeed(p.contact_recovery_speed)
-    sys.SetGravitationalAcceleration(chrono.ChVector3d(0, 0, -p.gravity))
+    # Spec 014: z points up on the table; y points up in the vertical-plane scenes.
+    sys.SetGravitationalAcceleration(vect((0, -p.gravity, 0) if p.vertical_plane
+                                          else (0, 0, -p.gravity)))
     chrono.ChCollisionModel.SetDefaultSuggestedEnvelope(p.collision_envelope)
     chrono.ChCollisionModel.SetDefaultSuggestedMargin(p.collision_margin)
     mat = chrono.ChContactMaterialNSC()
@@ -31,8 +35,16 @@ def create_system(p):
     frame = chrono.ChBody()
     frame.SetFixed(True)
     sys.AddBody(frame)
-    ground = None
-    if p.ground_enabled:
+    ground = None  # the support: the table box, or the floor body
+    if p.scene == 'floor':
+        # Spec 014 (from 012): the fixed contact partner of the analytic floor
+        # contacts at y = 0. It has an empty collision model: no Bullet shape,
+        # no size, no material of its own.
+        ground = chrono.ChBody()
+        ground.SetFixed(True)
+        ground.AddCollisionModel(chrono.ChCollisionModel())
+        sys.AddBody(ground)
+    elif p.scene == 'table' and p.ground_enabled:
         mat_ground = chrono.ChContactMaterialNSC()
         mat_ground.SetFriction(p.mu_ground)
         mat_ground.SetRestitution(p.restitution)
@@ -45,8 +57,10 @@ def create_system(p):
         if p.ground_model == 'equivalent_disc':
             ground.GetCollisionModel().SetFamilyMask(0)  # Support added by the callback.
         sys.AddBody(ground)
-    positions, _ = unit_centres(p)
-    units = [create_unit(sys, p, mat, frame, i, positions) for i in range(len(positions))]
+    positions, layout = unit_centres(p)
+    pinned = ord(layout["pinned_unit"]) - 65 if "pinned_unit" in layout else None
+    units = [create_unit(sys, p, mat, frame, i, positions, pinned=i == pinned)
+             for i in range(len(positions))]
     links = []
     if p.ground_torsion:
         # Spec 008: torsion as a clutch to this fixed shaft, not NSC spinning friction.

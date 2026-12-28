@@ -28,3 +28,4 @@ not implemented on purpose, to be taken up later; the row says when).
 | 011 | initial-layout | merged | Start from given unit centres (`--layout` JSON or `initial_centres`), snapped to a nearby coupled ring, with a scale check and the corrections reported (roadmap step 2) |
 | 012 | floor-locomotion | review | Hugo's free vertical ring on a frictional floor, on branch `feature/012-floor-locomotion` only; to be rebuilt on `main` as spec 014 (decisions 2026-12-28) |
 | 013 | accelerometer | postponed | Specific force at a point of each shell, in the shell's axes (Hugo). Taken up once the floor locomotion is driven by on-board sensing and the real sensor is known (decisions 2026-12-28) |
+| 014 | vertical-plane | review | One `scene` parameter (`table`, `floor`, `suspended`) with in-plane gravity, rebuilt on `main` from Hugo's 012 with his 010 folded in; placement through `unit_centres` (decisions 2026-12-28) |

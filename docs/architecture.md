@@ -19,11 +19,12 @@ src/granulobot/               the simulator package
 │   │                         add_ground_torsion: the ground torsion clutch (spec 008)
 │   ├── motor.py              DC motor law, friction, one voltage function per mode, apply_motor
 │   ├── magnets.py            cylinder and dipole fields, apply_magnetism
-│   └── contacts.py           CircularContacts: analytic shell/magnet/ground contacts
+│   └── contacts.py           CircularContacts: analytic shell/magnet/table/floor contacts
 │
 ├── simulation/               HOW a run works
-│   ├── world.py              create_system: solver, ground, placement of the units
-│   ├── layout.py             ring_positions, coupled_pairs, snap_centres, unit_centres (no PyChrono)
+│   ├── world.py              create_system: solver, gravity, table or floor, placement of the units
+│   ├── layout.py             ring_positions, coupled_pairs, snap_centres, unit_centres,
+│   │                         pinned_index (no PyChrono)
 │   ├── loop.py               simulate: the time loop, summary, outputs
 │   └── recording.py          measure (one CSV row), CSV and JSON writing
 │
@@ -69,16 +70,26 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
    ├─ 1. BUILD ──────────────────────────────────────────────────────────
    │   create_system(p)                               [simulation/world.py]
    │     ├─ ChSystemNSC(), solver PSOR or APGD             [PyChrono]
+   │     ├─ gravity: (0, 0, -g) on the table, (0, -g, 0) in the vertical
+   │     │  plane (scene floor or suspended, spec 014)
    │     ├─ fixed reference body (ChBody), the guides' anchor
-   │     ├─ the ground, if ground_enabled: ChBodyEasyBox        [PyChrono]
+   │     ├─ the support: scene table with ground_enabled: ChBodyEasyBox;
+   │     │  scene floor: a fixed ChBody with an empty collision model, the
+   │     │  partner of the floor contacts; scene suspended: none  [PyChrono]
    │     ├─ positions: unit_centres(p)                 [simulation/layout.py]
    │     │    no initial_centres: ring_positions(n_units, side),
    │     │    2 units face to face, or a ring of N on a regular polygon;
    │     │    else snap_centres: the given centres projected onto a ring
-   │     │    with coupled pairs at side (spec 011)
-   │     ├─ per unit: create_unit(...)                       [model/unit.py]
+   │     │    with coupled pairs at side (spec 011);
+   │     │    then the scene (spec 014): floor, shifted in y so that the
+   │     │    lowest centre is at y = R; suspended, the pinned unit
+   │     │    (pinned_index) and, for the regular ring, a rotation that
+   │     │    puts it straight above the centroid
+   │     ├─ per unit: create_unit(..., pinned)               [model/unit.py]
    │     │    shell, active rotor, free rotor, free wheel
-   │     │    ├─ ChLinkMateGeneric  guide: blocks tipping only
+   │     │    ├─ ChLinkMateGeneric  guide: blocks tipping (table: z free
+   │     │    │  with a ground); vertical plane: z locked too, and x, y
+   │     │    │  for the pinned unit
    │     │    ├─ ChLinkMotorRotationTorque  motor, active rotor <-> shell
    │     │    └─ ChLinkLockRevolute  pivots of free rotor and free wheel
    │     ├─ per unit, ground on with equivalent_disc: add_ground_torsion
@@ -90,9 +101,15 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
    │
    ├─ 2. LOOP: duration / dt steps (20 000 for 0.2 s at 1e-5 s) ───────────
    │   each step:
-   │   ├─ every 1/200 s: measure(t, sys, units, p) -> one CSV row
+   │   ├─ floor: at the first step at or after the motor ramp, centre_x
+   │   │    (start of the post-ramp travel)       [simulation/recording.py]
+   │   ├─ every 1/200 s: measure(t, sys, units, p, floor) -> one CSV row
    │   │                                         [simulation/recording.py]
    │   │    ├─ ComputeContactForces, GetPos, ...       [PyChrono]
+   │   │    ├─ floor: centre_x, the floor body's contact force, rim
+   │   │    │  clearance and bottom slip speeds
+   │   │    ├─ suspended: pin_reaction, the guide's GetReaction1 turned
+   │   │    │  to the world frame                      [PyChrono]
    │   │    └─ angle(), omega()                           [chrono_env.py]
    │   │    + magnet positions, from u.magnet(...)        [model/unit.py]
    │   ├─ u.clear_forces()  clear last step's forces      [model/unit.py]
@@ -109,20 +126,24 @@ Each step names the file it lives in; `[PyChrono]` marks library calls.
    │   │    └─ AccumulateForce / AccumulateTorque      [PyChrono]
    │   └─ sys.DoStepDynamics(dt)                       [PyChrono]
    │        ├─ calls CircularContacts.OnCustomCollision:
-   │        │  contact points, normals, distances, and each unit's
-   │        │  ground clutch engaged only while it is on the ground
+   │        │  contact points, normals, distances; on the table, each
+   │        │  unit's ground clutch engaged only while it is on the ground;
+   │        │  on the floor, one contact per rim near y = 0 (floor_contact)
    │        │                                          [model/contacts.py]
    │        ├─ solves contact forces + Coulomb friction [PyChrono]
    │        └─ integrates velocities and positions     [PyChrono]
    │
    └─ 3. END ────────────────────────────────────────────────────────────
-       ├─ summary: max overlap, max force, displacements [simulation/loop.py]
+       ├─ summary: max overlap, max force, displacements, layout;
+       │    floor: com_dx_m, min_sampled_clearance_m, post_ramp
+       │                                              [simulation/loop.py]
        ├─ analyze(rows, p)  rotations, distances, detachments
        │                                              [output/analysis.py]
        ├─ write_outputs: runs/probe.csv and runs/probe.json
        │    (parameters, assumptions, summary)    [simulation/recording.py]
        └─ animate(rows, p, output) -> runs/probe.gif [output/animation.py]
-            matplotlib redraws from the rows; no physics
+            matplotlib redraws from the rows; no physics; vertical plane:
+            face-on, y up, the floor or the pin drawn
 ```
 
 In short: `simulation/loop.py` drives a run, `model/` holds the physics we
