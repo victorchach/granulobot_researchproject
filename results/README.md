@@ -39,7 +39,7 @@ journal tell their story; the older ones are listed here only.
 | --- | --- | --- | --- |
 | [`archive/hugo-granulobot-research`](https://github.com/victorchach/granulobot_researchproject/tree/archive/hugo-granulobot-research) | `2026-11-09-hexagone_dt_1e4`, `2026-11-10-reference_alternee` and its dt and 1°/11° kick variants | 6-unit ring with the contact-dependent rim friction | Old French code and columns, prototype, no armature (the 11° variant is a byte copy of the 1° one) |
 | [`archive/hugo-009-external-pulse`](https://github.com/victorchach/granulobot_researchproject/tree/archive/hugo-009-external-pulse) | `2026-11-27-ring12-alternating`, `2026-11-27-ring6-rectangle`, `2026-11-30-ring6-pulse` | 12-unit ring; return from a rectangle; response to a hit of 1 to 50 N | Before spec 007 (no armature), prototype; its journal entries 7 to 11 clash with `main`'s |
-| [`archive/hugo-012-floor-locomotion`](https://github.com/victorchach/granulobot_researchproject/tree/archive/hugo-012-floor-locomotion) | `2026-12-17-floor-rolling`, `2026-12-22-ring6-phases` | Journal entries 12 and 13 | One-off drivers (voltage sequence, random phases); come back once rerun (spec 015 for the roll) |
+| [`archive/hugo-012-floor-locomotion`](https://github.com/victorchach/granulobot_researchproject/tree/archive/hugo-012-floor-locomotion) | `2026-12-17-floor-rolling`, `2026-12-22-ring6-phases` | Journal entries 12 and 13 | One-off drivers (voltage sequence, random phases). The roll was rerun from `main` with spec 015: [`2026-12-28-floor-rolling-schedule/`](2026-12-28-floor-rolling-schedule/), entry 14 |
 
 To look at one: `git show archive/hugo-<name>:results/<folder>/README.md`,
 or check the tag out in a separate worktree.
@@ -66,6 +66,10 @@ when stated.
 | Centroid C(t) | Mean of the unit centres, recomputed at every sample: C(t) = (1/N) Σ P_i(t). It is a geometric point: no unit sits there. All units have the same mass, so it is also, very nearly, the centre of mass of the ring. |
 | Drift (centroid displacement) | \|C(t) − C(0)\|: how far the ring has moved as a block. |
 | Drift speed | Slope of straight-line fits of the centroid's x and y against t, after the start ramp, combined: sqrt(a_x² + a_y²). |
+| Centre-of-mass travel (floor) | `floor` scene: `com_x_m`(t) − `com_x_m`(0), the horizontal travel of the ring's centre of mass (mass-weighted over every moving body, eccentric rotors included), positive to the right (`com_dx_m` in the JSON summary at the end of the run; `post_ramp.com_dx_m` counts from the end of the start ramp, with `post_ramp.mean_vx_m_s` its mean speed). Journal entry 14 on. |
+| On the floor (unit) | `floor` scene: a unit is on the floor at a sample when `<X>_y_m` − R < 0.5 mm. It "lands" when it goes from off to on, and "leaves" the other way. |
+| Standstill (floor) | A stretch of at least 0.2 s where the centre-of-mass speed, taken by finite differences of `com_x_m` and smoothed by a 0.1 s moving average, stays below 5 mm/s. |
+| Rim clearance (floor) | `floor_clearance_m`: the smallest y − R over the shells and outer wheels of all units at a sample, the gap between the lowest rim and the floor; negative when a rim sinks into the floor (`min_sampled_clearance_m` in the JSON summary is its minimum over the run). |
 | Distance to the centroid | r_i(t) = \|P_i(t) − C(t)\|, taken at the same instant. A rigid drift or rotation of the ring leaves it unchanged, so it only changes when the shape changes. |
 | Change of distance to the centroid | r_i(t) − r_i(0.6 s). The reference is taken just after the start ramp, during which the initial 50 µm gap between the shells closes. |
 | Shape spread | max_i − min_i of the change of distance to the centroid, at one instant. 0 for a ring that keeps its shape. |

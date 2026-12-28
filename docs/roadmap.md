@@ -109,10 +109,12 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
 
 - The floor scene is on `main` since spec 014 (`--scene floor`). Constant
   drives shear the ring; a timed voltage sequence rolls it 227.8 mm in 6 s
-  (journal entry 12). Next: spec 015, a voltage schedule, to rerun and keep
-  that roll from `main`. How the locomotion is driven will change later to
-  match the real robots; on-board landing detection waits for spec 013
-  (postponed).
+  (journal entry 12). Since spec 015 (`voltage_schedule`) the roll reruns
+  from `main` (`configs/ring6_floor_rolling.json`): +228.5 mm in 6 s, half
+  a turn, with about 1.3 s of standstill after the landings (journal entry
+  14). How the locomotion is driven will change later to match the real
+  robots: switching on the landing rather than at fixed times would roll
+  faster, and on-board landing detection waits for spec 013 (postponed).
 
 ## Step 3: match reality
 

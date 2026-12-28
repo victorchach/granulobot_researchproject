@@ -308,6 +308,7 @@ Folder: on the archive tag `archive/hugo-012-floor-locomotion`, not on
   driver that was not kept); spec 015 adds it. Its run files do not replay
   from `main` either (they say `"ground_model": "floor"`, before spec
   014's `scene`). Hugo ran it on his branch, at the paper's dimensions.
+  Since entry 14 the roll reruns from `main` (spec 015).
 - **Why**: in the vertical plane, driving two units can shift the centre
   of mass while both stay on the floor. Can the ring hand its support over
   to the next neighbours, again and again, and travel?
@@ -358,3 +359,30 @@ Folder: on the archive tag `archive/hugo-012-floor-locomotion`, not on
 - **Next**: a spec for seeded initial rotor phases would make it
   rerunnable from `main`, and would serve roadmap step 2 for the
   self-oscillating state.
+
+## 14. 2026-12-28: the floor roll rerun from `main` with a voltage schedule
+
+Folder: [`2026-12-28-floor-rolling-schedule/`](2026-12-28-floor-rolling-schedule/)
+
+- **Why**: entry 12's roll ran through a driver that was not kept. Spec 015
+  adds a `voltage_schedule` to the `--params` files, so Hugo's six-phase
+  sequence becomes `configs/ring6_floor_rolling.json`. Does it give the
+  same roll from `main`, and how does the roll go phase by phase?
+- **What we saw**:
+  - The centre of mass travels **+228.5 mm in 6 s** at dt = 100 µs and
+    +232.4 mm at 200 µs (Hugo: +227.8 and +232.4 mm). No magnet pair
+    separates. The rims sink at most 4 µm into the floor (14 µm at
+    200 µs).
+  - The support moves one unit every two phases: C lands at 0.84 s, D at
+    2.51 s, E at 4.50 s, so the ring goes from A and B to D and E, half a
+    turn.
+  - Each landing is followed by a standstill until the next switch
+    (0.94–1.18, 2.62–3.20 and 4.69–5.25 s): with the fixed timing the ring
+    stands still for about 1.3 s of the 6.
+- **Limits**: one estimated floor friction (0.3), one amplitude (1.7 V),
+  open-loop timing taken from Hugo's trials, half a turn only, two time
+  steps.
+- **Next**: the roll can now be varied from `main` (timing, amplitude,
+  `mu_floor`). Switching on the landing instead of at fixed times would
+  cut the standstills; that needs a landing signal, the subject of spec
+  013 (postponed).
