@@ -1,0 +1,17 @@
+{
+ "parameters": {
+  "n_units": 6,
+  "motor_mode": "oscillator",
+  "target_voltages": [
+   3.25,
+   3.25,
+   3.25,
+   3.25,
+   3.25,
+   3.25
+  ],
+  "feedback_gain": 0.0,
+  "damping_parameter": 0.0
+ },
+ "origin": "Step 2 liquid state, eq. 7 (oscillator with G = alpha = 0), |u| = 3.25 V, initial signs ++++++ (A..F). Control at dt = 5e-5 s."
+}

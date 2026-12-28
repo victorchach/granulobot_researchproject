@@ -122,3 +122,13 @@ Nothing pending.
   each landing that point to switching on the landing (spec 013). Entries
   12 and 13 (Hugo) have no slide item yet: decide whether entry 12 is told
   here too. Added 2026-12-28.
+
+- **Journal entry 15: five initial sign patterns, liquid and solid.**
+  Folder `results/2026-12-28-step2-sign-patterns/`: `signs_first4s.png`
+  (same-sign pairs or antiphase share, and the largest magnet pair
+  distance, first 4 s), `controls.png` (no ramp, dt = 5e-5 s), and the
+  4 s GIFs in `liquid/` and `solid/` (`separate2_first4s.gif` shows the
+  ring opening into a chain, `same6_first4s.gif` the magnets sliding).
+  The message: eq. 7 corrects a wrong sign, eq. 2 does not correct a wrong
+  phase. Say that the solid state is provisional (3.25 V). Added
+  2026-12-28.

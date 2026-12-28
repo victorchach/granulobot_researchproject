@@ -386,3 +386,34 @@ Folder: [`2026-12-28-floor-rolling-schedule/`](2026-12-28-floor-rolling-schedule
   `mu_floor`). Switching on the landing instead of at fixed times would
   cut the standstills; that needs a landing signal, the subject of spec
   013 (postponed).
+
+## 15. 2026-12-28: five initial sign patterns, liquid and solid states
+
+Folder: [`2026-12-28-step2-sign-patterns/`](2026-12-28-step2-sign-patterns/)
+
+- **Why**: roadmap step 2 asks whether the ring reaches its synchronised
+  state from any start. Entry 11 varied the initial positions; the
+  directions can be varied with no code, through the signs of
+  `target_voltages` in `oscillator` mode. Five patterns, from the
+  synchronised start to all six units the same, each in the liquid state
+  (eq. 7) and in the solid state (eq. 2, provisional), 30 s at 3.25 V.
+- **What we saw**:
+  - Liquid: one odd unit or two blocks of three flip at the end of the
+    ramp (0.50 to 0.51 s) and the ring holds 30 s. Two separate same-sign
+    pairs break the pair between them at 0.89 s, and the ring becomes an
+    alternating chain. All six the same: every magnet pair separates
+    (from 0.96 s) and the ring falls apart.
+  - Solid: only the synchronised start holds (antiphase share 0.998,
+    0.847 Hz). Eq. 2 keeps each unit's initial phase, so the out-of-phase
+    pairs are pulled apart every half cycle; their magnets first separate
+    0.34 to 0.57 s into the run. All six the same oscillate in phase, the
+    shells in contact but the magnets apart.
+  - Without the start ramp and at dt = 5e-5 s, the breaking liquid cases
+    separate the same pair first, within 0.06 s: the breaks are physical.
+- **Limits**: 3.25 V, not the paper's 1 to 2 V; the solid state is
+  provisional; rotors start at rest, only the signs change; five
+  hand-picked patterns, one run each.
+- **Next**: random initial rotor phases (a spec), which Hugo's entry 13
+  needs too, and the solid state at a lower voltage, before deciding the
+  convergence criterion of step 2.
+

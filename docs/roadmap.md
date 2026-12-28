@@ -94,13 +94,15 @@ Agreed at the team meeting that reviewed `test_3_granulobots.gif`
     shapes, `results/README.md`), and a top-view video of the real ring
     should show which shape it ends in.
 
-- Sign patterns of the rotor directions (2026-12-28, scratch runs in
-  `runs/step2_signs*`, not kept yet): in the liquid state (eq. 7, 3.25 V),
-  starts with one or two wrong units return to alternation within 0.5 s
-  and the ring holds, but some starts break pairs (`separate2`) or the whole
-  ring (all units the same sign). In the self-oscillating state
-  (provisional), only the synchronised start holds. Controls without the
-  start ramp and at dt = 5e-5 s were run on the breaking liquid cases.
+- Sign patterns of the rotor directions (2026-12-28, journal entry 15):
+  in the liquid state (eq. 7, 3.25 V), one odd unit or two blocks flip
+  back to alternation at the end of the ramp and the ring holds; two
+  separate same-sign pairs break one pair (the ring becomes a chain), and
+  all units the same break the whole ring. In the self-oscillating state
+  (provisional, 3.25 V), eq. 2 keeps each unit's initial phase and only
+  the synchronised start holds. Controls without the ramp and at
+  dt = 5e-5 s give the same breaks. Open: the solid state at a lower
+  voltage, and random initial phases.
 - Hugo's journal entry 13 (2026-12-22): the eq. 2 oscillator locks into
   alternation in 11.7 s from one draw of random phases at 1.7 V. Not
   rerunnable from `main` until seeded initial phases exist (a spec).

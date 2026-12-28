@@ -1,0 +1,17 @@
+{
+ "parameters": {
+  "n_units": 6,
+  "motor_mode": "oscillator",
+  "target_voltages": [
+   3.25,
+   -3.25,
+   3.25,
+   -3.25,
+   3.25,
+   -3.25
+  ],
+  "feedback_gain": 0.0,
+  "damping_parameter": 0.0
+ },
+ "origin": "Step 2 liquid state, eq. 7 (oscillator with G = alpha = 0), |u| = 3.25 V, initial signs +-+-+- (A..F). Rebuilt on 2026-12-28 from the run's JSON: the file the run read was overwritten by its output."
+}

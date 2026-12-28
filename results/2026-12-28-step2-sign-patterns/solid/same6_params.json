@@ -1,0 +1,18 @@
+{
+ "parameters": {
+  "n_units": 6,
+  "motor_mode": "oscillator",
+  "target_voltages": [
+   3.25,
+   3.25,
+   3.25,
+   3.25,
+   3.25,
+   3.25
+  ],
+  "feedback_gain": 1.0,
+  "damping_parameter": -0.9,
+  "max_torque": 1.0
+ },
+ "origin": "Step 2 solid state, eq. 2 (G = 1 N.m/rad, alpha = -0.9, max_torque 1 N.m as in configs/ring6_oscillating.json), |u| = 3.25 V, initial signs ++++++ (A..F). Provisional: the paper drives at 1 or 2 V. Rebuilt on 2026-12-28 from the run's JSON: the file the run read was overwritten by its output."
+}
