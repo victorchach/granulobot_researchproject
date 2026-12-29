@@ -1,0 +1,17 @@
+{
+ "parameters": {
+  "n_units": 6,
+  "motor_mode": "oscillator",
+  "target_voltages": [
+   1.6985,
+   1.7699,
+   1.7694,
+   1.6829,
+   1.6187,
+   1.7575
+  ],
+  "feedback_gain": 0.0,
+  "damping_parameter": 0.0
+ },
+ "origin": "Step 2 liquid state, eq. 7 (oscillator with G = alpha = 0), |u| = 1.7 V, initial signs ++++++ (A..F). Entry 15's pattern rerun at 1.7 V (2026-12-29), inside the 0.5 to 2 V range used on the real robots (Victor), and the voltage of Hugo's entry 13. Control (2026-12-29): unequal |u|, each unit's 1.7 V times 1 + 0.05 x, with x drawn once uniform in [-1, 1] by numpy.random.default_rng(20261229) (x = -0.018, 0.823, 0.816, -0.201, -0.957, 0.676 for A..F), the same draw for every pattern."
+}

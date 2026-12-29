@@ -45,7 +45,8 @@ Open questions, in the order they block the work:
   range; step 2 runs now use the real range. Entry 13 locks into antiphase
   at 1.7 V, while no wrong start recovers at 3.25 V in entry 15. At 1.7 V
   (entry 16) the liquid ring no longer breaks, but the solid wrong starts
-  still do: the voltage is not the whole answer.
+  still do: the voltage is not the whole answer, and neither is the start
+  ramp (entry 17).
 - **Step 2**, reworded on 2026-12-28: from which realistic starts, and at
   which voltage, does the ring converge? Still open: the firmware's first
   sign at rest (unknown; ask the firmware subgroup or the supervisor). Both
@@ -139,9 +140,10 @@ Open questions, in the order they block the work:
 - **Next, when the work resumes**: the answers of 2026-12-29 settle the
   voltage (0.5 to 2 V) and the switch-on (global or one by one); the
   firmware's first sign at rest is still unknown. The sign patterns at
-  1.7 V are done (entry 16). Next: the solid patterns at 1.7 V without the
-  start ramp; one run with unequal |u|; then the small specs (α per unit,
-  staggered switch-on).
+  1.7 V are done (entry 16), and so are the controls without the ramp and
+  with unequal |u| (entry 17). Next: a `separate2` start on the real
+  robots; then, if still needed, the small specs (α per unit, staggered
+  switch-on).
 - Liquid state: the paper's self-organizing control, u_i = |u| sgn(dθ_i/dt)
   (eq. 7). Self-oscillating state: eq. 2, all units switched on at t = 0
   (paper Fig. 6B).
@@ -181,8 +183,15 @@ Open questions, in the order they block the work:
   state no ring breaks, but `same6` and `separate2` hold together without
   synchronising in 30 s, unlike the paper's report for eq. 7; in the
   solid state only the synchronised start holds, as at 3.25 V. So the
-  voltage alone does not explain entry 13's lock. Next: the solid patterns
-  at 1.7 V without the start ramp.
+  voltage alone does not explain entry 13's lock.
+- Frustration controls (2026-12-29, journal entry 17): without the start
+  ramp no solid wrong start locks either (`half4` reaches 0.83 antiphase,
+  then breaks at 35 s); with unequal |u| (±5 %, ±10 %) the liquid
+  `same6` loses its symmetry but does not alternate, and `separate2`
+  alternates only after the ring opens into a chain. In this model a
+  frustrated closed ring stays frustrated or breaks; only an isolated
+  wrong unit is corrected in place. Next: test a `separate2` start on the
+  real robots (one-by-one commands), when the supervisor is back.
 - Hugo's journal entry 13 (2026-12-22): the eq. 2 oscillator locks into
   alternation in 11.7 s from one draw of random phases at 1.7 V. Archived:
   random phases are no longer a step 2 start (decisions 2026-12-28), but

@@ -109,7 +109,9 @@ the order the next slide updates should tell it (the items are in
    corrects a wrong sign, eq. 2 does not correct a wrong phase at 3.25 V
    (entry 15). At 1.7 V, a real voltage, the liquid ring no longer breaks
    but two starts hold together without synchronising, and the solid
-   answer does not change (entry 16).
+   answer does not change (entry 16). Neither the start ramp nor unequal
+   drives make a frustrated ring heal in place: it stays frustrated or
+   breaks open; only an isolated wrong unit is corrected (entry 17).
 7. **Step 2 reworded (decisions 2026-12-28).** Not "does the ring
    converge from any start" but "from which realistic starts, and at which
    voltage": quote the paper (eq. 7 converges after a brief transient; the
@@ -148,6 +150,7 @@ update keeps this table current.
 | Journal entry 14 | 4-results | (none yet: item in `TODO.md`) |
 | Journal entry 15 | 4-results | (none yet: item in `TODO.md`) |
 | Journal entry 16 | 4-results | (none yet: item in `TODO.md`) |
+| Journal entry 17 | 4-results | (none yet: item in `TODO.md`) |
 | Specs 001 to 005 | 3-architecture | v2 November 2026: a Python package |
 | Spec 006 | 3-architecture | v3 Spec 006: a ring of N units |
 | Spec 007 | 2-model, 3-architecture | A closed-loop motor mode: eq. 2; v2 The motor gets its armature inertia; How the armature is built; What the armature changed, in every mode; Making eq. 2 run in a ring: the sign; Voltage, current and torque limits; How spec 007 was checked; v4 Specs 007 and 008 |

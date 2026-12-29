@@ -449,3 +449,34 @@ Folder: [`2026-12-29-step2-sign-patterns-1v7/`](2026-12-29-step2-sign-patterns-1
   `separate2` do not converge as the paper reports for eq. 7: a possible
   model discrepancy, to compare with the real robots.
 
+## 17. 2026-12-29: frustrated starts without the ramp and with unequal drives
+
+Folder: [`2026-12-29-step2-frustration-controls/`](2026-12-29-step2-frustration-controls/)
+
+- **Why**: after entry 16, two candidate explanations. In the solid
+  state, the start ramp, which holds each unit's sign for 0.5 s, might be
+  what keeps the wrong starts from locking (Hugo's entry 13 had no ramp).
+  In the liquid state, `separate2` and `same6` might stay frustrated only
+  because the model is perfectly symmetric. So: the solid patterns at
+  1.7 V without the ramp (and `half4`, the closest, for 90 s), and the
+  liquid `ref`, `separate2` and `same6` with each unit's |u| changed by up
+  to ±5 % or ±10 %.
+- **What we saw**:
+  - Solid without the ramp: still no wrong start locks in 30 s; the pairs
+    separate earlier. `half4` climbs to an antiphase share of 0.83 at
+    30 s, but its C-D pair stays in phase, the ring breaks there at 35 s,
+    and the open chain settles around 0.57 by 90 s.
+  - Liquid with unequal |u|: `ref` is unaffected. In `same6` the units no
+    longer reverse all together (at most 3 at once, against 6), but the
+    ring does not alternate; at ±10 % it opens at 21 s and closes again,
+    still frustrated. `separate2` alternates only after the ring opens
+    into a chain (at 27 s for ±5 %, at 2 s for ±10 %).
+- **Limits**: one draw of the inequality, only |u| unequal, one voltage,
+  one dt, one run per case, 30 s (one 90 s run).
+- **Next**: in this model a frustrated closed ring does not heal while
+  staying whole: it stays frustrated or breaks open. Only an isolated
+  wrong unit is corrected in place. Whether the real ring does better is
+  for the real robots: set `separate2` by one-by-one commands and watch.
+  Entry 13's lock is left to its moving start, which is not a step 2
+  start.
+

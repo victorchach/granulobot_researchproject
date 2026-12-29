@@ -146,3 +146,16 @@ added, and notes (requests on the content, figures to use).
   `solid/half4_first4s.gif`. Tell it with entry 15, as one slide pair:
   at a real voltage the liquid ring no longer breaks but two starts do
   not synchronise; the solid answer does not change. Added 2026-12-29.
+
+- **Journal entry 17: frustrated starts without the ramp and with unequal
+  drives.** Folder `results/2026-12-29-step2-frustration-controls/`:
+  `unequal.png`, `half4_90s.png`, and the clips
+  `unequal/separate2_pm10_1to5s.gif` (the ring opens, then the chain
+  alternates), `unequal/same6_pm5_first4s.gif` (the symmetry broken) and
+  `noramp/half4_90s_34to40s.gif` (the break at C-D). The message, to tell
+  after entries 15 and 16: a frustrated closed ring stays frustrated or
+  breaks; only an isolated wrong unit is corrected in place; whether the
+  real ring does better is for the real robots. Explain the two kinds of
+  frustration (odd ring: unavoidable; even ring: a defect of the start)
+  and eq. 7 against eq. 8 (only eq. 7 lets a unit change direction).
+  Added 2026-12-29.
