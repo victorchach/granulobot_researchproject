@@ -138,3 +138,11 @@ added, and notes (requests on the content, figures to use).
   The message: eq. 7 corrects a wrong sign, eq. 2 does not correct a wrong
   phase. Say that the solid state is provisional (3.25 V). Added
   2026-12-28.
+
+- **Journal entry 16: the sign patterns at 1.7 V.** Folder
+  `results/2026-12-29-step2-sign-patterns-1v7/`: `signs_first4s.png` (to
+  set beside entry 15's) and the 4 s GIFs, in particular
+  `liquid/same6_first4s.gif` (rotors turning inside still shells) and
+  `solid/half4_first4s.gif`. Tell it with entry 15, as one slide pair:
+  at a real voltage the liquid ring no longer breaks but two starts do
+  not synchronise; the solid answer does not change. Added 2026-12-29.

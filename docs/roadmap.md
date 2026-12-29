@@ -39,17 +39,20 @@ The path so far, in order (details in the sections below, the journal and
 
 Open questions, in the order they block the work:
 
-- **Drive voltage.** The table runs use 3.25 V (decided 2026-12-01: more
-  dynamics, realism not needed). Hugo's scenes use 1.7 V because the real
-  motors risk damage above 3 V (spec 010), and the paper drives at 1 or
-  2 V. If the real robots cannot run at 3.25 V, the step 2 answers may
-  change: entry 13 locks into antiphase at 1.7 V, while no wrong start
-  recovers at 3.25 V in entry 15. To ask the supervisor.
+- **Drive voltage: answered (2026-12-29).** The real robots are usually
+  driven between 0.5 and 2 V (Victor). The table runs used 3.25 V
+  (decided 2026-12-01: more dynamics, realism not needed), outside that
+  range; step 2 runs now use the real range. Entry 13 locks into antiphase
+  at 1.7 V, while no wrong start recovers at 3.25 V in entry 15. At 1.7 V
+  (entry 16) the liquid ring no longer breaks, but the solid wrong starts
+  still do: the voltage is not the whole answer.
 - **Step 2**, reworded on 2026-12-28: from which realistic starts, and at
-  which voltage, does the ring converge? Next: the questions for the
-  supervisor (voltage, the firmware's first sign at rest, how the units
-  are switched on), the sign patterns at 1.7 V, a convergence criterion
-  that allows the two-triangle family, and the video of the real ring.
+  which voltage, does the ring converge? Still open: the firmware's first
+  sign at rest (unknown; ask the firmware subgroup or the supervisor). Both
+  a global and a one-by-one switch-on exist on the real robots, so
+  staggered switch-on is a realistic start. Then a convergence criterion
+  that allows the two-triangle family, and the video of the real ring
+  (reminder in one or two weeks, after the holidays).
 - **Step 1b**: the gyro measurement of the pair vibration.
 - **The suspended ring against Fig. 4B**: the scene exists (`suspended`,
   spec 014), but the question of spec 010 has no analysed result yet.
@@ -133,10 +136,12 @@ Open questions, in the order they block the work:
   Fig. 6E (small spec); staggered switch-on times (small spec); a hit after
   synchronisation (spec). Random initial rotor angles and speeds are
   dropped as a start: a real rotor starts at rest in its magnetic notch.
-- **Next, when the work resumes**: ask the supervisor (the voltage the
-  real robots can take, what the firmware does at switch-on, how the units
-  are switched on); then the sign patterns at 1.7 V, liquid and solid, and
-  one run with unequal |u|; then the small specs.
+- **Next, when the work resumes**: the answers of 2026-12-29 settle the
+  voltage (0.5 to 2 V) and the switch-on (global or one by one); the
+  firmware's first sign at rest is still unknown. The sign patterns at
+  1.7 V are done (entry 16). Next: the solid patterns at 1.7 V without the
+  start ramp; one run with unequal |u|; then the small specs (α per unit,
+  staggered switch-on).
 - Liquid state: the paper's self-organizing control, u_i = |u| sgn(dθ_i/dt)
   (eq. 7). Self-oscillating state: eq. 2, all units switched on at t = 0
   (paper Fig. 6B).
@@ -171,8 +176,13 @@ Open questions, in the order they block the work:
   (provisional, 3.25 V), eq. 2 keeps each unit's initial phase and only
   the synchronised start holds. Controls without the ramp and at
   dt = 5e-5 s give the same breaks. Open: which pattern is realistic (it
-  depends on the first sign the firmware takes at rest), and the same
-  patterns at a lower voltage.
+  depends on the first sign the firmware takes at rest).
+- The same patterns at 1.7 V (2026-12-29, journal entry 16): in the liquid
+  state no ring breaks, but `same6` and `separate2` hold together without
+  synchronising in 30 s, unlike the paper's report for eq. 7; in the
+  solid state only the synchronised start holds, as at 3.25 V. So the
+  voltage alone does not explain entry 13's lock. Next: the solid patterns
+  at 1.7 V without the start ramp.
 - Hugo's journal entry 13 (2026-12-22): the eq. 2 oscillator locks into
   alternation in 11.7 s from one draw of random phases at 1.7 V. Archived:
   random phases are no longer a step 2 start (decisions 2026-12-28), but

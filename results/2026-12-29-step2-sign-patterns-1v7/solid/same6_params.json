@@ -1,0 +1,18 @@
+{
+ "parameters": {
+  "n_units": 6,
+  "motor_mode": "oscillator",
+  "target_voltages": [
+   1.7,
+   1.7,
+   1.7,
+   1.7,
+   1.7,
+   1.7
+  ],
+  "feedback_gain": 1.0,
+  "damping_parameter": -0.9,
+  "max_torque": 1.0
+ },
+ "origin": "Step 2 solid state, eq. 2 (G = 1 N.m/rad, alpha = -0.9, max_torque 1 N.m as in configs/ring6_oscillating.json), |u| = 1.7 V, initial signs ++++++ (A..F). Entry 15's pattern rerun at 1.7 V (2026-12-29), inside the 0.5 to 2 V range used on the real robots (Victor), and the voltage of Hugo's entry 13."
+}

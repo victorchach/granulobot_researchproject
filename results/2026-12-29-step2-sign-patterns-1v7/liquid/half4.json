@@ -1,0 +1,392 @@
+{
+  "parameters": {
+    "n_units": 6,
+    "ideal_link": false,
+    "rotor_perturbation_rad": 0.0,
+    "detachment_margin": 0.003,
+    "R": 0.024,
+    "H": 0.062,
+    "M": 0.098,
+    "outer_free_wheel": true,
+    "wheel_mass": 0.014,
+    "wheel_thickness": 0.004,
+    "motorised_wheel_at_bottom": true,
+    "wheel_friction_torque": 0.0001,
+    "wheel_viscosity": 1e-05,
+    "active_rotor_mass": 0.036,
+    "free_rotor_mass": 0.015,
+    "active_rotor_inertia": 1.44e-05,
+    "free_rotor_inertia": 5.1e-06,
+    "active_rotor_eccentricity": 0.008,
+    "free_rotor_eccentricity": 0.0177,
+    "body_inertia_factor": 0.65,
+    "mu_shells": 0.6,
+    "compliance_shells": 1e-07,
+    "compliance_magnets": 1e-08,
+    "restitution": 0.0,
+    "rolling_resistance": 0.0,
+    "spinning_resistance": 0.0,
+    "collision_envelope": 1e-05,
+    "collision_margin": 1e-05,
+    "scene": "table",
+    "ground_enabled": true,
+    "ground_model": "equivalent_disc",
+    "ground_friction_radius_factor": 0.6666666666666666,
+    "gravity": 9.81,
+    "mu_ground": 0.1,
+    "mu_floor": 0.3,
+    "suspended_unit": "auto",
+    "ground_width": 2.0,
+    "ground_thickness": 0.05,
+    "translation_damping": 0.0,
+    "rotation_damping": 0.0,
+    "motors_enabled": true,
+    "motor_mode": "oscillator",
+    "gear_ratio": 379.0,
+    "kt": 0.0058,
+    "ke": 0.00265,
+    "motor_resistance": 9.6,
+    "gear_efficiency": 1.0,
+    "max_voltage": 6.0,
+    "max_current": 0.4,
+    "max_torque": 0.1,
+    "target_speeds": [
+      3.141592653589793,
+      3.141592653589793,
+      3.141592653589793
+    ],
+    "target_voltages": [
+      1.7,
+      1.7,
+      1.7,
+      -1.7,
+      -1.7,
+      -1.7
+    ],
+    "target_torques": [
+      5e-05,
+      5e-05,
+      5e-05
+    ],
+    "voltage_schedule": [],
+    "speed_gain_p": 1.0,
+    "speed_gain_i": 0.5,
+    "feedback_gain": 0.0,
+    "damping_parameter": 0.0,
+    "sign_threshold": 0.001,
+    "armature_inertia": 1e-07,
+    "startup_ramp": 0.5,
+    "internal_friction_enabled": true,
+    "active_friction_torque": 0.024,
+    "free_friction_torque": 0.0002,
+    "free_viscosity": 0.0001,
+    "regularisation_speed": 0.05,
+    "magnetism_enabled": true,
+    "magnet_contact": true,
+    "magnet_orientation": "axial",
+    "magnet_model": "cylinders",
+    "radial_quadrature": 4,
+    "angular_quadrature": 16,
+    "mu_magnets": 0.05,
+    "magnet_outer_diameter": 0.012,
+    "magnet_inner_diameter": 0.003,
+    "magnet_thickness": 0.0155,
+    "remanence": 1.45,
+    "moment_factor": 1.0,
+    "magnet_recess": 0.0,
+    "magnetic_softening": 0.0002,
+    "internal_interactions": false,
+    "initial_gap": 5e-05,
+    "initial_centres": [],
+    "layout_tolerance": 0.1,
+    "dt": 0.0001,
+    "duration": 30.0,
+    "fps": 25,
+    "sample_rate": 200,
+    "solver_iterations": 1000,
+    "solver": "PSOR",
+    "solver_tolerance": 1e-09,
+    "contact_recovery_speed": 10.0
+  },
+  "assumptions": {
+    "geometry": {
+      "radius_m": 0.024,
+      "height_m": 0.062,
+      "second_free_wheel": true,
+      "estimated_rim_thickness_m": 0.004,
+      "motorised_wheel_at_bottom_assumed": true,
+      "view": "Motorised part only; vertical axes, tipping blocked"
+    },
+    "prototype": "The total mass and the motor parameters from the paper are not yet measured on this prototype",
+    "projection_plane": "Centres of mass and side contacts in a common plane; XY forces and Z torques kept, tipping moments dropped; shape heights kept for the Bullet ground",
+    "motor": "Quasi-static electrics, motor inductance omitted; armature inertia J_m = 1e-07 kg.m² geared by beta (beta² J_m = 0.01436 kg.m² on the rotor-body angle)",
+    "contact": "Side NSC contact with a small estimated plastic/metal compliance to regularise flush contacts; zero = rigid reference. Equivalent disc support (normal, Coulomb translation, and an exact Coulomb torsion limit mu*M*g*2R/3 on a 1D clutch, spec 008) or Bullet; translation/torsion limits separate, to calibrate in combined motion",
+    "magnets": "Outer diameter 12 mm, inner diameter 3 mm, length 15.5 mm, recess 0 mm, remanence 1.45 T; axial poles; uniformly magnetised cylinders by face quadrature, or dipoles for comparison; coplanar magnetic centres in the finite model",
+    "friction": "Smoothed internal friction; no exact static threshold; real support to be specified",
+    "controller": "Paper eq. 2, G = 0 N.m/rad, alpha = 0, sgn(theta_dot) with memory (sign_threshold = 0.001 rad/s)",
+    "ideal_link": false,
+    "validation": "Compare several dt and calibrate the forces before any quantitative comparison",
+    "sources": [
+      "references/scirobotics.adh4130.txt, prototype and fig. 8",
+      "https://api.projectchrono.org/motors.html",
+      "https://api.projectchrono.org/10.0.0/tutorial_demo_friction.html"
+    ]
+  },
+  "summary": {
+    "max_overlap_m": {
+      "AB": 2.519269418951864e-06,
+      "AC": 0,
+      "AD": 0,
+      "AE": 0,
+      "AF": 2.549452388693474e-06,
+      "BC": 2.5097924884545653e-06,
+      "BD": 0,
+      "BE": 0,
+      "BF": 0,
+      "CD": 2.516848024790297e-06,
+      "CE": 0,
+      "CF": 0,
+      "DE": 2.5456005044513508e-06,
+      "DF": 0,
+      "EF": 2.5482689892594723e-06
+    },
+    "max_body_omega_rad_s": 1.6334752158806527,
+    "max_magnet_force_N": 25.585540660790656,
+    "signed_electrical_energy_J": 3.722152891809707,
+    "final_displacement_m": {
+      "A": 0.00018705375529780448,
+      "B": 0.00033105033060394407,
+      "C": 0.00031791650431655695,
+      "D": 0.0002897982551929658,
+      "E": 7.735680587250462e-05,
+      "F": 0.00011250025099862629
+    },
+    "final_active_rel_omega_rad_s": {
+      "A": 1.5797837485213677,
+      "B": -1.5798816928539476,
+      "C": 1.579948431347774,
+      "D": -1.580224898997502,
+      "E": 1.580280982389246,
+      "F": -1.5800814283902302
+    },
+    "simulated_duration_s": 29.999999999943423,
+    "layout": {
+      "source": "regular"
+    },
+    "attachment": {
+      "time_resolution_s": 0.0050000000000105516,
+      "ideal_link": false,
+      "criteria": {
+        "separation_margin_m": 0.003,
+        "hold_ratio_threshold": 0.1
+      },
+      "units": {
+        "A": {
+          "net_body_rotation_turns": -7.408462049540436,
+          "total_body_rotation_turns": 7.408462343473469,
+          "net_active_rotation_turns": -0.00021034059294296398,
+          "net_free_rotation_turns": 0.0007313295178739987,
+          "max_centre_displacement_m": 0.0003347953638440727,
+          "mean_abs_active_rel_omega_rad_s": 1.5705243693125615,
+          "mean_abs_active_omega_rad_s": 0.003808098311442356,
+          "mean_abs_free_omega_rad_s": 0.003537047017268061,
+          "rotor_abs_over_rel_ratio": 0.0024247304822842125
+        },
+        "B": {
+          "net_body_rotation_turns": 7.410176683939464,
+          "total_body_rotation_turns": 7.410314269069249,
+          "net_active_rotation_turns": -0.0018955508189396786,
+          "net_free_rotation_turns": 0.002755252064021334,
+          "max_centre_displacement_m": 0.0004525123837753346,
+          "mean_abs_active_rel_omega_rad_s": 1.5831187042218042,
+          "mean_abs_active_omega_rad_s": 0.01092770358801011,
+          "mean_abs_free_omega_rad_s": 0.0035212945795754197,
+          "rotor_abs_over_rel_ratio": 0.006902643218647156
+        },
+        "C": {
+          "net_body_rotation_turns": -7.410358017494429,
+          "total_body_rotation_turns": 7.410358497721708,
+          "net_active_rotation_turns": -0.00208043613711512,
+          "net_free_rotation_turns": 0.0017087216534605386,
+          "max_centre_displacement_m": 0.0004329268015938828,
+          "mean_abs_active_rel_omega_rad_s": 1.5705292657424705,
+          "mean_abs_active_omega_rad_s": 0.004628257151266054,
+          "mean_abs_free_omega_rad_s": 0.006651598837322228,
+          "rotor_abs_over_rel_ratio": 0.0029469410422466955
+        },
+        "D": {
+          "net_body_rotation_turns": 7.408260279525411,
+          "total_body_rotation_turns": 7.408394811935542,
+          "net_active_rotation_turns": -0.0009729089788938055,
+          "net_free_rotation_turns": 0.0008537953595318984,
+          "max_centre_displacement_m": 0.00047227523856316805,
+          "mean_abs_active_rel_omega_rad_s": 1.5700393996333706,
+          "mean_abs_active_omega_rad_s": 0.004931576055323135,
+          "mean_abs_free_omega_rad_s": 0.002705473208225474,
+          "rotor_abs_over_rel_ratio": 0.0031410524197512096
+        },
+        "E": {
+          "net_body_rotation_turns": -7.4065191147666205,
+          "total_body_rotation_turns": 7.406519974757981,
+          "net_active_rotation_turns": -0.0015925677512801393,
+          "net_free_rotation_turns": 0.002635551971799144,
+          "max_centre_displacement_m": 0.00016951196129152298,
+          "mean_abs_active_rel_omega_rad_s": 1.5826575013890503,
+          "mean_abs_active_omega_rad_s": 0.013514427842824856,
+          "mean_abs_free_omega_rad_s": 0.002738067837814128,
+          "rotor_abs_over_rel_ratio": 0.00853907293963707
+        },
+        "F": {
+          "net_body_rotation_turns": 7.406365352184379,
+          "total_body_rotation_turns": 7.406502548204412,
+          "net_active_rotation_turns": -0.0028820423359106006,
+          "net_free_rotation_turns": 0.0015223431271121073,
+          "max_centre_displacement_m": 0.00017944243453420157,
+          "mean_abs_active_rel_omega_rad_s": 1.5700415345099568,
+          "mean_abs_active_omega_rad_s": 0.00409971398019225,
+          "mean_abs_free_omega_rad_s": 0.007940862657783189,
+          "rotor_abs_over_rel_ratio": 0.0026112137100066323
+        }
+      },
+      "pairs": {
+        "A_active/B_free": {
+          "initial_distance_m": 0.012050000000000005,
+          "min_distance_m": 0.011999589983733544,
+          "max_distance_m": 0.012127026267478058,
+          "final_distance_m": 0.011999891227060933,
+          "max_side_gap_m": 0.00012702626747805763,
+          "contact_sample_fraction": 0.9818363606065655,
+          "separation_threshold_m": 0.015050000000000004,
+          "first_separation_s": null,
+          "stays_close": true
+        },
+        "B_active/C_free": {
+          "initial_distance_m": 0.012050000000000003,
+          "min_distance_m": 0.01199959000857539,
+          "max_distance_m": 0.01304236268357623,
+          "final_distance_m": 0.011999967805217483,
+          "max_side_gap_m": 0.0010423626835762301,
+          "contact_sample_fraction": 0.975004165972338,
+          "separation_threshold_m": 0.015050000000000004,
+          "first_separation_s": null,
+          "stays_close": true
+        },
+        "C_active/D_free": {
+          "initial_distance_m": 0.01205000000000001,
+          "min_distance_m": 0.011999590212550761,
+          "max_distance_m": 0.01212749256767699,
+          "final_distance_m": 0.011999895143282245,
+          "max_side_gap_m": 0.00012749256767699037,
+          "contact_sample_fraction": 0.9818363606065655,
+          "separation_threshold_m": 0.015050000000000011,
+          "first_separation_s": null,
+          "stays_close": true
+        },
+        "D_active/E_free": {
+          "initial_distance_m": 0.012049999999999991,
+          "min_distance_m": 0.011999594950862034,
+          "max_distance_m": 0.01219771669635881,
+          "final_distance_m": 0.011999970852046309,
+          "max_side_gap_m": 0.00019771669635880972,
+          "contact_sample_fraction": 0.9733377770371605,
+          "separation_threshold_m": 0.01504999999999999,
+          "first_separation_s": null,
+          "stays_close": true
+        },
+        "E_active/F_free": {
+          "initial_distance_m": 0.01205000000000003,
+          "min_distance_m": 0.011999595617311044,
+          "max_distance_m": 0.013569921577794375,
+          "final_distance_m": 0.011999867174207032,
+          "max_side_gap_m": 0.001569921577794375,
+          "contact_sample_fraction": 0.9685052491251458,
+          "separation_threshold_m": 0.015050000000000029,
+          "first_separation_s": null,
+          "stays_close": true
+        },
+        "F_active/A_free": {
+          "initial_distance_m": 0.012049999999999998,
+          "min_distance_m": 0.011999595316994969,
+          "max_distance_m": 0.012198928530362134,
+          "final_distance_m": 0.011999972797910128,
+          "max_side_gap_m": 0.00019892853036213368,
+          "contact_sample_fraction": 0.9735044159306783,
+          "separation_threshold_m": 0.015049999999999997,
+          "first_separation_s": null,
+          "stays_close": true
+        }
+      },
+      "oscillation": {
+        "window_s": [
+          0.5049999999999607,
+          29.999999999943423
+        ],
+        "units": {
+          "A": {
+            "frequency_hz": 0.033898305084810745,
+            "amplitude_rad": 23.162227504213604,
+            "mean_angle_rad": 23.250256385637357,
+            "angle_trend_rad": 46.585339912846486,
+            "s_max_rad": 14.834910519657335
+          },
+          "B": {
+            "frequency_hz": 0.033898305084810745,
+            "amplitude_rad": 23.34898655388896,
+            "mean_angle_rad": -23.2709002912623,
+            "angle_trend_rad": -46.60967265715666,
+            "s_max_rad": 14.834801755646428
+          },
+          "C": {
+            "frequency_hz": 0.033898305084810745,
+            "amplitude_rad": 23.162323728599322,
+            "mean_angle_rad": 23.250806203583494,
+            "angle_trend_rad": 46.58476626492918,
+            "s_max_rad": 14.834722532347131
+          },
+          "D": {
+            "frequency_hz": 0.033898305084810745,
+            "amplitude_rad": 23.1549958059112,
+            "mean_angle_rad": -23.252941888571442,
+            "angle_trend_rad": -46.591228103537134,
+            "s_max_rad": 14.837774596780516
+          },
+          "E": {
+            "frequency_hz": 0.033898305084810745,
+            "amplitude_rad": 23.341576807214505,
+            "mean_angle_rad": 23.218167416177373,
+            "angle_trend_rad": 46.627864683872836,
+            "s_max_rad": 14.83992909491243
+          },
+          "F": {
+            "frequency_hz": 0.033898305084810745,
+            "amplitude_rad": 23.155019045720177,
+            "mean_angle_rad": -23.25256749067257,
+            "angle_trend_rad": -46.59200050408907,
+            "s_max_rad": 14.838019415906436
+          }
+        },
+        "pairs": {
+          "AB": {
+            "antiphase_fraction": 1.0
+          },
+          "BC": {
+            "antiphase_fraction": 1.0
+          },
+          "CD": {
+            "antiphase_fraction": 1.0
+          },
+          "DE": {
+            "antiphase_fraction": 0.9989830508474576
+          },
+          "EF": {
+            "antiphase_fraction": 0.9989830508474576
+          },
+          "FA": {
+            "antiphase_fraction": 1.0
+          }
+        },
+        "mean_s_max_rad": 14.836692985875047
+      }
+    }
+  }
+}

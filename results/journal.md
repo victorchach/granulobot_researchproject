@@ -422,3 +422,30 @@ Folder: [`2026-12-28-step2-sign-patterns/`](2026-12-28-step2-sign-patterns/)
   rest (a question for the supervisor, with the drive voltage); then the
   same patterns at 1.7 V.
 
+## 16. 2026-12-29: the five sign patterns at 1.7 V
+
+Folder: [`2026-12-29-step2-sign-patterns-1v7/`](2026-12-29-step2-sign-patterns-1v7/)
+
+- **Why**: entry 15 ran at 3.25 V, outside the 0.5 to 2 V the real robots
+  are usually driven at (decisions 2026-12-28, answers of 2026-12-29).
+  Do its breaks come from the voltage? The same ten runs at 1.7 V, the
+  voltage of Hugo's entry 13.
+- **What we saw**:
+  - Liquid: no ring breaks. One odd unit or two blocks flip back to
+    alternation just after the ramp (0.53 to 0.57 s), as at 3.25 V. The
+    two starts that broke at 3.25 V now hold together without
+    synchronising: in `same6` the rotors turn at 1.1 rad/s inside still
+    shells, and `separate2` keeps two same-sign pairs for 30 s.
+  - Solid: only the synchronised start holds (antiphase 0.997, 1.05 Hz,
+    0.95 rad). The wrong starts separate their magnet pairs 0.57 to
+    0.86 s in, three of the four rings come apart, and none locks into
+    antiphase in 30 s.
+- **Limits**: one voltage; the 0.5 s start ramp holds the signs; 30 s,
+  one run per pattern, one dt; which sign pattern a real start gives is
+  not known.
+- **Next**: the voltage alone does not explain entry 13's lock. Next
+  control: the solid patterns at 1.7 V without the start ramp, the other
+  difference from Hugo's runs. For the liquid state, `same6` and
+  `separate2` do not converge as the paper reports for eq. 7: a possible
+  model discrepancy, to compare with the real robots.
+

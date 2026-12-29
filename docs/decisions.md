@@ -61,6 +61,19 @@ Newest first. Each entry gives the decision and the reason for it.
   that the real robots cannot have (rotors already moving) cannot be
   compared with them. Entry 15 also showed that the outcome depends on the
   pattern, and entry 13 suggests it depends on the voltage.
+- **Victor's answers (2026-12-29).**
+  - Drive voltage: the real robots are usually driven between 0.5 and
+    2 V. The 3.25 V of the table runs (decided 2026-12-01) is outside that
+    range: step 2 runs use the real range from now on, and the runs kept
+    at 3.25 V stay valid as model results, to be read as such.
+  - The firmware's first sign at rest: not known yet. To find out from
+    the firmware (the other PIR subgroup works on it) or the supervisor.
+  - Switch-on: the robots take a global command and one-by-one commands,
+    so simultaneous and staggered switch-on are both realistic starts.
+  - The reminders to the supervisor (gyro measurement, video) wait one or
+    two weeks: holidays.
+  - The five sign patterns at 1.7 V were run on 2026-12-29 (journal
+    entry 16).
 
 ## 2026-12-28: integrate Hugo's branches into `main`, one implementation per feature
 
